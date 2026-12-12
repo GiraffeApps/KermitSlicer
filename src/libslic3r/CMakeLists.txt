@@ -430,6 +430,8 @@ set(lisbslic3r_sources
     PresetCacheFormat.hpp
     Preset.cpp
     Preset.hpp
+    ProjectPresets.cpp
+    ProjectPresets.hpp
     PrincipalComponents2D.cpp
     PrincipalComponents2D.hpp
     ProfileLibrary.cpp

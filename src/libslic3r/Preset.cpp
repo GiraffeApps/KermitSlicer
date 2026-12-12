@@ -3831,7 +3831,11 @@ bool PresetCollection::delete_preset(const std::string& name, bool force)
     //BBS: add lock logic for sync preset in background
     lock();
     set_printer_hold_alias(it->alias, *it, true);
+    // The selected preset moves down one place when one before it goes.
+    const size_t erased_idx = size_t(it - m_presets.begin());
     m_presets.erase(it);
+    if (m_idx_selected != size_t(-1) && erased_idx < m_idx_selected)
+        --m_idx_selected;
     unlock();
 
     return true;
