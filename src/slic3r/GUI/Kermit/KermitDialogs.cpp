@@ -253,6 +253,13 @@ void rescale_widgets(wxWindow* window)
 class KermitDialog : public DPIDialog
 {
 public:
+    // Centred again when shown: a dialog opened from the Home page could otherwise appear off the main window.
+    int ShowModal() override
+    {
+        CenterOnParent();
+        return DPIDialog::ShowModal();
+    }
+
     KermitDialog(wxWindow* parent, const wxString& title)
         : DPIDialog(parent ? parent : static_cast<wxWindow*>(wxGetApp().mainframe), wxID_ANY, title, wxDefaultPosition,
                     wxDefaultSize, wxCAPTION | wxCLOSE_BOX)
@@ -1123,7 +1130,7 @@ wxString bed_text(double w, double d, double h)
 {
     if (w <= 0 || d <= 0)
         return {};
-    return h > 0 ? wxString::Format("%g × %g × %g mm", w, d, h) : wxString::Format("%g × %g mm", w, d);
+    return h > 0 ? wxString::Format(wxString::FromUTF8("%g × %g × %g mm"), w, d, h) : wxString::Format(wxString::FromUTF8("%g × %g mm"), w, d);
 }
 
 class PrintersDialog : public KermitDialog

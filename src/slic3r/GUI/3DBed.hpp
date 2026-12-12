@@ -126,6 +126,7 @@ private:
     std::vector<std::vector<Vec2d>> m_extruder_shapes;
     std::vector<double> m_extruder_heights;
     bool m_is_dark = false;
+    bool m_surface_hidden = false;
 
 public:
     Bed3D() = default;
@@ -168,6 +169,9 @@ public:
     void render(GLCanvas3D& canvas, const Transform3d& view_matrix, const Transform3d& projection_matrix, bool bottom, float scale_factor, bool show_axes);
 
     void on_change_color_mode(bool is_dark);
+    // Hides the bed model and default bed surface, keeping the axes: a plate whose size differs from the
+    // printer's draws its own surface (collaborative projects' per-plate printers).
+    void set_surface_hidden(bool hidden) { m_surface_hidden = hidden; }
 
 private:
     //BBS: add partplate related logic

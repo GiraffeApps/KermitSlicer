@@ -9989,6 +9989,10 @@ void GLCanvas3D::_render_bed(const Transform3d& view_matrix, const Transform3d& 
         // With the other plates hidden, the axes go to the current plate as in Preview.
         m_bed.set_axes_mode(m_main_toolbar.is_enabled() && !_hides_inactive_plates());
     }
+    // The bed graphic follows the current plate at the printer's size, so it goes when that plate has a size of
+    // its own and draws its own surface.
+    const PartPlate* plate = m_design_canvas ? nullptr : wxGetApp().plater()->get_partplate_list().get_curr_plate();
+    m_bed.set_surface_hidden(plate != nullptr && plate->has_size_override());
     m_bed.render(*this, view_matrix, projection_matrix, bottom, scale_factor, show_axes);
 }
 

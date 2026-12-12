@@ -407,11 +407,13 @@ void Bed3D::render_internal(GLCanvas3D& canvas, const Transform3d& view_matrix, 
 
     m_model.set_color(m_is_dark ? DEFAULT_MODEL_COLOR_DARK : DEFAULT_MODEL_COLOR);
 
-    switch (m_type)
-    {
-    case Type::System: { render_system(canvas, view_matrix, projection_matrix, bottom); break; }
-    default:
-    case Type::Custom: { render_custom(canvas, view_matrix, projection_matrix, bottom); break; }
+    if (!m_surface_hidden) {
+        switch (m_type)
+        {
+        case Type::System: { render_system(canvas, view_matrix, projection_matrix, bottom); break; }
+        default:
+        case Type::Custom: { render_custom(canvas, view_matrix, projection_matrix, bottom); break; }
+        }
     }
 
     render_gravity_arrow(view_matrix, projection_matrix);

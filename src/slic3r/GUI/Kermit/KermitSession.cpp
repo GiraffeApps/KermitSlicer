@@ -810,7 +810,10 @@ void Session::download_and_load(int version, std::function<void()> then)
             p->new_project(Ops::Prompts::Skip, /*silent=*/true);
         if (wxGetApp().has_current_preset_changes())
             wxGetApp().discard_current_preset_changes();
-        p->load_project(from_path(path), "<loadall>");
+        // Silently: a project started from an empty plater has no objects, which is no reason to warn. A silent
+        // load leaves the project's name alone, so it is named after the file here.
+        p->load_project(from_path(path), "<silence>");
+        p->set_project_filename(from_path(path));
         --m_applying_remote;
         m_project.file_version = version;
         apply_plate_records(Json::array()); // positions are re-read below

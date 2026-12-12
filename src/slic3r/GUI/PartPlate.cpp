@@ -1807,8 +1807,8 @@ void PartPlate::calc_vertex_for_icons_background(int icon_count, GLModel &buffer
 
 void PartPlate::render_background(bool force_default_color)
 {
-	//return directly for current plate
-	if (m_selected && !force_default_color) return;
+	// The current plate shows the bed graphic instead, unless it has a size of its own (see Bed3D::set_surface_hidden).
+	if (m_selected && !force_default_color && !has_size_override()) return;
 
 	// draw background
 	glsafe(::glDepthMask(GL_FALSE));
