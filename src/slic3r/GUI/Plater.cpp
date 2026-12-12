@@ -7393,6 +7393,8 @@ struct Plater::priv
     bool m_ignore_event{false};
     bool m_slice_all{false};
     bool m_is_slicing {false};
+    // KermitSlicer: a plate's send button sliced it first; send it once the slice is done.
+    bool m_send_after_slice {false};
 
     // Automation bookkeeping behind Plater::SliceRun / ExportRun.
     static constexpr std::size_t  kKeepSliceRuns  = 1024; // far more than one Slice All's runs (MAX_PLATE_COUNT)
@@ -14081,6 +14083,11 @@ void Plater::priv::on_process_completed(SlicingProcessCompletedEvent &evt)
 
     //BBS: update the action button according to the current plate's status
     bool ready_to_slice = !this->partplate_list.get_curr_plate()->is_slice_result_valid();
+    if (m_send_after_slice && is_finished) {
+        m_send_after_slice = false;
+        if (evt.success() && !ready_to_slice)
+            wxPostEvent(q, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
+    }
 
     // BBS
 #if 0
@@ -24575,7 +24582,13 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
                         printer.printer_preset != wxGetApp().preset_bundle->printers.get_selected_preset_name())
                         wxGetApp().get_tab(Preset::TYPE_PRINTER)->select_preset(printer.printer_preset);
             }
-            wxPostEvent(this, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
+            // The printer's upload needs the sliced plate, so a plate that isn't sliced yet is sliced first.
+            if (p->partplate_list.get_curr_plate()->is_slice_result_valid())
+                wxPostEvent(this, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
+            else {
+                p->m_send_after_slice = true;
+                wxPostEvent(this, SimpleEvent(EVT_GLTOOLBAR_SLICE_PLATE));
+            }
         } else {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << "can not select plate %1%" << plate_index;
             ret = -1;

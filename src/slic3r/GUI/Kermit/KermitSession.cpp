@@ -774,8 +774,16 @@ void Session::download_and_load(int version, std::function<void()> then)
         return;
     m_loading_file = true;
     const int                     project_id = m_project.id;
-    const boost::filesystem::path path =
-        boost::filesystem::temp_directory_path() / ("kermit-" + std::to_string(project_id) + "-" + std::to_string(version) + ".3mf");
+    // Named after the project, as the window title and G-code file names take the project file's name.
+    const boost::filesystem::path dir = boost::filesystem::temp_directory_path() /
+                                        ("kermit-" + std::to_string(project_id) + "-" + std::to_string(version));
+    boost::system::error_code mkdir_ec;
+    boost::filesystem::create_directories(dir, mkdir_ec);
+    std::string file_name = m_project.name;
+    for (char& c : file_name)
+        if (std::string("<>:\"/\\|?*").find(c) != std::string::npos || (unsigned char) c < 32)
+            c = '_';
+    const boost::filesystem::path path = dir / ((file_name.empty() ? std::string("project") : file_name) + ".3mf");
     m_api.download("/api/projects/" + std::to_string(project_id) + "/file", path, [this, project_id, version, path, then](const Reply& r) {
         if (project_id != m_project.id || !r.ok) {
             m_loading_file = false;
@@ -801,7 +809,7 @@ void Session::download_and_load(int version, std::function<void()> then)
                 then();
         });
         boost::system::error_code ec;
-        boost::filesystem::remove(path, ec);
+        boost::filesystem::remove_all(path.parent_path(), ec);
     });
 }
 
