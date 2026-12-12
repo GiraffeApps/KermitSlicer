@@ -1,4 +1,6 @@
 #include "Plater.hpp"
+#include "Kermit/KermitDialogs.hpp"
+#include "Kermit/KermitSession.hpp"
 #include "LazyPage.hpp"
 #include "../Utils/NetworkAgent.hpp"
 #include "IPrinterAgent.hpp"
@@ -24559,6 +24561,44 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
         p->partplate_list.update_plates();
         update();
         p->partplate_list.select_plate(0);
+    }
+    else if (action == (int)PartPlate::PLATE_SEND_ID && !right_click)
+    {
+        // KermitSlicer: slice this plate for the printer it is aimed at and send it there.
+        ret = select_plate(plate_index);
+        if (!ret) {
+            const PartPlate*           plate  = p->partplate_list.get_plate(plate_index);
+            const Kermit::PlateRecord* record = plate ? Kermit::session().record_of(*plate) : nullptr;
+            if (record && record->target_kind == "printer" && record->printer_id) {
+                for (const Kermit::ProjectPrinter& printer : Kermit::session().printers())
+                    if (printer.id == *record->printer_id && !printer.printer_preset.empty() &&
+                        printer.printer_preset != wxGetApp().preset_bundle->printers.get_selected_preset_name())
+                        wxGetApp().get_tab(Preset::TYPE_PRINTER)->select_preset(printer.printer_preset);
+            }
+            wxPostEvent(this, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
+        } else {
+            BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << "can not select plate %1%" << plate_index;
+            ret = -1;
+        }
+    }
+    else if (action == (int)PartPlate::PLATE_PROJECT_ID && Kermit::session().in_project())
+    {
+        // KermitSlicer: the plate's shared status.
+        const PartPlate*           plate   = p->partplate_list.get_plate(plate_index);
+        const Kermit::PlateRecord* record  = plate ? Kermit::session().record_of(*plate) : nullptr;
+        const bool                 editable = record && Kermit::session().can_edit();
+        wxMenu menu;
+        const int printed_id = wxNewId(), target_id = wxNewId();
+        menu.Append(printed_id, record && record->printed ? _L("Mark as not printed") : _L("Mark as printed"))->Enable(editable);
+        menu.Append(target_id, _L("Choose target printer..."))->Enable(editable);
+        menu.Bind(wxEVT_MENU, [this, plate_index, printed_id, target_id, printed = record && record->printed](wxCommandEvent& e) {
+            if (e.GetId() == printed_id)
+                Kermit::session().set_plate_printed(plate_index, !printed);
+            else if (e.GetId() == target_id)
+                Kermit::show_plate_target_dialog(this, plate_index);
+        });
+        popup_menu(*p->view3D->get_canvas3d()->get_wxglcanvas(), menu);
+        ret = 1;
     }
     else if (action == (int)PartPlate::PLATE_IMEX_MODE_ID)
     {

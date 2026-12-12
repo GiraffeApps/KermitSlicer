@@ -117,6 +117,8 @@ struct PlateData
     std::string     gcode_weight;
     std::string     first_layer_time;
     std::string     plate_name;
+    // KermitSlicer: the plate's record on the collaboration server, 0 when it has none.
+    int             kermit_plate_id {0};
     std::vector<FilamentInfo> slice_filaments_info;
     // Mixed (virtual) filaments used by this plate; empty when no mixed filament is used.
     std::vector<PlateMixedFilamentInfo> mixed_filaments_info;

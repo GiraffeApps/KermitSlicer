@@ -1,0 +1,24 @@
+services:
+  kermit-server:
+    build: .
+    image: kermit-server:latest
+    restart: unless-stopped
+    environment:
+      KERMIT_JWT_SECRET: ${KERMIT_JWT_SECRET:?set KERMIT_JWT_SECRET in .env or the environment}
+      KERMIT_PORT: ${KERMIT_PORT:-8787}
+      KERMIT_ALLOW_REGISTRATION: ${KERMIT_ALLOW_REGISTRATION:-1}
+      KERMIT_MAX_FILE_MB: ${KERMIT_MAX_FILE_MB:-200}
+      # The reverse proxy's address, so failed-login limits see the real client IP.
+      KERMIT_FORWARDED_ALLOW_IPS: ${KERMIT_FORWARDED_ALLOW_IPS:-*}
+      PRINTSPHERE_URL: ${PRINTSPHERE_URL:-}
+      PRINTSPHERE_CLIENT_ID: ${PRINTSPHERE_CLIENT_ID:-}
+      PRINTSPHERE_CLIENT_SECRET: ${PRINTSPHERE_CLIENT_SECRET:-}
+      KERMIT_PUBLIC_URL: ${KERMIT_PUBLIC_URL:-}
+    volumes:
+      - kermit-data:/data
+    # Bound to localhost: put a TLS reverse proxy in front (see README).
+    ports:
+      - "127.0.0.1:${KERMIT_PORT:-8787}:${KERMIT_PORT:-8787}"
+
+volumes:
+  kermit-data:

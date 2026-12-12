@@ -690,6 +690,55 @@ TEST_CASE("A plate's G-code statistics are stored next to its G-code", "[3mf]")
         CHECK(stored == plate.statistics);
 }
 
+TEST_CASE("A plate's collaboration record id survives a 3MF round trip", "[3mf]")
+{
+    // 0 means the plate has no record on the collaboration server and writes nothing.
+    const int record_id = GENERATE(0, 42);
+
+    Model        model;
+    ModelObject* object = model.add_object();
+    object->add_volume(make_cube(10., 10., 10.));
+    object->add_instance();
+    ScopedTemporaryDir backup_dir("orca_kermit_src");
+    model.set_backup_path(backup_dir.string());
+
+    DynamicPrintConfig cfg = DynamicPrintConfig::full_print_config();
+    PlateData          plate;
+    plate.plate_index     = 0;
+    plate.kermit_plate_id = record_id;
+    ScopedTemporaryFile file(".3mf");
+    const std::string   path = file.string();
+    StoreParams         sp;
+    sp.path     = path.c_str();
+    sp.model    = &model;
+    sp.config   = &cfg;
+    sp.strategy = SaveStrategy::Zip64 | SaveStrategy::Silence;
+    sp.plate_data_list.push_back(&plate);
+    REQUIRE(store_bbs_3mf(sp));
+
+    std::string settings;
+    REQUIRE(read_cad_recipe_entry(path, settings, "Metadata/model_settings.config"));
+    CHECK((settings.find("kermit_plate_id") != std::string::npos) == (record_id != 0));
+
+    ScopedTemporaryDir                backup_dst("orca_kermit_dst");
+    Model                             restored;
+    restored.set_backup_path(backup_dst.string());
+    DynamicPrintConfig                loaded_cfg;
+    ConfigSubstitutionContext         substitutions{ForwardCompatibilitySubstitutionRule::Enable};
+    PlateDataPtrs                     plates;
+    std::vector<Preset*>              presets;
+    bool                              is_bbl = false, is_orca = false;
+    Semver                            version;
+    const bool loaded = load_bbs_3mf(path.c_str(), &loaded_cfg, &substitutions, &restored, &plates, &presets, &is_bbl, &is_orca,
+                                     &version, nullptr, LoadStrategy::LoadModel | LoadStrategy::LoadConfig);
+    const int restored_id = plates.size() == 1 ? plates.front()->kermit_plate_id : -1;
+    release_PlateData_list(plates);
+    for (Preset* preset : presets)
+        delete preset;
+    REQUIRE(loaded);
+    CHECK(restored_id == record_id);
+}
+
 TEST_CASE("A project with a plate id below 1 fails to load", "[3mf][Regression]")
 {
     const int plate_id = GENERATE(0, -1);

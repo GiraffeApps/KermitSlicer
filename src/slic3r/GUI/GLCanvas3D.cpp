@@ -69,6 +69,7 @@
 #include <string_view>
 #include "slic3r/GUI/Selection.hpp"
 #include "GLCanvas3D.hpp"
+#include "Kermit/KermitSession.hpp"
 #include "SequentialPrintClearance.hpp"
 #ifdef SLIC3R_CAD
 #include "slic3r/GUI/CAD/DesignSketchTool.hpp"   // Design tab: interactive 2D sketch tool
@@ -5603,6 +5604,10 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
 #endif
 
     Point pos(evt.GetX(), evt.GetY());
+
+    // KermitSlicer: others in the project see this pointer.
+    if (evt.Moving() || evt.Dragging() || evt.Leaving())
+        Kermit::session().on_canvas_mouse(*this, pos, !evt.Leaving());
 
     // A press anywhere but the open group list or its button closes the list, whichever part of the canvas takes it.
     if (evt.LeftDown() || evt.LeftDClick() || evt.RightDown()) {
@@ -11290,6 +11295,9 @@ void GLCanvas3D::_render_overlays()
     _render_3d_navigator();
 
     _render_canvas_toolbar();
+
+    // KermitSlicer: the pointers and selections of others in the project.
+    Kermit::session().render_presence(*this);
 
     // Recorded by the scene pass, which a reused frame skips.
     wxGetApp().plater()->get_partplate_list().render_hover_tooltip();

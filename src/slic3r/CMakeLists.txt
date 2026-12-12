@@ -480,6 +480,14 @@ set(SLIC3R_GUI_SOURCES
     GUI/LibVGCode/LibVGCodeWrapper.cpp
     GUI/LinuxDisplayBackend.cpp
     GUI/LinuxDisplayBackend.hpp
+    GUI/Kermit/KermitApi.cpp
+    GUI/Kermit/KermitApi.hpp
+    GUI/Kermit/KermitDialogs.cpp
+    GUI/Kermit/KermitDialogs.hpp
+    GUI/Kermit/KermitSession.cpp
+    GUI/Kermit/KermitSession.hpp
+    GUI/Kermit/KermitSocket.cpp
+    GUI/Kermit/KermitSocket.hpp
     GUI/MainFrame.cpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp

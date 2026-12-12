@@ -212,6 +212,8 @@ private:
     PickingModel m_plate_name_edit_icon;
     PickingModel m_move_front_icon;
     PickingModel m_imex_mode_icon;
+    PickingModel m_send_icon;     // KermitSlicer: send this plate to its printer
+    PickingModel m_project_icon;  // KermitSlicer: the plate's project menu (printed, target printer)
     GLModel      m_imex_warn_icon;   // warning badge: IMEX parallel mode + multi-material conflict
     GLModel m_plate_idx_icon;
     GLTexture m_texture;
@@ -228,6 +230,10 @@ private:
     // SoftFever
     // part plate name
     std::string m_name;
+    // KermitSlicer: the plate's record on the collaboration server, and the bed size of the printer
+    // it is aimed at when that differs from the selected printer's (0 = the selected printer's).
+    int   m_kermit_plate_id{0};
+    Vec2d m_size_override{0., 0.};
     GLModel m_plate_name_icon;
     GLTexture m_name_texture;
     wxCoord m_name_texture_width;
@@ -304,7 +310,9 @@ public:
     static constexpr unsigned int PLATE_NAME_HOVER_ID = 6;
     static constexpr unsigned int PLATE_FILAMENT_MAP_ID = 8;
     static constexpr unsigned int PLATE_IMEX_MODE_ID = 9;
-    static constexpr unsigned int GRABBER_COUNT = 10;
+    static constexpr unsigned int PLATE_SEND_ID = 10;
+    static constexpr unsigned int PLATE_PROJECT_ID = 11;
+    static constexpr unsigned int GRABBER_COUNT = 12;
 
     // Sentinel encoded into GLVolume::composite_id.object_id for IMEX ghost volumes.
     // Real object_ids are small non-negative ints, so a large-negative base is unambiguous.
@@ -467,6 +475,10 @@ public:
     void generate_plate_name_texture();
     //set the plate's name
     void set_plate_name(const std::string& name);
+    int  kermit_plate_id() const { return m_kermit_plate_id; }
+    void set_kermit_plate_id(int id) { m_kermit_plate_id = id; }
+    const Vec2d& size_override() const { return m_size_override; }
+    bool has_size_override() const { return m_size_override.x() > 0. && m_size_override.y() > 0.; }
 
     void set_timelapse_warning_code(int code) { m_timelapse_warning_code = code; }
     int  timelapse_warning_code() { return m_timelapse_warning_code; }
@@ -755,7 +767,7 @@ public:
         std::vector<std::pair<int, int>>	objects_and_instances;
         std::vector<std::pair<int, int>>	instances_outside;
 
-        ar(m_plate_index, m_name, m_print_index, m_origin, m_width, m_depth, m_height, m_locked, m_selected, m_ready_for_slice, m_slice_result_valid, m_apply_invalid, m_printable, m_tmp_gcode_path, objects_and_instances, instances_outside, m_config);
+        ar(m_plate_index, m_name, m_print_index, m_origin, m_width, m_depth, m_height, m_locked, m_selected, m_ready_for_slice, m_slice_result_valid, m_apply_invalid, m_printable, m_tmp_gcode_path, objects_and_instances, instances_outside, m_config, m_kermit_plate_id);
 
         for (std::vector<std::pair<int, int>>::iterator it = objects_and_instances.begin(); it != objects_and_instances.end(); ++it)
             obj_to_instance_set.insert(std::pair(it->first, it->second));
@@ -775,7 +787,7 @@ public:
         for (std::set<std::pair<int, int>>::iterator it = obj_to_instance_set.begin(); it != obj_to_instance_set.end(); ++it)
             objects_and_instances.emplace_back(it->first, it->second);
 
-        ar(m_plate_index, m_name, m_print_index, m_origin, m_width, m_depth, m_height, m_locked, m_selected, m_ready_for_slice, m_slice_result_valid, m_apply_invalid, m_printable, m_tmp_gcode_path, objects_and_instances, instances_outside, m_config);
+        ar(m_plate_index, m_name, m_print_index, m_origin, m_width, m_depth, m_height, m_locked, m_selected, m_ready_for_slice, m_slice_result_valid, m_apply_invalid, m_printable, m_tmp_gcode_path, objects_and_instances, instances_outside, m_config, m_kermit_plate_id);
     }
     /*template<class Archive> void serialize(Archive& ar)
     {
@@ -825,6 +837,10 @@ class PartPlateList : public ObjectBase
     GLTexture m_del_hovered_texture;
     GLTexture m_move_front_hovered_texture;
     GLTexture m_move_front_texture;
+    GLTexture m_send_texture;
+    GLTexture m_send_hovered_texture;
+    GLTexture m_project_texture;
+    GLTexture m_project_hovered_texture;
     GLTexture m_arrange_texture;
     GLTexture m_arrange_hovered_texture;
     GLTexture m_orient_texture;
@@ -1109,6 +1125,12 @@ public:
     bool contains(const BoundingBoxf3 &bb);
 
     const std::string &get_logo_texture_filename() { return m_logo_texture_filename; }
+
+    // KermitSlicer: a plate aimed at a printer with another bed takes that bed's size. Returns whether
+    // the size changed; apply_plate_size_overrides() then lays the plates out again.
+    bool set_plate_size_override(int index, double width, double depth);
+    void clear_plate_size_overrides();
+    void apply_plate_size_overrides();
     void               update_logo_texture_filename(const std::string &texture_filename);
     /*slice related functions*/
     //update current slice context into backgroud slicing process
