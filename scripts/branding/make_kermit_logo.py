@@ -138,6 +138,23 @@ def main():
         write(name, svg(560, 125, [g], [b] + words +
                         ['<rect x="20" y="123" width="520" height="2" fill="%s"/>' % GREEN_TEXT]))
 
+    # Logo on the Custom printers' bed (resources/profiles/Custom), drawn at the bed's front edge.
+    corners = ('<path d="M511.15,502.65c0,4.7-3.81,8.5-8.5,8.5h-10.07v.85h19.42v-19.42h-.85v10.07Z"/>'
+               '<path d="M9.35,511.15c-4.7,0-8.5-3.81-8.5-8.5v-10.07h-.85v19.42h19.42v-.85h-10.07Z"/>'
+               '<path d="M.85,9.35C.85,4.65,4.65.85,9.35.85h10.07V0H0v19.42h.85v-10.07Z"/>'
+               '<path d="M502.65.85c4.7,0,8.5,3.81,8.5,8.5v10.07h.85V0h-19.42v.85h10.07Z"/>')
+    g, b = mark(0, 0, 52.46, "kg")
+    a, wa = text_path("Kermit", 0, 0, 17, GREEN_TOP)
+    _, wb = text_path("Slicer", 0, 0, 17, "#E9E9E9")
+    x0 = 256 - (52.46 + 10 + max(wa, wb)) / 2
+    g, b = mark(x0, 441.26, 52.46, "kg")
+    a, _ = text_path("Kermit", x0 + 62.46, 441.26 + 21, 17, GREEN_TOP)
+    c, _ = text_path("Slicer", x0 + 62.46, 441.26 + 46, 17, "#E9E9E9")
+    bed = svg(512, 512, [g], ['<rect width="512" height="512" fill="none"/>', b, a, c,
+                              '<g fill="%s">%s</g>' % (GREEN_TOP, corners)])
+    with open(os.path.join("resources", "profiles", "Custom", "orcaslicer_bed_texture.svg"), "w", encoding="utf-8") as f:
+        f.write(bed.replace('width="512" height="512"', 'width="180.62mm" height="180.62mm"', 1))
+
     # Raster icons.
     icon = icon_svg(64)
     for name, size in (("OrcaSlicer.png", 154), ("OrcaSlicerTitle.png", 154), ("OrcaSlicer_154.png", 154),
