@@ -4,14 +4,14 @@
 # as a 3mf with an empty plate does, and the recorded reason must not send such a caller off to
 # inspect a 3mf or an upload that is not part of their run.
 #
-# usage: test_cli_no_suitable_objects.sh <orca-slicer binary> <python3> <resources/profiles/BBL>
+# usage: test_cli_no_suitable_objects.sh <kermit-slicer binary> <python3> <resources/profiles/BBL>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-no-suitable-objects.XXXXXX")"

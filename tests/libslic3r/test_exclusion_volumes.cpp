@@ -300,7 +300,7 @@ TEST_CASE("Extended exclusion Z ranges are defaulted and clamped to printable he
 TEST_CASE("CLI keeps legacy areas and collision volumes on separate options", "[ExclusionVolume][PrintConfig][CLI]")
 {
     const char *legacy_area_argv[] = {
-        "orca-slicer", "--bed-exclude-area", "0x0,10x0,10x10,0x10"
+        "kermit-slicer", "--bed-exclude-area", "0x0,10x0,10x10,0x10"
     };
     DynamicPrintAndCLIConfig legacy_area_config;
     t_config_option_keys extra;
@@ -310,7 +310,7 @@ TEST_CASE("CLI keeps legacy areas and collision volumes on separate options", "[
     CHECK(legacy_area_config.opt<ConfigOptionPoints>("bed_exclude_area")->values.size() == 4);
 
     const char *volume_argv[] = {
-        "orca-slicer", "--bed-exclude-volumes", "0..10;0x0,10x0,10x10,0x10"
+        "kermit-slicer", "--bed-exclude-volumes", "0..10;0x0,10x0,10x10,0x10"
     };
     DynamicPrintAndCLIConfig volume_config;
     extra.clear();
@@ -319,7 +319,7 @@ TEST_CASE("CLI keeps legacy areas and collision volumes on separate options", "[
     CHECK(volume_config.opt_string("bed_exclude_volumes") == volume_argv[2]);
 
     const char *legacy_argv[] = {
-        "orca-slicer", "--bed-exclude-area", "0..10;0x0,10x0,10x10,0x10"
+        "kermit-slicer", "--bed-exclude-area", "0..10;0x0,10x0,10x10,0x10"
     };
     DynamicPrintAndCLIConfig legacy_config;
     extra.clear();

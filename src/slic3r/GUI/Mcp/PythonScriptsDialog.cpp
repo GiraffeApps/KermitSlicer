@@ -59,7 +59,7 @@ public:
         // The checkbox is the saved setting, which the command line's flag does not change.
         if (python_scripts_set_for_run()) {
             // TRN Python scripts window. --unrestricted-scripts is a command line option: keep it as it is.
-            const wxString note = _L("OrcaSlicer was started with --unrestricted-scripts, so scripts run unrestricted until "
+            const wxString note = _L("KermitSlicer was started with --unrestricted-scripts, so scripts run unrestricted until "
                                      "it closes, whatever this setting says.");
             m_run_note = new Label(this, Label::Body_13, note);
             m_run_note->Wrap(FromDIP(kTextWidth));

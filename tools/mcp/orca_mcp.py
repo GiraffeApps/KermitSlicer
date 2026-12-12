@@ -102,7 +102,7 @@ def default_datadir(exe=None):
         base = os.path.join(os.path.expanduser("~"), "Library", "Application Support")
     else:
         base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-    return os.path.join(base, "OrcaSlicer")
+    return os.path.join(base, "KermitSlicer")
 
 
 class OrcaMcp:
@@ -278,13 +278,13 @@ def find_binary(explicit):
             for bundle in (os.path.join("src", "Release", "OrcaSlicer.app"), os.path.join("OrcaSlicer", "OrcaSlicer.app")):
                 candidates.append(os.path.join(repo, tree, bundle, "Contents", "MacOS", "OrcaSlicer"))
     # build_win.bat names a clang-cl tree build-clang.
-    candidates += [os.path.join(repo, tree, "src", "Release", "orca-slicer" + exe) for tree in ("build", "build-clang")]
-    candidates += [os.path.join(repo, "build", "package", "bin", "orca-slicer"),
-                   shutil.which("orca-slicer") or ""]
+    candidates += [os.path.join(repo, tree, "src", "Release", "kermit-slicer" + exe) for tree in ("build", "build-clang")]
+    candidates += [os.path.join(repo, "build", "package", "bin", "kermit-slicer"),
+                   shutil.which("kermit-slicer") or ""]
     for c in candidates:
         if c and os.path.exists(c):
             return os.path.abspath(c)
-    sys.exit("orca-slicer not found; pass --bin")
+    sys.exit("kermit-slicer not found; pass --bin")
 
 
 def write_conf(conf, data):
@@ -842,7 +842,7 @@ def main():
                    help="start the app with --unrestricted-scripts: Python scripts (script_run) unrestricted for this run")
     p.add_argument("--timeout", type=int, default=120)
     p.add_argument("--print-config", action="store_true", help="print client setup commands")
-    p.add_argument("extra", nargs="*", help="extra orca-slicer arguments after --")
+    p.add_argument("extra", nargs="*", help="extra kermit-slicer arguments after --")
 
     sub.add_parser("stop", help="stop the launched instance")
 

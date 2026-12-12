@@ -252,7 +252,7 @@ std::string script_status_text(const std::string& status)
 {
     return status == "cancelled"   ? _u8L("The script was stopped.") :
            status == "timed_out"   ? _u8L("The script ran out of time.") :
-           status == "unavailable" ? _u8L("Python is not available in this OrcaSlicer.") :
+           status == "unavailable" ? _u8L("Python is not available in this KermitSlicer.") :
            status == "refused"     ? _u8L("The script could not run.") :
                                      _u8L("The script raised an exception.");
 }
@@ -361,7 +361,7 @@ nlohmann::json ActionReplayDialog::localized_strings() const
         {"replay_source", _u8L("Replay file")},
         {"source_placeholder", _u8L("Write a replay here, or open one.")},
         // TRN The first comment line a new replay starts with. MCP is the protocol AI agents use to drive OrcaSlicer.
-        {"draft_about", _u8L("A replay file runs OrcaSlicer's tools in order, the way an AI agent does through MCP.")},
+        {"draft_about", _u8L("A replay file runs KermitSlicer's tools in order, the way an AI agent does through MCP.")},
         // TRN A comment line a new replay starts with. "tool", "args" and "expect" are the file's keys and stay in English.
         {"draft_steps", _u8L("Each step names a \"tool\" and its \"args\"; \"expect\" checks the result before the next step.")},
         // TRN %s is the placeholder ${out_dir}, written as is in the replay file.
@@ -385,8 +385,8 @@ nlohmann::json ActionReplayDialog::localized_strings() const
         {"running_one", _u8L("Running step %s")},
         // TRN The first %s is the number of the step that is running, the second how many steps there are.
         {"running_step", _u8L("Running step %s of %s")},
-        {"hands_off", _u8L("Don't use OrcaSlicer until the replay finishes.")},
-        {"starting", _u8L("OrcaSlicer is still starting…")},
+        {"hands_off", _u8L("Don't use KermitSlicer until the replay finishes.")},
+        {"starting", _u8L("KermitSlicer is still starting…")},
         {"code_editor", code_editor_strings()},
     };
     strings.update(flag_strings());
@@ -669,14 +669,14 @@ void ActionReplayDialog::parse(const nlohmann::json& payload)
         std::string      err;
         const auto       replay = Mcp::parse_replay(m_text, err);
         if (s == nullptr)
-            reply["error"] = _u8L("Replays can't run while OrcaSlicer is starting or closing.");
+            reply["error"] = _u8L("Replays can't run while KermitSlicer is starting or closing.");
         else if (!replay)
             reply["error"] = err;
         else {
             for (std::size_t i = 0; i < replay->steps.size() && !reply.contains("error"); ++i)
                 if (NativeCommands::instance().lookup(replay->steps[i].tool) == nullptr)
                     // TRN %1% is a step number, %2% the name of the tool the replay asks for.
-                    reply["error"] = format(_u8L("Step %1% uses a tool this version of OrcaSlicer doesn't have: %2%"), i + 1,
+                    reply["error"] = format(_u8L("Step %1% uses a tool this version of KermitSlicer doesn't have: %2%"), i + 1,
                                             replay->steps[i].tool);
             if (!reply.contains("error")) {
                 const int n = int(replay->steps.size());
@@ -703,7 +703,7 @@ void ActionReplayDialog::run(const nlohmann::json& payload)
         return;
     Mcp::AutomationRuntime* s = wxGetApp().automation();
     if (s == nullptr || !s->ready()) {
-        refuse(_u8L("Replays can't run while OrcaSlicer is starting or closing."));
+        refuse(_u8L("Replays can't run while KermitSlicer is starting or closing."));
         return;
     }
     std::string err;
@@ -795,7 +795,7 @@ void ActionReplayDialog::run(const nlohmann::json& payload)
     m_started = std::chrono::steady_clock::now();
     m_run     = Mcp::start_replay_run(*s, std::move(*replay), ctx, only, discard, std::move(events));
     if (!m_run) {
-        refuse(_u8L("Replays can't run while OrcaSlicer is starting or closing."));
+        refuse(_u8L("Replays can't run while KermitSlicer is starting or closing."));
         return;
     }
 #ifdef __APPLE__

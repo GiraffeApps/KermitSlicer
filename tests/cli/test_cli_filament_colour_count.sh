@@ -8,14 +8,14 @@
 # sliced with two filaments and a switch to filament 2 at 5.0 mm and back at 5.4 mm; every layer must be
 # present and the switch to filament 2 must be emitted.
 #
-# usage: test_cli_filament_colour_count.sh <orca-slicer binary> <python3> <resources/profiles/BBL>
+# usage: test_cli_filament_colour_count.sh <kermit-slicer binary> <python3> <resources/profiles/BBL>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-filament-colour.XXXXXX")"
@@ -47,7 +47,7 @@ timeout 300 "$BIN" --datadir "$WORK/datadir" \
     --load-settings "$PROFILES/machine/Bambu Lab P1S 0.4 nozzle.json;$PROFILES/process/0.20mm Standard @BBL X1C.json" \
     --load-filaments "$FILAMENT;$FILAMENT" --load-custom-gcodes "$WORK/changes.json" \
     --slice 0 --outputdir "$WORK" --export-3mf out.3mf "$WORK/cube.stl" > "$WORK/log" 2>&1 \
-    || { echo "FAIL: orca-slicer exited $?"; tail -n 40 "$WORK/log"; exit 1; }
+    || { echo "FAIL: kermit-slicer exited $?"; tail -n 40 "$WORK/log"; exit 1; }
 
 "$PY" - "$WORK/out.3mf" <<'EOF' || { tail -n 40 "$WORK/log"; exit 1; }
 import re, sys, zipfile

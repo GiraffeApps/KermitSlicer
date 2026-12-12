@@ -43,10 +43,10 @@ OBJECT = ["Add Part>Cube", "Add Negative Part>Cylinder", "Add Modifier>Cylinder"
           "Add Support Enforcer>Cube", "Delete", "Printable", "Auto Drop"]
 DEFAULT = ["Add Primitive>Cube", "Add Primitive>Cylinder", "Add Primitive>Sphere", "Add Primitive>Cone",
            "Add Primitive>Disc", "Add Primitive>Torus", "Add Primitive>Text", "Add Primitive>SVG",
-           "Add Handy models>Orca Cube", "Add Handy models>OrcaSliced Combo", "Add Handy models>Orca Badge",
-           "Add Handy models>Orca Tolerance Test", "Add Handy models>3DBenchy", "Add Handy models>Cali Cat",
+           "Add Handy models>KermitSlicer Cube", "Add Handy models>KermitSliced Combo", "Add Handy models>KermitSlicer Badge",
+           "Add Handy models>KermitSlicer Tolerance Test", "Add Handy models>3DBenchy", "Add Handy models>Cali Cat",
            "Add Handy models>Autodesk FDM Test", "Add Handy models>Voron Cube", "Add Handy models>Stanford Bunny",
-           "Add Handy models>Orca String Hell", "Add Models", "Paste", "Show Labels"]
+           "Add Handy models>KermitSlicer String Hell", "Add Models", "Paste", "Show Labels"]
 # Merge with names the other slot by its preset's alias, the name before " @".
 FILAMENT_MENU = ["Edit", "Merge with>Generic PLA", "Decompose Color", "Delete"]
 PLATE_TYPES = ["Smooth Cool Plate", "Engineering Plate", "Smooth High Temp Plate", "Textured PEI Plate",

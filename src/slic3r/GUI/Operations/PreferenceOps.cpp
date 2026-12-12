@@ -138,7 +138,7 @@ std::vector<Preference> build_table()
     t.section(kGeneral, L("Settings"));
     Preference& language = t.choice("language", L("Language"), {});
     // TRN %1% is the key of a setting of the Preferences dialog; the sentence says why a script may not change it.
-    language.refused     = L("%1%: changing the language restarts OrcaSlicer.");
+    language.refused     = L("%1%: changing the language restarts KermitSlicer.");
     language.own_row     = true; // the languages are the translations installed
     // The dialog's labels add the units to the translated names.
     t.choice("use_inches", L("Units"), {{"0", "Metric (mm, g)"}, {"1", "Imperial (in, oz)"}}).own_row = true;
@@ -148,12 +148,12 @@ std::vector<Preference> build_table()
     dark_mode.fallback    = "0"; // stored as 1 or 0
     dark_mode.own_row     = true;
 #endif
-    t.checkbox("single_instance", L("Allow only one OrcaSlicer instance"),
+    t.checkbox("single_instance", L("Allow only one KermitSlicer instance"),
 #if __APPLE__
                {L("On OSX there is always only one instance of app running by default. However it is allowed to run multiple instances "
                   "of same app from the command line. In such case this settings will allow only one instance.")});
 #else
-               {L("If this is enabled, when starting OrcaSlicer and another instance of the same OrcaSlicer is already running, that "
+               {L("If this is enabled, when starting KermitSlicer and another instance of the same KermitSlicer is already running, that "
                   "instance will be reactivated instead.")});
 #endif
     t.checkbox("show_splash_screen", L("Show splash screen"), {L("Show the splash screen during startup.")});
@@ -167,9 +167,9 @@ std::vector<Preference> build_table()
                // TRN "GPU" is the graphics card; the option only matters on computers that have two of them.
                L("Render on the discrete GPU"),
                // TRN DRI_PRIME is an environment variable name and must stay as it is.
-               {L("On a computer with two GPUs, run OrcaSlicer on the discrete GPU instead of the one that drives the display. "
+               {L("On a computer with two GPUs, run KermitSlicer on the discrete GPU instead of the one that drives the display. "
                   "Some Wayland systems cannot show frames rendered on the other GPU, or fail to open the window at all. "
-                  "Turn this off if the 3D view stays empty; if OrcaSlicer no longer starts, start it once with DRI_PRIME=0 "
+                  "Turn this off if the 3D view stays empty; if KermitSlicer no longer starts, start it once with DRI_PRIME=0 "
                   "in the environment to get back here.")})
         .note = L("(Requires restart)");
     table.back().restart_needed = true;
@@ -288,21 +288,21 @@ std::vector<Preference> build_table()
 
 #ifdef _WIN32
     //// FILES > Extensions
-    t.section(kFiles, L("Associate files to OrcaSlicer"));
+    t.section(kFiles, L("Associate files to KermitSlicer"));
     const auto association = [&t](const char* key, const char* label, const char* tooltip) {
         Preference& p = t.checkbox(key, label, {tooltip});
         // TRN %1% is the key of a setting of the Preferences dialog; the sentence says why a script may not change it.
         p.refused     = L("%1%: a file association is a setting of Windows.");
         p.shown       = not_in_store_package;
     };
-    association("associate_3mf", L("Associate 3MF files to OrcaSlicer"),
-                L("If enabled, this sets OrcaSlicer as the default application to open 3MF files."));
-    association("associate_drc", L("Associate DRC files to OrcaSlicer"),
-                L("If enabled, sets OrcaSlicer as default application to open DRC files."));
-    association("associate_stl", L("Associate STL files to OrcaSlicer"),
-                L("If enabled, this sets OrcaSlicer as the default application to open STL files."));
-    association("associate_step", L("Associate STEP files to OrcaSlicer"),
-                L("If enabled, this sets OrcaSlicer as the default application to open STEP files."));
+    association("associate_3mf", L("Associate 3MF files to KermitSlicer"),
+                L("If enabled, this sets KermitSlicer as the default application to open 3MF files."));
+    association("associate_drc", L("Associate DRC files to KermitSlicer"),
+                L("If enabled, sets KermitSlicer as default application to open DRC files."));
+    association("associate_stl", L("Associate STL files to KermitSlicer"),
+                L("If enabled, this sets KermitSlicer as the default application to open STL files."));
+    association("associate_step", L("Associate STEP files to KermitSlicer"),
+                L("If enabled, this sets KermitSlicer as the default application to open STEP files."));
 #endif
 
     //// BEHAVIOUR > Prepare
@@ -313,7 +313,7 @@ std::vector<Preference> build_table()
     t.checkbox("auto_arrange", L("Auto arrange plate after cloning"));
     // The checkbox and the delay's field share a row.
     t.checkbox("auto_slice_after_change", L("Auto slice after changes"),
-               {L("If enabled, OrcaSlicer will re-slice automatically whenever slicing-related settings change.")})
+               {L("If enabled, KermitSlicer will re-slice automatically whenever slicing-related settings change.")})
         .own_row = true;
     Preference& delay = t.number("auto_slice_change_delay_seconds", L("Auto slice after changes"), 0, std::nullopt,
                                  {L("Delay in seconds before auto slicing starts, allowing multiple edits to be grouped. Use 0 to slice "
@@ -327,7 +327,7 @@ std::vector<Preference> build_table()
         // TRN %1% is the key of a setting of the Preferences dialog; the sentence says why a script may not change it.
         .refused = L("%1%: turning it on asks to confirm a warning first.");
     t.checkbox("remember_print_action", L("Remember last print action"),
-               {L("If enabled, OrcaSlicer will remember the last selected option in the print button's dropdown (e.g. Print, Export plate "
+               {L("If enabled, KermitSlicer will remember the last selected option in the print button's dropdown (e.g. Print, Export plate "
                   "sliced file, Export G-code file) and use it as the default on next startup.")});
 
     //// BEHAVIOUR > Preview
@@ -370,7 +370,7 @@ std::vector<Preference> build_table()
     //// BEHAVIOUR > Preset
     t.section(kBehaviour, L("Preset"));
     t.checkbox("remember_printer_config", L("Remember printer configuration"),
-               {L("If enabled, Orca will remember and switch filament/process configuration for each printer automatically. "
+               {L("If enabled, KermitSlicer will remember and switch filament/process configuration for each printer automatically. "
                   "A saved project, or one that uses a filament other than the first, keeps its filaments.")});
     t.choice("group_filament_presets", L("Group user filament presets"),
              {{"0", L("All")}, {"1", L("None")}, {"2", L("By type")}, {"3", L("By vendor")}},
@@ -572,7 +572,7 @@ std::vector<Preference> build_table()
                   "from disk/simplify/fix etc.)\nHighly experimental! Slow and may create artifact.")});
     t.checkbox("use_printer_agents", L("Use printer agents instead of print hosts"),
                {L("Route print jobs for non-Bambu printers through printer plug-in agents instead of the classic print-host upload "
-                  "flow.\nWhen disabled, OrcaSlicer uses the legacy print-host behavior.")});
+                  "flow.\nWhen disabled, KermitSlicer uses the legacy print-host behavior.")});
 
     //// DEVELOPER > Storage
     t.section(kDeveloper, L("Storage"));

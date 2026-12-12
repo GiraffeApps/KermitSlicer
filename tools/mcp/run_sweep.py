@@ -500,7 +500,7 @@ def session_problems(a, env, platform):
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--bin", help="orca-slicer binary (default: the one orca_mcp.py launch finds)")
+    ap.add_argument("--bin", help="kermit-slicer binary (default: the one orca_mcp.py launch finds)")
     ap.add_argument("-j", "--jobs", type=jobs_count, default=min(6, max(1, (os.cpu_count() or 2) // 2)),
                     metavar="N", help="jobs to run at once, as a build's -j (default: %(default)s, half the cores "
                                       "up to six)")

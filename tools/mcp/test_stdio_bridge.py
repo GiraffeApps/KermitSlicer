@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Checks `orca-slicer --mcp-stdio` against an instance started with `orca_mcp.py launch`.
+"""Checks `kermit-slicer --mcp-stdio` against an instance started with `orca_mcp.py launch`.
 Its design is the test_stdio_bridge entry of tools/mcp/test-entries/runtime.md.
 
     tools/mcp/orca_mcp.py launch --headless
-    tools/mcp/test_stdio_bridge.py [--bin build/src/Release/orca-slicer]
+    tools/mcp/test_stdio_bridge.py [--bin build/src/Release/kermit-slicer]
 
 The bridge finds the instance through the discovery file in the launch's datadir, so this also
 checks that file. Every line a bridge writes is kept, in order: each request gets exactly one reply
@@ -130,7 +130,7 @@ def app_state_of(msg):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--bin", help="orca-slicer binary (default: the one launch found)")
+    parser.add_argument("--bin", help="kermit-slicer binary (default: the one launch found)")
     args = parser.parse_args()
 
     client, session = orca_mcp.session_client()

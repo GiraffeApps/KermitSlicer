@@ -75,7 +75,7 @@ function scheduleParse(delay) {
 // What the editor holds when the dialog opens: a replay that runs as it is, with comments on the format.
 function draftReplay() {
   return [
-    "// " + T("draft_about", "A replay file runs OrcaSlicer's tools in order, the way an AI agent does through MCP."),
+    "// " + T("draft_about", "A replay file runs KermitSlicer's tools in order, the way an AI agent does through MCP."),
     "// " + T("draft_steps", "Each step names a \"tool\" and its \"args\"; \"expect\" checks the result before the next step."),
     "// " + T("draft_out_dir", "%s is this run's output folder.", "${out_dir}"),
     "// " + T("draft_keys", "%s shows suggestions, %s replays the file.", T("key_suggest", "Ctrl+Space"), T("key_run", "Ctrl+Enter")),
@@ -500,8 +500,8 @@ function renderFooter() {
   const outcome = $("outcome");
   const detail = $("outcome-detail");
   let shown = null;
-  if (!state.ready) shown = { kind: "quiet", text: T("starting", "OrcaSlicer is still starting…"), detail: "" };
-  else if (state.running) shown = { kind: "quiet", text: runningText(), detail: T("hands_off", "Don't use OrcaSlicer until the replay finishes.") };
+  if (!state.ready) shown = { kind: "quiet", text: T("starting", "KermitSlicer is still starting…"), detail: "" };
+  else if (state.running) shown = { kind: "quiet", text: runningText(), detail: T("hands_off", "Don't use KermitSlicer until the replay finishes.") };
   else if (state.message) shown = state.message;
   else if (state.outcome) shown = state.outcome;
   outcome.className = shown ? "is-" + shown.kind : "";

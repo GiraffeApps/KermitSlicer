@@ -720,13 +720,13 @@ function renderStatus() {
   bar.classList.remove("is-error");
   if (S.run) {
     $("status-main").textContent = runningText();
-    $("status-detail").textContent = T("hands_off", "Don't use OrcaSlicer until the script finishes.");
+    $("status-detail").textContent = T("hands_off", "Don't use KermitSlicer until the script finishes.");
   } else if (S.message) {
     bar.classList.add("is-error");
     $("status-main").textContent = S.message;
     $("status-detail").textContent = "";
   } else if (!S.ready) {
-    $("status-main").textContent = T("starting", "OrcaSlicer is still starting…");
+    $("status-main").textContent = T("starting", "KermitSlicer is still starting…");
     $("status-detail").textContent = "";
   } else {
     bar.hidden = true;
@@ -1002,7 +1002,7 @@ function OnInit() {
   $("cells").title = T("cells_tip", "How the editor shows the script's cells");
   renderCellsMenu();
   AppendTemplate($("start-text"), T("start_script_text",
-    "A Python script runs inside OrcaSlicer and can call every tool an AI agent can, plus the whole orca.host API. Split it into cells with %s and try one cell at a time."),
+    "A Python script runs inside KermitSlicer and can call every tool an AI agent can, plus the whole orca.host API. Split it into cells with %s and try one cell at a time."),
     el("code", "", "# %%"));
 
   $("new").addEventListener("click", () => send("new"));

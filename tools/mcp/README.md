@@ -38,7 +38,7 @@ with Yes, as it waits for the app to be ready: an unattended launch has no perso
 to the prompt to restore unsaved items, which opens when the last app on the datadir was ended with a project
 unsaved, so a launch always starts on an empty project. On
 Windows, it gives the instance its own WebView2 profile in the datadir, apart from the one
-your own OrcaSlicer uses, and finds `build-clang\src\Release\orca-slicer.exe` as well; run the
+your own OrcaSlicer uses, and finds `build-clang\src\Release\kermit-slicer.exe` as well; run the
 commands as `python tools/mcp/orca_mcp.py …`. On macOS, it finds the app bundle's binary under
 `build/arm64`, `build/x86_64`, `build/universal` or `build`: the bundle the CMake target builds in
 `src/Release`, or the one `build_release_macos.sh` assembles in `OrcaSlicer`. The app opens on the
@@ -167,7 +167,7 @@ tools/mcp/orca_mcp.py run-replay tools/mcp/smoke_test.json --out /tmp/orca-smoke
 tools/mcp/orca_mcp.py stop
 ```
 
-Without the harness, `orca-slicer --datadir DIR --run tools/mcp/smoke_test.json
+Without the harness, `kermit-slicer --datadir DIR --run tools/mcp/smoke_test.json
 --outputdir /tmp/orca-smoke` runs the replay and exits. On Linux, set `SSL_CERT_FILE` (for
 example to `/etc/ssl/certs/ca-certificates.crt`) as the harness does; otherwise a prompt for the CA
 bundle blocks startup before the replay can run. The exit code is 0 when it passes, 1

@@ -90,7 +90,7 @@ std::string starter_script()
     // TRN The title of the one cell a new script starts with, which lists the objects of the project.
     return "# %% " + _u8L("List the objects") + "\n# " +
            // TRN A comment line of a new script in the Run Script panel. orca.host is the name of OrcaSlicer's Python API.
-           _u8L("Run Script runs Python with OrcaSlicer's tools and the orca.host API.") + "\n# " +
+           _u8L("Run Script runs Python with KermitSlicer's tools and the orca.host API.") + "\n# " +
            // TRN A comment line of a new script. %1% is the cell marker "# %%", written as is; %2% and %3% are keys, such as
            // Shift+Enter and Ctrl+Enter.
            format(_u8L("A line that starts with %1% starts a cell. %2% runs the cell at the cursor, %3% all of them."), "# %%",
@@ -146,7 +146,7 @@ json page_strings()
         // TRN The first %s is the number of the cell that runs, the second how many cells the file has.
         {"running_cell", _u8L("Running cell %s of %s")},
         {"running_file", _u8L("Running the file")},
-        {"hands_off", _u8L("Don't use OrcaSlicer until the script finishes.")},
+        {"hands_off", _u8L("Don't use KermitSlicer until the script finishes.")},
         // TRN The heading of the console's block for a cell; %s is its number.
         {"cell_n", _u8L("Cell %s")},
         {"no_output", _u8L("(no output)")},
@@ -197,11 +197,11 @@ json page_strings()
         {"empty_editor", _u8L("Open a script, or start a new one.")},
         {"start_script", _u8L("Start a script")},
         // TRN %s is the cell marker "# %%", written as is. orca.host is the name of OrcaSlicer's Python API.
-        {"start_script_text", _u8L("A Python script runs inside OrcaSlicer and can call every tool an AI agent can, plus the whole "
+        {"start_script_text", _u8L("A Python script runs inside KermitSlicer and can call every tool an AI agent can, plus the whole "
                                    "orca.host API. Split it into cells with %s and try one cell at a time.")},
         // TRN A line in the console of the Run Script panel, where Run all started a new session.
         {"session_restarted", _u8L("Session restarted for Run all")},
-        {"starting", _u8L("OrcaSlicer is still starting…")},
+        {"starting", _u8L("KermitSlicer is still starting…")},
         {"code_editor", WebViewHostDialog::code_editor_strings()},
     };
 }
@@ -822,7 +822,7 @@ void RunScriptPanel::run(const json& payload)
         return;
     Mcp::AutomationRuntime* s = wxGetApp().automation();
     if (s == nullptr || !s->ready()) {
-        refuse(_u8L("Scripts can't run while OrcaSlicer is starting or closing."));
+        refuse(_u8L("Scripts can't run while KermitSlicer is starting or closing."));
         return;
     }
     const std::string kind = payload.value("kind", "cell");
@@ -874,7 +874,7 @@ bool RunScriptPanel::start_session()
 {
     Mcp::AutomationRuntime* s = wxGetApp().automation();
     if (s == nullptr) {
-        refuse(_u8L("Scripts can't run while OrcaSlicer is starting or closing."));
+        refuse(_u8L("Scripts can't run while KermitSlicer is starting or closing."));
         return false;
     }
     auto session           = std::make_shared<PythonSession>();
@@ -887,7 +887,7 @@ bool RunScriptPanel::start_session()
     };
     m_session_run = Mcp::start_python_session(*s, session, m_file, std::move(events));
     if (!m_session_run) {
-        refuse(_u8L("Scripts can't run while OrcaSlicer is starting or closing."));
+        refuse(_u8L("Scripts can't run while KermitSlicer is starting or closing."));
         return false;
     }
     m_session        = std::move(session);
@@ -990,11 +990,11 @@ void RunScriptPanel::tick()
                 submit(std::move(*work), json());
             else {
                 m_running = false;
-                send({{"command", "run_finished"}, {"status", "refused"}, {"message", _u8L("Scripts can't run while OrcaSlicer is starting or closing.")}});
+                send({{"command", "run_finished"}, {"status", "refused"}, {"message", _u8L("Scripts can't run while KermitSlicer is starting or closing.")}});
             }
         } else if (m_running) {
             // Ended without reporting its work: its job was refused, or the runtime stopped.
-            refused_run(_u8L("Scripts can't run while OrcaSlicer is starting or closing."));
+            refused_run(_u8L("Scripts can't run while KermitSlicer is starting or closing."));
         }
     }
     send_session_state();
@@ -1031,7 +1031,7 @@ void RunScriptPanel::finish_run(const PythonSessionEvent& done)
     else if (status == "raised")
         status_text = _u8L("The script raised an exception.");
     else if (status == "unavailable")
-        status_text = _u8L("Python is not available in this OrcaSlicer.");
+        status_text = _u8L("Python is not available in this KermitSlicer.");
     send({{"command", "run_finished"},
           {"status", status},
           {"status_text", status_text},

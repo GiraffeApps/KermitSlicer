@@ -6,14 +6,14 @@
 # saved without settings used to take the CLI down with a segfault. Both models in
 # resources/handy_models are such files.
 #
-# usage: test_cli_empty_project_config.sh <orca-slicer binary> <python3> <source dir>
+# usage: test_cli_empty_project_config.sh <kermit-slicer binary> <python3> <source dir>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 SRC="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -f "$SRC/resources/handy_models/OrcaBadge.3mf" ] || { echo "SKIP: handy model not found"; exit 77; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-emptycfg.XXXXXX")"

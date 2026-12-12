@@ -119,7 +119,7 @@ fs::path default_datadir()
     if (fs::exists(portable))
         return portable;
     const char* appdata = boost::nowide::getenv("APPDATA");
-    return path_from_utf8(appdata ? appdata : ".") / SLIC3R_APP_DATA_DIR;
+    return path_from_utf8(appdata ? appdata : ".") / SLIC3R_APP_KEY;
 #else
     char     exe[4096] = {0};
     uint32_t size      = sizeof(exe);
@@ -129,7 +129,7 @@ fs::path default_datadir()
             return portable;
     }
     const char* home = boost::nowide::getenv("HOME");
-    return fs::path(home ? home : ".") / "Library" / "Application Support" / SLIC3R_APP_DATA_DIR;
+    return fs::path(home ? home : ".") / "Library" / "Application Support" / SLIC3R_APP_KEY;
 #endif
 }
 

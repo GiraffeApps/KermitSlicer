@@ -1,4 +1,4 @@
-# Runs the real orca-slicer binary, so it needs the built app and resources/, not just build/tests.
+# Runs the real kermit-slicer binary, so it needs the built app and resources/, not just build/tests.
 # The CI unit-test job only receives build/tests, so the test carries the RequiresApp label that
 # scripts/run_unit_tests.sh excludes. Run it with `ctest -C Release -L RequiresApp`. It also exits 77
 # (skipped) when the binary is missing.

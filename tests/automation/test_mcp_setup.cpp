@@ -14,7 +14,7 @@ namespace {
 const std::string kUrl   = "http://127.0.0.1:13619/mcp";
 const std::string kToken = "t0ken";
 // Backslashes, a space and a quote, which each format has to escape or keep.
-const std::string kExe = R"(C:\Program Files\Orca's\orca-slicer.exe)";
+const std::string kExe = R"(C:\Program Files\Orca's\kermit-slicer.exe)";
 
 std::string setup(Agent agent, Transport transport) { return agent_setup(agent, transport, kUrl, kToken, kExe); }
 
@@ -45,9 +45,9 @@ TEST_CASE("an HTTP setup holds the server's address and token", "[Mcp]")
 TEST_CASE("a stdio setup runs the executable with --mcp-stdio", "[Mcp]")
 {
     CHECK(setup(Agent::ClaudeCode, Transport::Stdio) ==
-          R"(claude mcp add --scope user orcaslicer -- "C:\Program Files\Orca's\orca-slicer.exe" --mcp-stdio)");
+          R"(claude mcp add --scope user orcaslicer -- "C:\Program Files\Orca's\kermit-slicer.exe" --mcp-stdio)");
     CHECK(setup(Agent::Codex, Transport::Stdio) == "[mcp_servers.orcaslicer]\n"
-                                                   R"(command = "C:\\Program Files\\Orca's\\orca-slicer.exe")"
+                                                   R"(command = "C:\\Program Files\\Orca's\\kermit-slicer.exe")"
                                                    "\n"
                                                    "args = [\"--mcp-stdio\"]\n");
     CHECK(json::parse(setup(Agent::OpenCode, Transport::Stdio)) ==
@@ -58,7 +58,7 @@ TEST_CASE("a stdio setup runs the executable with --mcp-stdio", "[Mcp]")
                                                              "      config:\n"
                                                              "        serverName: orcaslicer\n"
                                                              "        transport: stdio\n"
-                                                             R"(        command: 'C:\Program Files\Orca''s\orca-slicer.exe')"
+                                                             R"(        command: 'C:\Program Files\Orca''s\kermit-slicer.exe')"
                                                              "\n"
                                                              "        args: ['--mcp-stdio']\n");
     CHECK(json::parse(setup(Agent::OtherApps, Transport::Stdio)) ==

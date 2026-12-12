@@ -1781,7 +1781,7 @@
      "group": "Add Handy models",
      "icon": "",
      "key": "add_handy_orca_cube",
-     "title": "Orca Cube"
+     "title": "KermitSlicer Cube"
     },
     {
      "args": {
@@ -1791,27 +1791,27 @@
      "group": "Add Handy models",
      "icon": "",
      "key": "add_handy_orcasliced_combo",
-     "title": "OrcaSliced Combo"
+     "title": "KermitSliced Combo"
     },
     {
      "args": {
       "model": "orca_badge"
      },
-     "description": "Add the Orca Badge model to the current plate.",
+     "description": "Add the KermitSlicer Badge model to the current plate.",
      "group": "Add Handy models",
      "icon": "",
      "key": "add_handy_orca_badge",
-     "title": "Orca Badge"
+     "title": "KermitSlicer Badge"
     },
     {
      "args": {
       "model": "orca_tolerance_test"
      },
-     "description": "Add the Orca Tolerance Test model to the current plate.",
+     "description": "Add the KermitSlicer Tolerance Test model to the current plate.",
      "group": "Add Handy models",
      "icon": "",
      "key": "add_handy_orca_tolerance_test",
-     "title": "Orca Tolerance Test"
+     "title": "KermitSlicer Tolerance Test"
     },
     {
      "args": {
@@ -1867,11 +1867,11 @@
      "args": {
       "model": "orca_string_hell"
      },
-     "description": "Add the Orca String Hell model to the current plate.",
+     "description": "Add the KermitSlicer String Hell model to the current plate.",
      "group": "Add Handy models",
      "icon": "",
      "key": "add_handy_orca_string_hell",
-     "title": "Orca String Hell"
+     "title": "KermitSlicer String Hell"
     }
    ],
    "completion": "immediate",
@@ -7791,7 +7791,7 @@
      "group": "Help",
      "icon": "OrcaSlicer_gradient_circle",
      "key": "help_about",
-     "title": "About OrcaSlicer"
+     "title": "About KermitSlicer"
     }
    ],
    "completion": "immediate",

@@ -30,7 +30,7 @@ using Catch::Matchers::WithinAbs;
 // so the primary tool's zone lands centred on the bed origin and the firmware can fan copies /
 // mirrors out from there. `Print::update_imex_slice_offset()` DERIVES it from the applied
 // config -- nobody hands it in. That matters because the only thing that used to hand it in was
-// the plater, so a headless `orca-slicer --slice` produced slicer-frame coordinates while the
+// the plater, so a headless `kermit-slicer --slice` produced slicer-frame coordinates while the
 // mode G-code told the firmware to apply its own offsets on top.
 //
 // This file covers both halves:

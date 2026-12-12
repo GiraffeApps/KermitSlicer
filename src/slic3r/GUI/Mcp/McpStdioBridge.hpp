@@ -10,7 +10,7 @@
 
 namespace Slic3r { namespace GUI { namespace Mcp {
 
-// `orca-slicer --mcp-stdio [--datadir DIR] [--mcp-port N]`: an MCP server on stdin/stdout for
+// `kermit-slicer --mcp-stdio [--datadir DIR] [--mcp-port N]`: an MCP server on stdin/stdout for
 // clients that only speak stdio (Claude Desktop, for one). Each newline-delimited JSON-RPC message
 // is POSTed to the running OrcaSlicer's endpoint found through <datadir>/mcp/server.json. While none
 // answers, every request but tools/call gets the reply this build's server would give, from the

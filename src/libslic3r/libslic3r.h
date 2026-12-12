@@ -10,7 +10,7 @@
 #include <utility>
 #define SLIC3R_APP_FULL_NAME SLIC3R_APP_DISPLAY_NAME
 #define GCODEVIEWER_APP_NAME SLIC3R_APP_DISPLAY_NAME " G-code Viewer"
-#define GCODEVIEWER_APP_KEY  "OrcaSlicerGcodeViewer"
+#define GCODEVIEWER_APP_KEY  SLIC3R_APP_KEY "GcodeViewer"
 #define GCODEVIEWER_BUILD_ID std::string(GCODEVIEWER_APP_NAME "-") + std::string(SLIC3R_VERSION) + std::string("-RC")
 
 // this needs to be included early for MSVC (listing it in Build.PL is not enough)

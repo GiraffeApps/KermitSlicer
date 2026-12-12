@@ -7,14 +7,14 @@
 # result.json is written on Linux only. Passing the flag must place the same bar and slice it, and
 # an object that fits axis-aligned must be unaffected by the default.
 #
-# usage: test_cli_arrange_rotations.sh <orca-slicer binary> <python3> <resources/profiles/BBL>
+# usage: test_cli_arrange_rotations.sh <kermit-slicer binary> <python3> <resources/profiles/BBL>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-arrange-rotations.XXXXXX")"

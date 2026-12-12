@@ -41,7 +41,7 @@ USER_PLA_FILE = {"name": USER_PLA, "filament_settings_id": [USER_PLA], "inherits
 NO_GEOMETRY = "The file does not contain any geometry data."
 NEW_PROJECT_QUESTION = "Creating a new project: unsaved changes"
 LOAD_PROJECT_QUESTION = "Load project: unsaved changes"
-SAVE_QUESTION = "Orca Slicer - Save"
+SAVE_QUESTION = "KermitSlicer - Save"
 STEP_DIALOG = "STEP file import parameters"
 NEW_PROJECT = "new_project"
 # The undo steps a change of the current plate logs: Plater::select_plate() takes one, and PartPlateList::select_plate()
@@ -574,7 +574,7 @@ class FilesTest:
             reply = self.c.call("project_import", paths=[path])
             self.t.equal(f"{s} {step}: the reply", reply.get("status"), "blocked_by_dialog")
             answer_all(self.c, self.t, f"{s} {step}",
-                       [("Warning", NO_GEOMETRY), ("Orca Slicer error", "Unknown file format")])
+                       [("Warning", NO_GEOMETRY), ("KermitSlicer error", "Unknown file format")])
             self.t.refused(f"{s} {step}: the job ends refused", lambda: self.follow(reply, "project_import"),
                            code="nothing_loaded")
             self.names_are(f"{s} {step}", "box")

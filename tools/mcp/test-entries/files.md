@@ -128,8 +128,8 @@ The project is saved before the pause and the move, so only the question's Save 
 | 2 | `plate_slice` | as after 1 | outcome `ok`, `layers` 100; `sliced_flags()` `[true]` |
 | 3 | `plate_set_custom_gcode {add: [{layer: 26, type: "pause"}]}` | `kept · kept.3mf · dirty` | reply `layer_gcode` `[{z: 5.2, layer: 26, type: "pause"}]`; `layer_gcode()` `[{z: 5.2, type: pause}]`; `sliced_flags()` `[false]`: a layer code invalidates the slice |
 | 4 | `object_transform {object: 0, translate: [5, 0, 0]}` | `kept · kept.3mf · dirty` | `kept` at (105, 100) |
-| 5 | New Project, `dialog_answer` Cancel, the job followed to its end | `kept · kept.3mf · dirty` | the dialog was titled `Orca Slicer - Save` and its message holds "The current project has unsaved changes"; `[kept]` at (105, 100); `layer_gcode()` `[{z: 5.2, type: pause}]`; `dialogs()` empty |
-| 6 | New Project, `dialog_answer` Yes, the job followed to its end | `Untitled · none · clean` | the dialog was `Orca Slicer - Save`, and no other opened; `[]`; `layer_gcode()` `[]`; `plates()` `"" 0 *`; tab `prepare` |
+| 5 | New Project, `dialog_answer` Cancel, the job followed to its end | `kept · kept.3mf · dirty` | the dialog was titled `KermitSlicer - Save` and its message holds "The current project has unsaved changes"; `[kept]` at (105, 100); `layer_gcode()` `[{z: 5.2, type: pause}]`; `dialogs()` empty |
+| 6 | New Project, `dialog_answer` Yes, the job followed to its end | `Untitled · none · clean` | the dialog was `KermitSlicer - Save`, and no other opened; `[]`; `layer_gcode()` `[]`; `plates()` `"" 0 *`; tab `prepare` |
 | 7 | `project_open {path: W/kept.3mf}` | `kept · kept.3mf · clean` | `[kept]` at (105, 100); `layer_gcode()` `[{z: 5.2, type: pause}]`: the Save wrote the pause and the move |
 
 **Scenario: opening a project**
@@ -181,11 +181,11 @@ Each save's `undo_steps()` is `[]`: a save takes no undo step.
 | 6 | `project_import {paths: [W/import_src.3mf]}` | `[cyl, source]`, `source 12/8000 [20, 20, 20]` | reply not `blocked_by_dialog`, `added` 1; `dialogs()` empty; `values([wall_loops, top_shell_layers])` `3`, `7`: a project's `.3mf` adds its objects and none of its settings; `unsaved` of process `[top_shell_layers]`, of filament and printer `[]`; `project()` `import_src · none · dirty`; `undo_steps()` `["Import Objects: import_src.3mf"]` |
 | 7 | `undo` | `[cyl]` | `values([wall_loops, top_shell_layers])` `3`, `7`; `unsaved("process")` `[top_shell_layers]` |
 | 8 | (new project) cube `box` 20 at (128, 128); `project_import {paths: [W/missing.stl]}` | `[box]` | refused, with the words "file not found"; `undo_steps()` `[]` |
-| 9 | `project_import {paths: [heightmap.png]}` | `[box]` | the reply is `blocked_by_dialog`; `answer_all([Warning "The file does not contain any geometry data.", Orca Slicer error "Unknown file format"])`; the job ends refused, `nothing_loaded`; `undo_steps()` `["Import Objects: heightmap.png"]`; `project()` `Untitled · none · dirty`: an import that adds nothing names nothing |
+| 9 | `project_import {paths: [heightmap.png]}` | `[box]` | the reply is `blocked_by_dialog`; `answer_all([Warning "The file does not contain any geometry data.", KermitSlicer error "Unknown file format"])`; the job ends refused, `nothing_loaded`; `undo_steps()` `["Import Objects: heightmap.png"]`; `project()` `Untitled · none · dirty`: an import that adds nothing names nothing |
 | 10 | `project_import {paths: [W/mcp_files_pla.json]}` | `[box]` | as 9, with `Import Objects: mcp_files_pla.json`; `preset_list {type: "filament", source: "user"}` lists no "MCP Files PLA" and `app_state.presets.filaments` is `["Generic PLA @System"]`: a preset file is no model and loads no preset |
 
 A file the loader cannot read opens two dialogs. `load_files()` catches the reader's "Unknown file format: input file
-must have .stl, .obj, or .amf(.xml) extension." and shows it with `show_error()`, which defers the `Orca Slicer error`
+must have .stl, .obj, or .amf(.xml) extension." and shows it with `show_error()`, which defers the `KermitSlicer error`
 dialog with `CallAfter`; then, having loaded nothing, it shows the `Warning` "The file does not contain any geometry
 data." at once, inside the call. So the call replies `blocked_by_dialog`, and the error dialog opens over the warning
 or after it, as the event loop runs it: `answer_all()` takes either order.

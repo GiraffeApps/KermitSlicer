@@ -66,7 +66,7 @@ elif ! has_pinned_numpy; then
 fi
 
 # Run the whole suite, excluding tests tagged [NotWorking] and tests labelled RequiresApp,
-# which run the built orca-slicer binary that this directory does not contain.
+# which run the built kermit-slicer binary that this directory does not contain.
 # --no-tests=error fails the job if the filter matches nothing (instead of passing green).
 excluded_labels="NotWorking|RequiresApp"
 ctest_cmd=(ctest)

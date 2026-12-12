@@ -3,14 +3,14 @@
 # there. The tower position is in the printer's frame, which runs from -110 to 110 on the Adventurer 5M, so a
 # clamp that assumes the bed starts at 0 moves a valid tower and can push it off the bed.
 #
-# usage: test_cli_prime_tower_offset_bed.sh <orca-slicer binary> <python3> <resources/profiles/Flashforge>
+# usage: test_cli_prime_tower_offset_bed.sh <kermit-slicer binary> <python3> <resources/profiles/Flashforge>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-prime-tower-offset-bed.XXXXXX")"
@@ -39,7 +39,7 @@ run() {
     mkdir -p "$out"
     timeout 300 "$BIN" --datadir "$out/datadir" "$@" --outputdir "$out" > "$out/log" 2>&1
     rc=$?
-    [ "$rc" = 0 ] || { echo "FAIL: $(basename "$out"): orca-slicer exited $rc"; tail -n 40 "$out/log"; exit 1; }
+    [ "$rc" = 0 ] || { echo "FAIL: $(basename "$out"): kermit-slicer exited $rc"; tail -n 40 "$out/log"; exit 1; }
 }
 
 # Two plates, each with two cubes of different filaments behind and right of the bed's centre, so each needs a

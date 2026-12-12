@@ -107,7 +107,7 @@ on a fresh data folder and drive the plugin commands against the fixtures in
 refresh or tool permissions:
 
 ```bash
-python tools/mcp/test_plugin_commands.py --bin build/src/orca-slicer
+python tools/mcp/test_plugin_commands.py --bin build/src/kermit-slicer
 ```
 
 Their design and checks live in `tools/mcp/test-entries/`.

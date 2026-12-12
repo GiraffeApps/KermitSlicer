@@ -558,7 +558,7 @@ void run_scene_benchmark()
     }
 
     MessageDialog confirm(wxGetApp().mainframe,
-                          _L("The benchmark replaces the current project with the OrcaSliced Combo and slices it. It turns the camera "
+                          _L("The benchmark replaces the current project with the KermitSliced Combo and slices it. It turns the camera "
                              "around the model in Prepare and in Preview, then moves the layer slider through the sliced layers, timing "
                              "every frame, and shows the results.") + "\n\n" +
                           _L("It uses the current graphics settings and usually takes less than a minute. The main window stays "
