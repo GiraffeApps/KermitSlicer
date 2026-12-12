@@ -109,6 +109,8 @@ public:
     void sign_in_printsphere(const std::string& server, std::function<void(const std::string& error)> done);
     void cancel_printsphere();
     void sign_out();
+    // Shows the signed-in account, or the sign-in prompt, in the account row of the Home page.
+    void publish_account() const;
 
     // Project lifecycle.
     bool               in_project() const { return m_project.id != 0; }

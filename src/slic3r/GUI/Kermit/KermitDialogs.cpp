@@ -312,11 +312,16 @@ protected:
 class SignInDialog : public KermitDialog
 {
 public:
+    // The team's own server, offered until the user signs in to another one.
+    static constexpr const char* DEFAULT_SERVER = "https://kermit.printsphere.ca";
+
     explicit SignInDialog(wxWindow* parent) : KermitDialog(parent, _L("Sign In")), m_probe_timer(this)
     {
         std::string server = session().api().server();
         if (server.empty())
             server = wxGetApp().app_config->get(CONFIG_SECTION, "server");
+        if (server.empty())
+            server = DEFAULT_SERVER;
 
         const int width = FromDIP(340);
         m_server   = make_input(this, width, from_u8(server), "https://kermit.example.com");

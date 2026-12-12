@@ -6,6 +6,7 @@
 #include "libslic3r/Technologies.hpp"
 #include "libslic3r/Platform.hpp"
 #include "GUI_App.hpp"
+#include "Kermit/KermitDialogs.hpp"
 #include "Kermit/KermitSession.hpp"
 #include "BBLTopbar.hpp"
 #include "Shortcuts.hpp"
@@ -5716,6 +5717,19 @@ std::string GUI_App::handle_web_request(std::string cmd)
                             this->request_login(true, BBL_CLOUD_PROVIDER);
                     }
                 });
+                return "";
+            }
+            // The Home page's account row signs in to the KermitSlicer server.
+            if (command_str == "get_kermit_login_info") {
+                CallAfter([] { Kermit::session().publish_account(); });
+                return "";
+            }
+            if (command_str == "homepage_kermit_sign_in" || command_str == "homepage_kermit_projects") {
+                CallAfter([this] { Kermit::show_projects_dialog(mainframe); });
+                return "";
+            }
+            if (command_str == "homepage_kermit_sign_out") {
+                CallAfter([] { Kermit::session().sign_out(); });
                 return "";
             }
             if (command_str.compare("request_project_download") == 0) {

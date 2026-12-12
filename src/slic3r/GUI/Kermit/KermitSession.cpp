@@ -236,7 +236,19 @@ void Session::notify(const std::string& text, bool error) const
 
 // -- sign-in --------------------------------------------------------------------------------------
 
-void Session::set_me(const Json& user) { m_me = User::from_json(user); }
+void Session::set_me(const Json& user)
+{
+    m_me = User::from_json(user);
+    publish_account();
+}
+
+void Session::publish_account() const
+{
+    Json message = {{"command", signed_in() ? "kermit_userlogin" : "kermit_useroffline"}};
+    if (signed_in())
+        message["data"] = {{"name", m_me.label()}, {"account", m_me.username}, {"server", m_api.server()}};
+    wxGetApp().run_script(wxString::Format("window.postMessage(%s)", wxString::FromUTF8(message.dump())));
+}
 
 void Session::persist_login()
 {
@@ -330,6 +342,7 @@ void Session::sign_out()
         store.Delete(wxString::FromUTF8(secret_key(m_api.server())));
     m_api.set_token({});
     m_me = User();
+    publish_account();
 }
 
 // -- projects -------------------------------------------------------------------------------------
