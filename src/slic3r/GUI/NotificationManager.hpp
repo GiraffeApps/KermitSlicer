@@ -1177,7 +1177,7 @@ private:
 
         // One notice for all OrcaCloud plugin updates found by a successful metadata fetch.
         NotificationData{NotificationType::OrcaCloudPluginUpdateAvailable, NotificationLevel::ImportantNotificationLevel, BBL_NOTICE_MAX_INTERVAL,
-                         _u8L("Updates are available for your OrcaCloud plugins."), _u8L("More"),
+                         _u8L("Updates are available for your cloud plugins."), _u8L("More"),
                          [](wxEvtHandler*) {
                              // Defer past the notification's render frame: the Plugins dialog is a
                              // webview window and must not be created from inside an ImGui pass.

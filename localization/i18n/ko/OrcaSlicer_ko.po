@@ -2235,9 +2235,9 @@ msgid "Untitled"
 msgstr "제목 없음"
 
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
@@ -2442,7 +2442,7 @@ msgstr "사전 설정 \"%s\"의 클라우드 동기화 충돌:"
 
 # AI Translated
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 "이 사전 설정은 OrcaCloud에 더 최신 버전이 있습니다.\n"
@@ -2450,7 +2450,7 @@ msgstr ""
 
 # AI Translated
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 "같은 이름의 사전 설정이 이미 OrcaCloud에 있습니다.\n"
@@ -2608,9 +2608,10 @@ msgid "These presets could not be migrated:"
 msgstr "다음 사전 설정을 이전하지 못했습니다:"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
-msgstr "Orca Cloud 프로필(사용자 ID: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
+msgstr "Cloud 프로필(사용자 ID: \"%s\")"
 
 # AI Translated
 msgid "your default profile"
@@ -2622,14 +2623,15 @@ msgid "a user profile (folder: \"%s\")"
 msgstr "사용자 프로필(폴더: \"%s\")"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 "%s에서 기존 사용자 사전 설정을 찾았습니다.\n"
-"OrcaCloud 프로필로 이전하시겠습니까?\n"
+"Cloud 프로필로 이전하시겠습니까?\n"
 "사전 설정이 복사되어 새 계정에서도 사용할 수 있게 됩니다."
 
 # AI Translated
@@ -7813,7 +7815,7 @@ msgid "Sync Presets"
 msgstr "사전 설정 동기화"
 
 # AI Translated
-msgid "Pull and apply the latest presets from OrcaCloud"
+msgid "Pull and apply the latest presets from the cloud"
 msgstr "OrcaCloud에서 최신 사전 설정을 가져와 적용합니다"
 
 # AI Translated
@@ -7967,7 +7969,7 @@ msgstr "프로젝트를 더 이상 사용할 수 없습니다."
 
 # AI Translated
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
@@ -7999,7 +8001,7 @@ msgid "Please confirm if the printer is connected."
 msgstr "프린터가 연결되어 있는지 확인하세요."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to view the camera."
+msgid "Sign in to the cloud to view the camera."
 msgstr "카메라를 보려면 OrcaCloud에 로그인하십시오."
 
 msgid "Initializing..."
@@ -9083,8 +9085,9 @@ msgid "Details"
 msgstr "세부 사항"
 
 # AI Translated
-msgid "Updates are available for your OrcaCloud plugins."
-msgstr "OrcaCloud 플러그인 업데이트가 있습니다."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Updates are available for your cloud plugins."
+msgstr "Cloud 플러그인 업데이트가 있습니다."
 
 msgid "New printer config available."
 msgstr "새로운 프린터 구성을 사용할 수 있습니다."
@@ -10679,8 +10682,9 @@ msgid "Synchronize AMS Filament Information"
 msgstr "AMS 필라멘트 정보 동기화"
 
 # AI Translated
-msgid "OrcaCloud plugins required by the current preset are not installed:"
-msgstr "현재 사전 설정에 필요한 OrcaCloud 플러그인이 설치되어 있지 않습니다:"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Cloud plugins required by the current preset are not installed:"
+msgstr "현재 사전 설정에 필요한 Cloud 플러그인이 설치되어 있지 않습니다:"
 
 # AI Translated
 msgid "Install Plugins"
@@ -10691,7 +10695,7 @@ msgid "Local plugins required by the current preset are missing:"
 msgstr "현재 사전 설정에 필요한 로컬 플러그인이 없습니다:"
 
 # AI Translated
-msgid "Find on OrcaCloud"
+msgid "Find in the cloud"
 msgstr "OrcaCloud에서 찾기"
 
 # AI Translated
@@ -11778,12 +11782,13 @@ msgid "Stealth mode"
 msgstr "스텔스 모드"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
-"이 옵션은 Orca Cloud 프로필 동기화를 포함한 모든 클라우드 기능을 비활성화합니다. 완전히 오프라인으로 작업하려는 사용자는 이 옵션을 활성화할 수 있습니다.\n"
+"이 옵션은 Cloud 프로필 동기화를 포함한 모든 클라우드 기능을 비활성화합니다. 완전히 오프라인으로 작업하려는 사용자는 이 옵션을 활성화할 수 있습니다.\n"
 "\n"
 "참고: 스텔스 모드를 활성화하면 사용자 프로필이 Orca Cloud에 백업되지 않습니다."
 
@@ -11810,7 +11815,7 @@ msgid "Enable Bambu Cloud"
 msgstr "Bambu Cloud 활성화"
 
 # AI Translated
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
 msgstr "Orca Cloud와 함께 Bambu Cloud에도 로그인할 수 있도록 허용합니다. 활성화하면 홈 화면에 Bambu 로그인 영역이 표시됩니다."
 
 # AI Translated
@@ -14884,10 +14889,11 @@ msgstr "하나 이상의 필라멘트를 선택해야 합니다."
 msgid "Do you want to use the default filament?"
 msgstr "기본 필라멘트를 사용하시겠습니까?"
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
-msgstr "이 옵션은 Orca Cloud 프로필 동기화를 포함한 모든 클라우드 기능을 비활성화합니다. 완전히 오프라인으로 작업하려는 사용자는 이 옵션을 활성화할 수 있습니다."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgstr "이 옵션은 Cloud 프로필 동기화를 포함한 모든 클라우드 기능을 비활성화합니다. 완전히 오프라인으로 작업하려는 사용자는 이 옵션을 활성화할 수 있습니다."
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr "참고: 스텔스 모드를 활성화하면 사용자 프로필이 Orca Cloud에 백업되지 않습니다."
 
 # AI Translated
@@ -27384,7 +27390,7 @@ msgid "ExportPresetBundle"
 msgstr "ExportPresetBundle"
 
 # AI Translated
-msgid "Export to OrcaCloud"
+msgid "Export to the cloud"
 msgstr "OrcaCloud로 내보내기"
 
 # AI Translated
@@ -35339,7 +35345,7 @@ msgid "Explore more texture libraries"
 msgstr "더 많은 텍스처 라이브러리 둘러보기"
 
 # AI Translated
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
+msgid "Opens the cloud in the Home page to browse for plugins."
 msgstr "홈 페이지에서 OrcaCloud를 열어 플러그인을 찾아봅니다."
 
 # AI Translated
@@ -37179,7 +37185,7 @@ msgid "Activate this plugin to configure its capabilities"
 msgstr "기능을 구성하려면 이 플러그인을 활성화하세요"
 
 # AI Translated
-msgid "View on OrcaCloud <a>here</a>"
+msgid "View in the cloud <a>here</a>"
 msgstr "<a>여기</a>를 클릭하여 OrcaCloud에서 보기"
 
 # AI Translated
@@ -37219,7 +37225,7 @@ msgid "Select a plugin to view its status and details."
 msgstr "상태와 세부 정보를 보려면 플러그인을 선택하세요."
 
 # AI Translated
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
 msgstr "분리됨: 이 플러그인은 더 이상 구독되어 있지 않거나 OrcaCloud에서 사용할 수 없습니다. 로컬 사본은 설치된 상태로 남아 있으며 계속 사용할 수 있습니다."
 
 # AI Translated
@@ -38720,11 +38726,11 @@ msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr "클라우드에서 플러그인을 가져오지 못했습니다. 자세한 내용은 로그를 확인하세요."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to install this plugin."
+msgid "Sign in to the cloud to install this plugin."
 msgstr "이 플러그인을 설치하려면 OrcaCloud에 로그인하세요."
 
 # AI Translated
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
+msgid "Subscribed cloud plugin was not returned by the cloud."
 msgstr "구독한 클라우드 플러그인이 OrcaCloud에서 반환되지 않았습니다."
 
 # AI Translated

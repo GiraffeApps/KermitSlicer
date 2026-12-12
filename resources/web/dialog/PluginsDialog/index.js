@@ -1976,7 +1976,7 @@ function RenderDescription(plugin) {
       event.preventDefault();
       sendOpenPluginOnCloud(String(plugin.plugin_key || ""));
     });
-    AppendTemplate(node, T("view_on_cloud", "View on OrcaCloud <a>here</a>"), link);
+    AppendTemplate(node, T("view_on_cloud", "View in the cloud <a>here</a>"), link);
     return;
   }
 
@@ -2126,7 +2126,7 @@ function RenderDetailSummary(container, plugin) {
   if (plugin.orphaned === true) {
     const warning = document.createElement("div");
     warning.className = "detail-description warning-text";
-    warning.textContent = T("orphaned_note", "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used.");
+    warning.textContent = T("orphaned_note", "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used.");
     container.appendChild(warning);
   }
 

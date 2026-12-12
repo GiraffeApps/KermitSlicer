@@ -787,7 +787,7 @@ nlohmann::json PluginsDialog::localized_strings() const
         {"config_no_capabilities", _u8L("This plugin exposes no capabilities")},
         {"config_activate", _u8L("Activate this plugin to configure its capabilities")},
         {"invalid_json", _u8L("Invalid JSON")},
-        {"view_on_cloud", _u8L("View on OrcaCloud <a>here</a>")},
+        {"view_on_cloud", _u8L("View in the cloud <a>here</a>")},
         {"status_activated", _u8L("Activated")},
         {"status_loading", _u8L("Loading")},
         {"status_error", _u8L("Error")},
@@ -799,7 +799,7 @@ nlohmann::json PluginsDialog::localized_strings() const
         {"status_runtime_error_desc", _u8L("This plugin is loaded but a capability reported an error.")},
         {"status_inactive_desc", _u8L("This plugin is inactive. Activate it to install or load it.")},
         {"select_plugin", _u8L("Select a plugin to view its status and details.")},
-        {"orphaned_note", _u8L("Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used.")},
+        {"orphaned_note", _u8L("Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used.")},
         {"newer_version_note", _u8L("A newer plugin version is available.")},
         {"unauthorized_note", _u8L("Cloud updates are unavailable because this plugin is unauthorized for updates.")},
     };

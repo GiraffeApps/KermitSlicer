@@ -528,8 +528,8 @@ std::vector<Preference> build_table()
     // TRN %1% is the key of a setting of the Preferences dialog; the sentence says why a script may not change it.
     region.refused     = L("%1%: changing the login region signs out of the cloud account.");
     t.checkbox("stealth_mode", L("Stealth mode"),
-               {L("This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can "
-                  "enable this option.\n\nNote: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud.")});
+               {L("This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can "
+                  "enable this option.\n\nNote: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud.")});
     t.checkbox("hide_login_side_panel", L("Hide login side panel"), {L("Hide the login side panel on the home page.")});
 
     //// ONLINE > Update & sync

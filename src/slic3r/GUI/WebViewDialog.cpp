@@ -545,6 +545,8 @@ void WebViewPanel::cloud_signed_out(const wxString& signout_url)
 
 void WebViewPanel::set_cloud_mode(bool on, const wxString& url, const wxString& page_url)
 {
+    if (on && !kOrcaCloudEnabled)
+        return;
     if (on) {
         // load_cloud_url records the origin from whatever it loads, including the plain cloud
         // fallback used when `url` is empty.

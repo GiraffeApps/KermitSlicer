@@ -267,6 +267,11 @@ public:
     }
 };
 
+// KermitSlicer does not offer OrcaCloud: its sign-in page and cloud pane are Orca's own website,
+// and KermitSlicer signs in to its own server instead. Off, the OrcaCloud login dialog and cloud
+// pane never open and their menu entries are left out; Bambu Cloud is unaffected.
+inline constexpr bool kOrcaCloudEnabled = false;
+
 class GUI_App : public wxApp
 {
 public:

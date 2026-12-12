@@ -2505,16 +2505,17 @@ msgstr "KermitSlicer fick ett ohanterat undantag: %1%"
 msgid "Untitled"
 msgstr "Ej namngiven"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
-"Från och med version 2.4.0 synkroniserar KermitSlicer användarprofiler via Orca Cloud i stället för Bambu Cloud.\n"
+"Från och med version 2.4.0 synkroniserar KermitSlicer användarprofiler via Cloud i stället för Bambu Cloud.\n"
 "\n"
-"Logga in på Orca Cloud för att migrera dina befintliga profiler, så överförs de automatiskt. Läs mer om hur KermitSlicer lagrar och synkroniserar dina profiler, eller om hur du migrerar dina förinställningar manuellt, i vår wiki.\n"
+"Logga in på Cloud för att migrera dina befintliga profiler, så överförs de automatiskt. Läs mer om hur KermitSlicer lagrar och synkroniserar dina profiler, eller om hur du migrerar dina förinställningar manuellt, i vår wiki.\n"
 "\n"
 "Om du inte använde Bambu Cloud för att synkronisera profiler påverkar den här ändringen dig inte och du kan ignorera det här meddelandet."
 
@@ -2721,19 +2722,21 @@ msgid "Cloud sync conflict for preset \"%s\":"
 msgstr "Konflikt vid molnsynkronisering för förinställningen \"%s\":"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
-"Den här förinställningen har en nyare version i OrcaCloud.\n"
+"Den här förinställningen har en nyare version i Cloud.\n"
 "Hämta laddar ner molnkopian. Tvinga push skriver över den med din lokala förinställning."
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
-"Det finns redan en förinställning med det här namnet i OrcaCloud.\n"
+"Det finns redan en förinställning med det här namnet i Cloud.\n"
 "Hämta laddar ner molnkopian. Tvinga push skriver över den med din lokala förinställning."
 
 # AI Translated
@@ -2896,9 +2899,10 @@ msgid "These presets could not be migrated:"
 msgstr "Dessa förinställningar kunde inte migreras:"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
-msgstr "din Orca Cloud-profil (användar-ID: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
+msgstr "din Cloud-profil (användar-ID: \"%s\")"
 
 # AI Translated
 msgid "your default profile"
@@ -2910,14 +2914,15 @@ msgid "a user profile (folder: \"%s\")"
 msgstr "en användarprofil (mapp: \"%s\")"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 "Befintliga användarförinställningar hittades i %s.\n"
-"Vill du migrera dem till din OrcaCloud-profil?\n"
+"Vill du migrera dem till din Cloud-profil?\n"
 "Dina förinställningar kopieras så att de blir tillgängliga under ditt nya konto."
 
 # AI Translated
@@ -8421,8 +8426,9 @@ msgid "Sync Presets"
 msgstr "Synkronisera förinställningar"
 
 # AI Translated
-msgid "Pull and apply the latest presets from OrcaCloud"
-msgstr "Hämta och tillämpa de senaste förinställningarna från OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Pull and apply the latest presets from the cloud"
+msgstr "Hämta och tillämpa de senaste förinställningarna från Cloud"
 
 # AI Translated
 msgid "You must be logged in to sync presets from cloud."
@@ -8584,14 +8590,15 @@ msgid "The project is no longer available."
 msgstr "Detta projekt är inte tillgängligt."
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
 "3. The Printer presets"
 msgstr ""
-"Vill du synkronisera dina personliga data från Orca Cloud?\n"
+"Vill du synkronisera dina personliga data från Cloud?\n"
 "De innehåller följande information:\n"
 "1. Processförinställningarna\n"
 "2. Filamentförinställningarna\n"
@@ -8617,8 +8624,9 @@ msgid "Please confirm if the printer is connected."
 msgstr "Kontrollera om printern är ansluten."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to view the camera."
-msgstr "Logga in på OrcaCloud för att se kameran."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to view the camera."
+msgstr "Logga in på Cloud för att se kameran."
 
 msgid "Initializing..."
 msgstr "Startar..."
@@ -9783,8 +9791,9 @@ msgid "Details"
 msgstr "Detaljer"
 
 # AI Translated
-msgid "Updates are available for your OrcaCloud plugins."
-msgstr "Det finns uppdateringar för dina OrcaCloud-insticksmoduler."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Updates are available for your cloud plugins."
+msgstr "Det finns uppdateringar för dina Cloud-insticksmoduler."
 
 msgid "New printer config available."
 msgstr "Ny printer konfiguration tillgänglig."
@@ -11461,8 +11470,9 @@ msgid "Synchronize AMS Filament Information"
 msgstr "Synkronisera AMS-filamentinformation"
 
 # AI Translated
-msgid "OrcaCloud plugins required by the current preset are not installed:"
-msgstr "OrcaCloud-insticksmoduler som den aktuella förinställningen kräver är inte installerade:"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Cloud plugins required by the current preset are not installed:"
+msgstr "Cloud-insticksmoduler som den aktuella förinställningen kräver är inte installerade:"
 
 # AI Translated
 msgid "Install Plugins"
@@ -11473,8 +11483,9 @@ msgid "Local plugins required by the current preset are missing:"
 msgstr "Lokala insticksmoduler som den aktuella förinställningen kräver saknas:"
 
 # AI Translated
-msgid "Find on OrcaCloud"
-msgstr "Hitta på OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Find in the cloud"
+msgstr "Hitta på Cloud"
 
 # AI Translated
 msgid "Plugins required by the current preset are not activated:"
@@ -12598,14 +12609,15 @@ msgid "Stealth mode"
 msgstr "Stealth-läge"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
-"Detta stänger av alla molnfunktioner, inklusive profilsynkronisering med Orca Cloud. Användare som föredrar att arbeta helt offline kan aktivera det här alternativet.\n"
+"Detta stänger av alla molnfunktioner, inklusive profilsynkronisering med Cloud. Användare som föredrar att arbeta helt offline kan aktivera det här alternativet.\n"
 "\n"
-"Obs! När Stealth-läget är aktiverat säkerhetskopieras inte dina användarprofiler till Orca Cloud."
+"Obs! När Stealth-läget är aktiverat säkerhetskopieras inte dina användarprofiler till Cloud."
 
 # AI Translated
 msgid "Hide login side panel"
@@ -12631,8 +12643,9 @@ msgid "Enable Bambu Cloud"
 msgstr "Aktivera Bambu Cloud"
 
 # AI Translated
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
-msgstr "Tillåt inloggning i Bambu Cloud vid sidan av Orca Cloud. När detta är aktiverat visas ett avsnitt för Bambu-inloggning på startsidan."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
+msgstr "Tillåt inloggning i Bambu Cloud vid sidan av Cloud. När detta är aktiverat visas ett avsnitt för Bambu-inloggning på startsidan."
 
 # AI Translated
 msgid "Update & sync"
@@ -15886,11 +15899,13 @@ msgstr "Minst ett filament måste väljas."
 msgid "Do you want to use the default filament?"
 msgstr "Vill du använda standardfilamentet?"
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
-msgstr "Detta stänger av alla molnfunktioner, inklusive profilsynkronisering med Orca Cloud. Användare som föredrar att arbeta helt offline kan aktivera det här alternativet."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgstr "Detta stänger av alla molnfunktioner, inklusive profilsynkronisering med Cloud. Användare som föredrar att arbeta helt offline kan aktivera det här alternativet."
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
-msgstr "Obs! När Stealth-läget är aktiverat säkerhetskopieras inte dina användarprofiler till Orca Cloud."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
+msgstr "Obs! När Stealth-läget är aktiverat säkerhetskopieras inte dina användarprofiler till Cloud."
 
 # AI Translated
 msgid "Enable Stealth Mode."
@@ -29199,8 +29214,9 @@ msgid "ExportPresetBundle"
 msgstr "ExportPresetBundle"
 
 # AI Translated
-msgid "Export to OrcaCloud"
-msgstr "Exportera till OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Export to the cloud"
+msgstr "Exportera till Cloud"
 
 # AI Translated
 msgid "Export to folder"
@@ -37200,8 +37216,9 @@ msgid "Explore more texture libraries"
 msgstr "Utforska fler texturbibliotek"
 
 # AI Translated
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
-msgstr "Öppnar OrcaCloud på startsidan för att bläddra bland insticksmoduler."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Opens the cloud in the Home page to browse for plugins."
+msgstr "Öppnar Cloud på startsidan för att bläddra bland insticksmoduler."
 
 # AI Translated
 msgid "Import your own image as a height map. It is converted to the format the slicer bakes from and saved to your personal texture folder, kept separate from the textures shipped with KermitSlicer."
@@ -39046,8 +39063,9 @@ msgid "Activate this plugin to configure its capabilities"
 msgstr "Aktivera den här insticksmodulen för att konfigurera dess förmågor"
 
 # AI Translated
-msgid "View on OrcaCloud <a>here</a>"
-msgstr "Visa på OrcaCloud <a>här</a>"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "View in the cloud <a>here</a>"
+msgstr "Visa på Cloud <a>här</a>"
 
 # AI Translated
 msgid "Activated"
@@ -39086,8 +39104,9 @@ msgid "Select a plugin to view its status and details."
 msgstr "Välj en insticksmodul för att visa dess status och detaljer."
 
 # AI Translated
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
-msgstr "Föräldralös: Du prenumererar inte längre på den här insticksmodulen, eller så är den inte längre tillgänglig på OrcaCloud. Den lokala kopian förblir installerad och kan fortfarande användas."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
+msgstr "Föräldralös: Du prenumererar inte längre på den här insticksmodulen, eller så är den inte längre tillgänglig på Cloud. Den lokala kopian förblir installerad och kan fortfarande användas."
 
 # AI Translated
 msgid "A newer plugin version is available."
@@ -40623,12 +40642,14 @@ msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr "Det gick inte att hämta insticksmoduler från molnet. Se loggarna för detaljer."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to install this plugin."
-msgstr "Logga in på OrcaCloud för att installera den här insticksmodulen."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to install this plugin."
+msgstr "Logga in på Cloud för att installera den här insticksmodulen."
 
 # AI Translated
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
-msgstr "Den prenumererade molninsticksmodulen returnerades inte av OrcaCloud."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Subscribed cloud plugin was not returned by the cloud."
+msgstr "Den prenumererade molninsticksmodulen returnerades inte av Cloud."
 
 # AI Translated
 msgid "Failed to download cloud plugin."

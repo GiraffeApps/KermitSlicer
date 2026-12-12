@@ -4815,7 +4815,7 @@ void GLGizmoTextureDisplacement::render_texture_library_popup(const ImVec2 &pane
         if (ImGui::Button(download_label.c_str(), ImVec2(grid_w, frame_h)))
             download_clicked = true;
         if (ImGui::IsItemHovered())
-            panel_tooltip(_u8L("Opens OrcaCloud in the Home page to browse for plugins."));
+            panel_tooltip(_u8L("Opens the cloud in the Home page to browse for plugins."));
     }
 
     const Section &user = sections.back();

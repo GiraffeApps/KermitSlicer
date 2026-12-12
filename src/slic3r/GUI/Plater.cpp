@@ -24082,7 +24082,7 @@ bool Plater::refresh_missing_plugin_block(bool* block_toggled)
 
     update(NotificationType::OrcaCloudPluginMissingError, missing_cloud,
            &p->m_cloud_missing_shown_sig,
-           _u8L("OrcaCloud plugins required by the current preset are not installed:"),
+           _u8L("Cloud plugins required by the current preset are not installed:"),
            _u8L("Install Plugins"),
            [this, missing_cloud_refs](wxEvtHandler*) { install_missing_cloud_plugins(missing_cloud_refs); return false; });
     // "Find on OrcaCloud" is only a suggestion: it opens the browser but cannot resolve the missing
@@ -24091,7 +24091,7 @@ bool Plater::refresh_missing_plugin_block(bool* block_toggled)
     update(NotificationType::OrcaLocalPluginMissingError, missing_local,
            &p->m_local_missing_shown_sig,
            _u8L("Local plugins required by the current preset are missing:"),
-           _u8L("Find on OrcaCloud"),
+           _u8L("Find in the cloud"),
            [missing_local_refs](wxEvtHandler*) { open_missing_plugins_on_cloud(missing_local_refs); return false; });
 
     const std::vector<MissingPlugin> inactive      = get_inactive_plugins();
@@ -24107,7 +24107,7 @@ bool Plater::refresh_missing_plugin_block(bool* block_toggled)
     update(NotificationType::OrcaPluginCapabilityUnavailableError, broken,
            &p->m_broken_shown_sig,
            _u8L("The installed plugin does not provide the required capability — it may be outdated:"),
-           _u8L("Find on OrcaCloud"),
+           _u8L("Find in the cloud"),
            [broken_refs](wxEvtHandler*) { open_missing_plugins_on_cloud(broken_refs); return false; });
 
     const bool blocked = has_blocking_plugins();

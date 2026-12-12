@@ -2310,16 +2310,17 @@ msgstr "KermitSlicer gặp ngoại lệ không xử lý được: %1%"
 msgid "Untitled"
 msgstr "Không tiêu đề"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
-"Kể từ phiên bản 2.4.0, KermitSlicer đồng bộ hồ sơ người dùng thông qua Orca Cloud thay vì Bambu Cloud.\n"
+"Kể từ phiên bản 2.4.0, KermitSlicer đồng bộ hồ sơ người dùng thông qua Cloud thay vì Bambu Cloud.\n"
 "\n"
-"Để di chuyển các hồ sơ hiện có của bạn, hãy đăng nhập vào Orca Cloud và chúng sẽ được chuyển tự động. Để tìm hiểu thêm về cách KermitSlicer lưu trữ và đồng bộ hồ sơ của bạn, hoặc để di chuyển các cài đặt sẵn theo cách thủ công, hãy xem wiki của chúng tôi.\n"
+"Để di chuyển các hồ sơ hiện có của bạn, hãy đăng nhập vào Cloud và chúng sẽ được chuyển tự động. Để tìm hiểu thêm về cách KermitSlicer lưu trữ và đồng bộ hồ sơ của bạn, hoặc để di chuyển các cài đặt sẵn theo cách thủ công, hãy xem wiki của chúng tôi.\n"
 "\n"
 "Nếu bạn không sử dụng Bambu Cloud để đồng bộ hồ sơ, thay đổi này không ảnh hưởng đến bạn và bạn có thể bỏ qua thông báo này."
 
@@ -2519,19 +2520,21 @@ msgid "Cloud sync conflict for preset \"%s\":"
 msgstr "Xung đột đồng bộ cloud cho cài đặt sẵn \"%s\":"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
-"Cài đặt sẵn này có phiên bản mới hơn trên OrcaCloud.\n"
+"Cài đặt sẵn này có phiên bản mới hơn trên Cloud.\n"
 "Kéo về sẽ tải bản trên cloud. Đẩy ép buộc sẽ ghi đè bản đó bằng cài đặt sẵn cục bộ của bạn."
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
-"Đã có một cài đặt sẵn trùng tên trên OrcaCloud.\n"
+"Đã có một cài đặt sẵn trùng tên trên Cloud.\n"
 "Kéo về sẽ tải bản trên cloud. Đẩy ép buộc sẽ ghi đè bản đó bằng cài đặt sẵn cục bộ của bạn."
 
 # AI Translated
@@ -2694,9 +2697,10 @@ msgid "These presets could not be migrated:"
 msgstr "Không thể di chuyển các cài đặt sẵn này:"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
-msgstr "hồ sơ Orca Cloud của bạn (ID người dùng: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
+msgstr "hồ sơ Cloud của bạn (ID người dùng: \"%s\")"
 
 # AI Translated
 msgid "your default profile"
@@ -2708,14 +2712,15 @@ msgid "a user profile (folder: \"%s\")"
 msgstr "một hồ sơ người dùng (thư mục: \"%s\")"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 "Đã tìm thấy cài đặt sẵn người dùng trong %s.\n"
-"Bạn có muốn di chuyển chúng sang hồ sơ OrcaCloud của mình không?\n"
+"Bạn có muốn di chuyển chúng sang hồ sơ Cloud của mình không?\n"
 "Thao tác này sẽ sao chép các cài đặt sẵn của bạn để chúng khả dụng dưới tài khoản mới."
 
 # AI Translated
@@ -8107,8 +8112,9 @@ msgid "Sync Presets"
 msgstr "Đồng bộ cài đặt sẵn"
 
 # AI Translated
-msgid "Pull and apply the latest presets from OrcaCloud"
-msgstr "Kéo về và áp dụng các cài đặt sẵn mới nhất từ OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Pull and apply the latest presets from the cloud"
+msgstr "Kéo về và áp dụng các cài đặt sẵn mới nhất từ Cloud"
 
 # AI Translated
 msgid "You must be logged in to sync presets from cloud."
@@ -8261,14 +8267,15 @@ msgid "The project is no longer available."
 msgstr "Dự án không còn khả dụng."
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
 "3. The Printer presets"
 msgstr ""
-"Bạn có muốn đồng bộ dữ liệu cá nhân từ Orca Cloud không?\n"
+"Bạn có muốn đồng bộ dữ liệu cá nhân từ Cloud không?\n"
 "Dữ liệu bao gồm các thông tin sau:\n"
 "1. Cài đặt sẵn Process\n"
 "2. Cài đặt sẵn Filament\n"
@@ -8294,8 +8301,9 @@ msgid "Please confirm if the printer is connected."
 msgstr "Vui lòng xác nhận xem máy in đã kết nối chưa."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to view the camera."
-msgstr "Đăng nhập OrcaCloud để xem camera."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to view the camera."
+msgstr "Đăng nhập Cloud để xem camera."
 
 msgid "Initializing..."
 msgstr "Đang khởi tạo..."
@@ -9426,8 +9434,9 @@ msgid "Details"
 msgstr "Chi tiết"
 
 # AI Translated
-msgid "Updates are available for your OrcaCloud plugins."
-msgstr "Đã có bản cập nhật cho các plugin OrcaCloud của bạn."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Updates are available for your cloud plugins."
+msgstr "Đã có bản cập nhật cho các plugin Cloud của bạn."
 
 msgid "New printer config available."
 msgstr "Có cấu hình máy in mới."
@@ -11049,8 +11058,9 @@ msgid "Synchronize AMS Filament Information"
 msgstr "Đồng bộ thông tin filament trong AMS"
 
 # AI Translated
-msgid "OrcaCloud plugins required by the current preset are not installed:"
-msgstr "Các plugin OrcaCloud mà cài đặt sẵn hiện tại yêu cầu chưa được cài đặt:"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Cloud plugins required by the current preset are not installed:"
+msgstr "Các plugin Cloud mà cài đặt sẵn hiện tại yêu cầu chưa được cài đặt:"
 
 # AI Translated
 msgid "Install Plugins"
@@ -11061,8 +11071,9 @@ msgid "Local plugins required by the current preset are missing:"
 msgstr "Thiếu các plugin cục bộ mà cài đặt sẵn hiện tại yêu cầu:"
 
 # AI Translated
-msgid "Find on OrcaCloud"
-msgstr "Tìm trên OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Find in the cloud"
+msgstr "Tìm trên Cloud"
 
 # AI Translated
 msgid "Plugins required by the current preset are not activated:"
@@ -12163,14 +12174,15 @@ msgid "Stealth mode"
 msgstr "Chế độ ẩn danh"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
-"Tùy chọn này tắt toàn bộ tính năng cloud, bao gồm cả đồng bộ hồ sơ Orca Cloud. Người dùng muốn làm việc hoàn toàn ngoại tuyến có thể bật tùy chọn này.\n"
+"Tùy chọn này tắt toàn bộ tính năng cloud, bao gồm cả đồng bộ hồ sơ Cloud. Người dùng muốn làm việc hoàn toàn ngoại tuyến có thể bật tùy chọn này.\n"
 "\n"
-"Lưu ý: Khi Chế độ ẩn danh được bật, hồ sơ người dùng của bạn sẽ không được sao lưu lên Orca Cloud."
+"Lưu ý: Khi Chế độ ẩn danh được bật, hồ sơ người dùng của bạn sẽ không được sao lưu lên Cloud."
 
 # AI Translated
 msgid "Hide login side panel"
@@ -12196,8 +12208,9 @@ msgid "Enable Bambu Cloud"
 msgstr "Bật Bambu Cloud"
 
 # AI Translated
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
-msgstr "Cho phép đăng nhập Bambu Cloud song song với Orca Cloud. Khi bật, một mục đăng nhập Bambu sẽ xuất hiện trên trang chủ."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
+msgstr "Cho phép đăng nhập Bambu Cloud song song với Cloud. Khi bật, một mục đăng nhập Bambu sẽ xuất hiện trên trang chủ."
 
 # AI Translated
 msgid "Update & sync"
@@ -15334,11 +15347,13 @@ msgstr "Phải chọn ít nhất một filament."
 msgid "Do you want to use the default filament?"
 msgstr "Bạn có muốn dùng filament mặc định không?"
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
-msgstr "Tùy chọn này tắt toàn bộ tính năng cloud, bao gồm cả đồng bộ hồ sơ Orca Cloud. Người dùng muốn làm việc hoàn toàn ngoại tuyến có thể bật tùy chọn này."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgstr "Tùy chọn này tắt toàn bộ tính năng cloud, bao gồm cả đồng bộ hồ sơ Cloud. Người dùng muốn làm việc hoàn toàn ngoại tuyến có thể bật tùy chọn này."
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
-msgstr "Lưu ý: Khi Chế độ ẩn danh được bật, hồ sơ người dùng của bạn sẽ không được sao lưu lên Orca Cloud."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
+msgstr "Lưu ý: Khi Chế độ ẩn danh được bật, hồ sơ người dùng của bạn sẽ không được sao lưu lên Cloud."
 
 # AI Translated
 msgid "Enable Stealth Mode."
@@ -27832,8 +27847,9 @@ msgid "ExportPresetBundle"
 msgstr "ExportPresetBundle"
 
 # AI Translated
-msgid "Export to OrcaCloud"
-msgstr "Xuất lên OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Export to the cloud"
+msgstr "Xuất lên Cloud"
 
 # AI Translated
 msgid "Export to folder"
@@ -35788,8 +35804,9 @@ msgid "Explore more texture libraries"
 msgstr "Khám phá thêm thư viện kết cấu"
 
 # AI Translated
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
-msgstr "Mở OrcaCloud trong trang chủ để duyệt plugin."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Opens the cloud in the Home page to browse for plugins."
+msgstr "Mở Cloud trong trang chủ để duyệt plugin."
 
 # AI Translated
 msgid "Import your own image as a height map. It is converted to the format the slicer bakes from and saved to your personal texture folder, kept separate from the textures shipped with KermitSlicer."
@@ -37627,8 +37644,9 @@ msgid "Activate this plugin to configure its capabilities"
 msgstr "Kích hoạt plugin này để cấu hình các khả năng của nó"
 
 # AI Translated
-msgid "View on OrcaCloud <a>here</a>"
-msgstr "Xem trên OrcaCloud <a>tại đây</a>"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "View in the cloud <a>here</a>"
+msgstr "Xem trên Cloud <a>tại đây</a>"
 
 # AI Translated
 msgid "Activated"
@@ -37667,8 +37685,9 @@ msgid "Select a plugin to view its status and details."
 msgstr "Chọn một plugin để xem trạng thái và chi tiết của nó."
 
 # AI Translated
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
-msgstr "Mồ côi: Plugin này không còn được đăng ký hoặc không còn khả dụng trên OrcaCloud. Bản cục bộ vẫn được cài đặt và vẫn có thể sử dụng."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
+msgstr "Mồ côi: Plugin này không còn được đăng ký hoặc không còn khả dụng trên Cloud. Bản cục bộ vẫn được cài đặt và vẫn có thể sử dụng."
 
 # AI Translated
 msgid "A newer plugin version is available."
@@ -39167,12 +39186,14 @@ msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr "Không lấy được plugin từ đám mây. Xem nhật ký để biết chi tiết."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to install this plugin."
-msgstr "Đăng nhập OrcaCloud để cài đặt plugin này."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to install this plugin."
+msgstr "Đăng nhập Cloud để cài đặt plugin này."
 
 # AI Translated
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
-msgstr "OrcaCloud không trả về plugin đám mây đã đăng ký."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Subscribed cloud plugin was not returned by the cloud."
+msgstr "Cloud không trả về plugin đám mây đã đăng ký."
 
 # AI Translated
 msgid "Failed to download cloud plugin."

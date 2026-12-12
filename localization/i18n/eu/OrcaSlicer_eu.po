@@ -2191,14 +2191,15 @@ msgstr "OrcaSlicer-ek kudeatu gabeko salbuespen bat du: %1%"
 msgid "Untitled"
 msgstr "Izenbururik gabea"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
-"2.4.0 bertsiotik aurrera, OrcaSlicerrek erabiltzaile-profilak Orca Cloud bidez sinkronizatzen ditu, Bambu Cloud erabili beharrean.\n"
+"2.4.0 bertsiotik aurrera, OrcaSlicerrek erabiltzaile-profilak Cloud bidez sinkronizatzen ditu, Bambu Cloud erabili beharrean.\n"
 "\n"
 "Lehendik dituzun profilak migratzeko, hasi saioa Orca Clouden eta automatikoki transferituko dira. OrcaSlicerrek profilak nola gordetzen eta sinkronizatzen dituen jakiteko, edo aurrezarpenak eskuz migratzeko, kontsultatu gure wikia.\n"
 "\n"
@@ -2384,14 +2385,14 @@ msgid "Cloud sync conflict for preset \"%s\":"
 msgstr "Hodeiko sinkronizazio-gatazka \"%s\" aurrezarpenerako:"
 
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 "Aurrezarpen honek bertsio berriagoa du OrcaClouden.\n"
 "Pull aukerak hodeiko kopia deskargatzen du. Force push aukerak zure tokiko aurrezarpenarekin gainidazten du."
 
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 "Izen hori duen aurrezarpen bat badago OrcaClouden.\n"
@@ -2539,9 +2540,10 @@ msgstr ""
 msgid "These presets could not be migrated:"
 msgstr "Aurrezarpen hauek ezin izan dira migratu:"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
-msgstr "zure Orca Cloud profila (erabiltzaile-IDa: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
+msgstr "zure Cloud profila (erabiltzaile-IDa: \"%s\")"
 
 msgid "your default profile"
 msgstr "zure profil lehenetsia"
@@ -2550,14 +2552,15 @@ msgstr "zure profil lehenetsia"
 msgid "a user profile (folder: \"%s\")"
 msgstr "erabiltzaile-profil bat (karpeta: \"%s\")"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 "Lehendik dauden erabiltzaile-aurrezarpenak aurkitu dira hemen: %s.\n"
-"Zure OrcaCloud profilera migratu nahi dituzu?\n"
+"Zure Cloud profilera migratu nahi dituzu?\n"
 "Aurrezarpenak kopiatuko dira kontu berrian erabilgarri egon daitezen."
 
 msgid "Migrate User Presets"
@@ -7622,7 +7625,7 @@ msgstr "Aurrezarpen-paketea"
 msgid "Sync Presets"
 msgstr "Sinkronizatu aurrezarpenak"
 
-msgid "Pull and apply the latest presets from OrcaCloud"
+msgid "Pull and apply the latest presets from the cloud"
 msgstr "Eskuratu eta aplikatu OrcaCloudeko azken aurrezarpenak"
 
 msgid "You must be logged in to sync presets from cloud."
@@ -7771,14 +7774,15 @@ msgstr "Fitxategia falta da"
 msgid "The project is no longer available."
 msgstr "Proiektua jada ez dago erabilgarri."
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
 "3. The Printer presets"
 msgstr ""
-"Orca Cloud-etik zure datu pertsonalak sinkronizatu nahi dituzu?\n"
+"Cloud-etik zure datu pertsonalak sinkronizatu nahi dituzu?\n"
 "Informazio hau dauka:\n"
 "1. Prozesuaren aurrezarpenak\n"
 "2. Filamentuaren aurrezarpenak\n"
@@ -7803,8 +7807,9 @@ msgid "Please confirm if the printer is connected."
 msgstr "Berretsi inprimagailua konektatuta dagoela."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to view the camera."
-msgstr "Hasi saioa OrcaCloud-en kamera ikusteko."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to view the camera."
+msgstr "Hasi saioa Cloud-en kamera ikusteko."
 
 msgid "Initializing..."
 msgstr "Hasieratzen..."
@@ -8879,8 +8884,9 @@ msgid "Details"
 msgstr "Xehetasunak"
 
 # AI Translated
-msgid "Updates are available for your OrcaCloud plugins."
-msgstr "Eguneraketak daude erabilgarri zure OrcaCloud pluginetarako."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Updates are available for your cloud plugins."
+msgstr "Eguneraketak daude erabilgarri zure Cloud pluginetarako."
 
 msgid "New printer config available."
 msgstr "Inprimagailuaren konfigurazio berria erabilgarri dago."
@@ -10417,8 +10423,9 @@ msgstr "Gailuaren orria"
 msgid "Synchronize AMS Filament Information"
 msgstr "Sinkronizatu AMS filamentuen informazioa"
 
-msgid "OrcaCloud plugins required by the current preset are not installed:"
-msgstr "Uneko aurrezarpenak eskatzen dituen OrcaCloud pluginak ez daude instalatuta:"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Cloud plugins required by the current preset are not installed:"
+msgstr "Uneko aurrezarpenak eskatzen dituen Cloud pluginak ez daude instalatuta:"
 
 msgid "Install Plugins"
 msgstr "Instalatu pluginak"
@@ -10426,8 +10433,9 @@ msgstr "Instalatu pluginak"
 msgid "Local plugins required by the current preset are missing:"
 msgstr "Uneko aurrezarpenak eskatzen dituen plugin lokalak falta dira:"
 
-msgid "Find on OrcaCloud"
-msgstr "OrcaCloud-en bilatu"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Find in the cloud"
+msgstr "Cloud-en bilatu"
 
 msgid "Plugins required by the current preset are not activated:"
 msgstr "Uneko aurrezarpenak eskatzen dituen pluginak ez daude aktibatuta:"
@@ -11433,14 +11441,15 @@ msgstr "Saio-hasierako eskualdea"
 msgid "Stealth mode"
 msgstr "Modu isila"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
-"Honek hodeiko eginbide guztiak desgaitzen ditu, Orca Cloud profilen sinkronizazioa barne. Guztiz lineaz kanpo lan egin nahi duten erabiltzaileek aukera hau gaitu dezakete.\n"
+"Honek hodeiko eginbide guztiak desgaitzen ditu, Cloud profilen sinkronizazioa barne. Guztiz lineaz kanpo lan egin nahi duten erabiltzaileek aukera hau gaitu dezakete.\n"
 "\n"
-"Oharra: Modu ezkutua gaituta dagoenean, zure erabiltzaile-profilen segurtasun-kopiarik ez da egingo Orca Cloud-en."
+"Oharra: Modu ezkutua gaituta dagoenean, zure erabiltzaile-profilen segurtasun-kopiarik ez da egingo Cloud-en."
 
 msgid "Hide login side panel"
 msgstr "Ezkutatu saioa hasteko alboko panela"
@@ -11460,8 +11469,9 @@ msgstr "Hodei-hornitzaileak"
 msgid "Enable Bambu Cloud"
 msgstr "Gaitu Bambu Cloud"
 
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
-msgstr "Baimendu Bambu Cloud-en saioa hastea Orca Cloud-ekin batera. Gaituta dagoenean, Bambu saioa hasteko atal bat agertzen da hasierako orrian."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
+msgstr "Baimendu Bambu Cloud-en saioa hastea Cloud-ekin batera. Gaituta dagoenean, Bambu saioa hasteko atal bat agertzen da hasierako orrian."
 
 msgid "Update & sync"
 msgstr "Eguneratu eta sinkronizatu"
@@ -14425,11 +14435,13 @@ msgstr "Gutxienez filamentu bat hautatu behar da."
 msgid "Do you want to use the default filament?"
 msgstr "Filamentu lehenetsia erabili nahi duzu?"
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
-msgstr "Honek hodeiko eginbide guztiak desgaitzen ditu, Orca Cloud profilen sinkronizazioa barne. Guztiz lineaz kanpo lan egin nahi duten erabiltzaileek aukera hau gaitu dezakete."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgstr "Honek hodeiko eginbide guztiak desgaitzen ditu, Cloud profilen sinkronizazioa barne. Guztiz lineaz kanpo lan egin nahi duten erabiltzaileek aukera hau gaitu dezakete."
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
-msgstr "Oharra: Modu ezkutua gaituta dagoenean, zure erabiltzaile-profilen segurtasun-kopiarik ez da egingo Orca Cloud-en."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
+msgstr "Oharra: Modu ezkutua gaituta dagoenean, zure erabiltzaile-profilen segurtasun-kopiarik ez da egingo Cloud-en."
 
 # AI Translated
 msgid "Enable Stealth Mode."
@@ -26385,8 +26397,9 @@ msgid "ExportPresetBundle"
 msgstr "Esportatu aurrezarpen-paketea"
 
 # AI Translated
-msgid "Export to OrcaCloud"
-msgstr "Esportatu OrcaCloud-era"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Export to the cloud"
+msgstr "Esportatu Cloud-era"
 
 # AI Translated
 msgid "Export to folder"
@@ -34322,8 +34335,9 @@ msgid "Explore more texture libraries"
 msgstr "Arakatu testura-liburutegi gehiago"
 
 # AI Translated
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
-msgstr "OrcaCloud irekitzen du Hasiera orrian, pluginak arakatzeko."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Opens the cloud in the Home page to browse for plugins."
+msgstr "Cloud irekitzen du Hasiera orrian, pluginak arakatzeko."
 
 # AI Translated
 msgid "Import your own image as a height map. It is converted to the format the slicer bakes from and saved to your personal texture folder, kept separate from the textures shipped with KermitSlicer."
@@ -36170,8 +36184,9 @@ msgid "Activate this plugin to configure its capabilities"
 msgstr "Aktibatu plugin hau haren gaitasunak konfiguratzeko"
 
 # AI Translated
-msgid "View on OrcaCloud <a>here</a>"
-msgstr "Ikusi OrcaCloud-en <a>hemen</a>"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "View in the cloud <a>here</a>"
+msgstr "Ikusi Cloud-en <a>hemen</a>"
 
 # AI Translated
 msgid "Activated"
@@ -36210,8 +36225,9 @@ msgid "Select a plugin to view its status and details."
 msgstr "Hautatu plugin bat haren egoera eta xehetasunak ikusteko."
 
 # AI Translated
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
-msgstr "Umezurtza: plugin honen harpidetza jada ez dago aktibo, edo ez dago erabilgarri OrcaCloud-en. Kopia lokala instalatuta geratzen da eta oraindik erabil daiteke."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
+msgstr "Umezurtza: plugin honen harpidetza jada ez dago aktibo, edo ez dago erabilgarri Cloud-en. Kopia lokala instalatuta geratzen da eta oraindik erabil daiteke."
 
 # AI Translated
 msgid "A newer plugin version is available."
@@ -37746,12 +37762,14 @@ msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr "Ezin izan dira pluginak hodeitik eskuratu. Ikusi erregistroak xehetasunetarako."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to install this plugin."
-msgstr "Hasi saioa OrcaCloud-en plugin hau instalatzeko."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to install this plugin."
+msgstr "Hasi saioa Cloud-en plugin hau instalatzeko."
 
 # AI Translated
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
-msgstr "OrcaCloud-ek ez du harpidetutako hodeiko plugina itzuli."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Subscribed cloud plugin was not returned by the cloud."
+msgstr "Cloud-ek ez du harpidetutako hodeiko plugina itzuli."
 
 # AI Translated
 msgid "Failed to download cloud plugin."

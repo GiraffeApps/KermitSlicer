@@ -2221,16 +2221,17 @@ msgstr "Невідома помилка KermitSlicer : %1%"
 msgid "Untitled"
 msgstr "Без назви"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
-"Починаючи з версії 2.4.0, KermitSlicer синхронізує профілі користувача через Orca Cloud замість Bambu Cloud.\n"
+"Починаючи з версії 2.4.0, KermitSlicer синхронізує профілі користувача через Cloud замість Bambu Cloud.\n"
 "\n"
-"Щоб перенести наявні профілі, увійдіть до Orca Cloud, і вони будуть перенесені автоматично. Щоб дізнатися більше про те, як KermitSlicer зберігає та синхронізує ваші профілі, або щоб перенести свої шаблони вручну, перегляньте нашу вікі.\n"
+"Щоб перенести наявні профілі, увійдіть до Cloud, і вони будуть перенесені автоматично. Щоб дізнатися більше про те, як KermitSlicer зберігає та синхронізує ваші профілі, або щоб перенести свої шаблони вручну, перегляньте нашу вікі.\n"
 "\n"
 "Якщо ви не використовували Bambu Cloud для синхронізації профілів, ця зміна вас не стосується, і ви можете сміливо проігнорувати це повідомлення."
 
@@ -2417,19 +2418,21 @@ msgid "Cloud sync conflict for preset \"%s\":"
 msgstr "Конфлікт синхронізації з хмари для пресету \"%s\":"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
-"Цей пресет має новішу версію в OrcaCloud.\n"
+"Цей пресет має новішу версію в Cloud.\n"
 "«Отримати» завантажує хмарну копію. «Примусово надіслати» перезаписує її вашим локальним пресетом."
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
-"Пресет із такою назвою вже існує в OrcaCloud.\n"
+"Пресет із такою назвою вже існує в Cloud.\n"
 "«Отримати» завантажує хмарну копію. «Примусово надіслати» перезаписує її вашим локальним пресетом."
 
 # AI Translated
@@ -2582,9 +2585,10 @@ msgstr ""
 msgid "These presets could not be migrated:"
 msgstr "Не вдалося перемістити ці пресети:"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
-msgstr "ваш профіль Orca Cloud (ІД користувача: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
+msgstr "ваш профіль Cloud (ІД користувача: \"%s\")"
 
 msgid "your default profile"
 msgstr "ваш типовий профіль"
@@ -2594,14 +2598,15 @@ msgid "a user profile (folder: \"%s\")"
 msgstr "профіль користувача (тека: \"%s\")"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 "У %s знайдено наявні пресети користувача.\n"
-"Бажаєте перенести їх до вашого профілю OrcaCloud?\n"
+"Бажаєте перенести їх до вашого профілю Cloud?\n"
 "Це скопіює ваші пресети, щоб вони були доступні під вашим новим обліковим записом."
 
 msgid "Migrate User Presets"
@@ -7811,8 +7816,9 @@ msgstr "Набір пресетів"
 msgid "Sync Presets"
 msgstr "Синхронізувати пресети"
 
-msgid "Pull and apply the latest presets from OrcaCloud"
-msgstr "Завантажте і застосуйте останні пресети з OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Pull and apply the latest presets from the cloud"
+msgstr "Завантажте і застосуйте останні пресети з Cloud"
 
 msgid "You must be logged in to sync presets from cloud."
 msgstr "Вам потрібно ввійти в синхронізацію пресетів з хмари."
@@ -7968,14 +7974,15 @@ msgstr "Файл відсутній"
 msgid "The project is no longer available."
 msgstr "Проект недоступний."
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
 "3. The Printer presets"
 msgstr ""
-"Бажаєте синхронізувати свої персональні дані з Orca Cloud?\n"
+"Бажаєте синхронізувати свої персональні дані з Cloud?\n"
 "Вони містять наступну інформацію:\n"
 "1. Пресети процесу\n"
 "2. Пресети філаменту\n"
@@ -8000,8 +8007,9 @@ msgid "Please confirm if the printer is connected."
 msgstr "Будь ласка, підтвердіть, чи принтер підключений."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to view the camera."
-msgstr "Увійдіть в OrcaCloud, щоб переглянути камеру."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to view the camera."
+msgstr "Увійдіть в Cloud, щоб переглянути камеру."
 
 msgid "Initializing..."
 msgstr "Ініціалізація..."
@@ -9088,8 +9096,9 @@ msgid "Details"
 msgstr "Подробиці"
 
 # AI Translated
-msgid "Updates are available for your OrcaCloud plugins."
-msgstr "Доступні оновлення для ваших плагінів OrcaCloud."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Updates are available for your cloud plugins."
+msgstr "Доступні оновлення для ваших плагінів Cloud."
 
 msgid "New printer config available."
 msgstr "Доступна нова конфігурація принтера."
@@ -10697,8 +10706,9 @@ msgid "Synchronize AMS Filament Information"
 msgstr "Синхронізувати інформацію про філаменти з AMS"
 
 # AI Translated
-msgid "OrcaCloud plugins required by the current preset are not installed:"
-msgstr "Плагіни OrcaCloud, потрібні для поточного пресету, не встановлено:"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Cloud plugins required by the current preset are not installed:"
+msgstr "Плагіни Cloud, потрібні для поточного пресету, не встановлено:"
 
 # AI Translated
 msgid "Install Plugins"
@@ -10709,8 +10719,9 @@ msgid "Local plugins required by the current preset are missing:"
 msgstr "Локальні плагіни, потрібні для поточного пресету, відсутні:"
 
 # AI Translated
-msgid "Find on OrcaCloud"
-msgstr "Знайти в OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Find in the cloud"
+msgstr "Знайти в Cloud"
 
 # AI Translated
 msgid "Plugins required by the current preset are not activated:"
@@ -11758,14 +11769,15 @@ msgid "Stealth mode"
 msgstr "Прихований режим"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
-"Це вимикає всі хмарні функції, зокрема синхронізацію профілів Orca Cloud. Користувачі, які надають перевагу повністю автономній роботі, можуть увімкнути цю опцію.\n"
+"Це вимикає всі хмарні функції, зокрема синхронізацію профілів Cloud. Користувачі, які надають перевагу повністю автономній роботі, можуть увімкнути цю опцію.\n"
 "\n"
-"Примітка: коли увімкнено прихований режим, ваші профілі користувача не резервуватимуться в Orca Cloud."
+"Примітка: коли увімкнено прихований режим, ваші профілі користувача не резервуватимуться в Cloud."
 
 msgid "Hide login side panel"
 msgstr "Сховати логін на бічній панелі"
@@ -11786,8 +11798,9 @@ msgid "Enable Bambu Cloud"
 msgstr "Дозволити Bambu Cloud"
 
 # AI Translated
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
-msgstr "Дозволити вхід у Bambu Cloud поряд з Orca Cloud. Якщо увімкнено, на головній сторінці зʼявляється розділ входу Bambu."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
+msgstr "Дозволити вхід у Bambu Cloud поряд з Cloud. Якщо увімкнено, на головній сторінці зʼявляється розділ входу Bambu."
 
 msgid "Update & sync"
 msgstr "Оновити і синхронізувати"
@@ -14897,11 +14910,13 @@ msgstr "Потрібно вибрати принаймні один філаме
 msgid "Do you want to use the default filament?"
 msgstr "Бажаєте використати філамент за замовчуванням?"
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
-msgstr "Це вимикає всі хмарні функції, зокрема синхронізацію профілів Orca Cloud. Користувачі, які надають перевагу повністю автономній роботі, можуть увімкнути цю опцію."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgstr "Це вимикає всі хмарні функції, зокрема синхронізацію профілів Cloud. Користувачі, які надають перевагу повністю автономній роботі, можуть увімкнути цю опцію."
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
-msgstr "Примітка: коли увімкнено прихований режим, ваші профілі користувача не резервуватимуться в Orca Cloud."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
+msgstr "Примітка: коли увімкнено прихований режим, ваші профілі користувача не резервуватимуться в Cloud."
 
 # AI Translated
 msgid "Enable Stealth Mode."
@@ -27318,8 +27333,9 @@ msgid "ExportPresetBundle"
 msgstr "ExportPresetBundle"
 
 # AI Translated
-msgid "Export to OrcaCloud"
-msgstr "Експортувати в OrcaCloud"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Export to the cloud"
+msgstr "Експортувати в Cloud"
 
 # AI Translated
 msgid "Export to folder"
@@ -35367,8 +35383,9 @@ msgid "Explore more texture libraries"
 msgstr "Знайти інші бібліотеки текстур"
 
 # AI Translated
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
-msgstr "Відкриває OrcaCloud на домашній сторінці для перегляду плагінів."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Opens the cloud in the Home page to browse for plugins."
+msgstr "Відкриває Cloud на домашній сторінці для перегляду плагінів."
 
 # AI Translated
 msgid "Import your own image as a height map. It is converted to the format the slicer bakes from and saved to your personal texture folder, kept separate from the textures shipped with KermitSlicer."
@@ -37238,8 +37255,9 @@ msgid "Activate this plugin to configure its capabilities"
 msgstr "Активуйте цей плагін, щоб налаштувати його можливості"
 
 # AI Translated
-msgid "View on OrcaCloud <a>here</a>"
-msgstr "Переглянути в OrcaCloud <a>тут</a>"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "View in the cloud <a>here</a>"
+msgstr "Переглянути в Cloud <a>тут</a>"
 
 # AI Translated
 msgid "Activated"
@@ -37278,8 +37296,9 @@ msgid "Select a plugin to view its status and details."
 msgstr "Виберіть плагін, щоб переглянути його статус і відомості."
 
 # AI Translated
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
-msgstr "Осиротілий: підписка на цей плагін більше не діє або він більше не доступний в OrcaCloud. Локальна копія залишається встановленою, і нею можна користуватися далі."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
+msgstr "Осиротілий: підписка на цей плагін більше не діє або він більше не доступний в Cloud. Локальна копія залишається встановленою, і нею можна користуватися далі."
 
 # AI Translated
 msgid "A newer plugin version is available."
@@ -38887,12 +38906,14 @@ msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr "Не вдалося отримати плагіни з хмари. Подробиці дивіться в журналах."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to install this plugin."
-msgstr "Увійдіть в OrcaCloud, щоб установити цей плагін."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Sign in to the cloud to install this plugin."
+msgstr "Увійдіть в Cloud, щоб установити цей плагін."
 
 # AI Translated
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
-msgstr "OrcaCloud не повернув плагін, на який оформлено підписку."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Subscribed cloud plugin was not returned by the cloud."
+msgstr "Cloud не повернув плагін, на який оформлено підписку."
 
 # AI Translated
 msgid "Failed to download cloud plugin."

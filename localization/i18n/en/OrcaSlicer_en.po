@@ -2076,9 +2076,9 @@ msgid "Untitled"
 msgstr ""
 
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
@@ -2249,12 +2249,12 @@ msgid "Cloud sync conflict for preset \"%s\":"
 msgstr ""
 
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 
@@ -2368,7 +2368,7 @@ msgid "These presets could not be migrated:"
 msgstr ""
 
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
 msgstr ""
 
 msgid "your default profile"
@@ -2381,7 +2381,7 @@ msgstr ""
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 
@@ -7034,7 +7034,7 @@ msgstr ""
 msgid "Sync Presets"
 msgstr ""
 
-msgid "Pull and apply the latest presets from OrcaCloud"
+msgid "Pull and apply the latest presets from the cloud"
 msgstr ""
 
 msgid "You must be logged in to sync presets from cloud."
@@ -7181,7 +7181,7 @@ msgid "The project is no longer available."
 msgstr ""
 
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
@@ -7206,7 +7206,7 @@ msgstr ""
 msgid "Please confirm if the printer is connected."
 msgstr ""
 
-msgid "Sign in to OrcaCloud to view the camera."
+msgid "Sign in to the cloud to view the camera."
 msgstr ""
 
 msgid "Initializing..."
@@ -8181,7 +8181,7 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-msgid "Updates are available for your OrcaCloud plugins."
+msgid "Updates are available for your cloud plugins."
 msgstr ""
 
 msgid "New printer config available."
@@ -9555,7 +9555,7 @@ msgstr ""
 msgid "Synchronize AMS Filament Information"
 msgstr ""
 
-msgid "OrcaCloud plugins required by the current preset are not installed:"
+msgid "Cloud plugins required by the current preset are not installed:"
 msgstr ""
 
 msgid "Install Plugins"
@@ -9564,7 +9564,7 @@ msgstr ""
 msgid "Local plugins required by the current preset are missing:"
 msgstr ""
 
-msgid "Find on OrcaCloud"
+msgid "Find in the cloud"
 msgstr ""
 
 msgid "Plugins required by the current preset are not activated:"
@@ -10422,9 +10422,9 @@ msgid "Stealth mode"
 msgstr ""
 
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
 
 msgid "Hide login side panel"
@@ -10445,7 +10445,7 @@ msgstr ""
 msgid "Enable Bambu Cloud"
 msgstr ""
 
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
 msgstr ""
 
 msgid "Update & sync"
@@ -13075,10 +13075,10 @@ msgstr ""
 msgid "Do you want to use the default filament?"
 msgstr ""
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
 msgstr ""
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
 
 msgid "Enable Stealth Mode."
@@ -23412,7 +23412,7 @@ msgstr ""
 msgid "ExportPresetBundle"
 msgstr ""
 
-msgid "Export to OrcaCloud"
+msgid "Export to the cloud"
 msgstr ""
 
 msgid "Export to folder"
@@ -29520,7 +29520,7 @@ msgstr ""
 msgid "Explore more texture libraries"
 msgstr ""
 
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
+msgid "Opens the cloud in the Home page to browse for plugins."
 msgstr ""
 
 msgid "Import your own image as a height map. It is converted to the format the slicer bakes from and saved to your personal texture folder, kept separate from the textures shipped with KermitSlicer."
@@ -30920,7 +30920,7 @@ msgstr ""
 msgid "Activate this plugin to configure its capabilities"
 msgstr ""
 
-msgid "View on OrcaCloud <a>here</a>"
+msgid "View in the cloud <a>here</a>"
 msgstr ""
 
 msgid "Activated"
@@ -30950,7 +30950,7 @@ msgstr ""
 msgid "Select a plugin to view its status and details."
 msgstr ""
 
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
 msgstr ""
 
 msgid "A newer plugin version is available."
@@ -32091,10 +32091,10 @@ msgstr ""
 msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr ""
 
-msgid "Sign in to OrcaCloud to install this plugin."
+msgid "Sign in to the cloud to install this plugin."
 msgstr ""
 
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
+msgid "Subscribed cloud plugin was not returned by the cloud."
 msgstr ""
 
 msgid "Failed to download cloud plugin."

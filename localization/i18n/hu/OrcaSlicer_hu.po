@@ -2235,9 +2235,9 @@ msgid "Untitled"
 msgstr "Névtelen"
 
 msgid ""
-"Since version 2.4.0, KermitSlicer syncs user profiles through Orca Cloud instead of Bambu Cloud.\n"
+"Since version 2.4.0, KermitSlicer syncs user profiles through the cloud instead of Bambu Cloud.\n"
 "\n"
-"To migrate your existing profiles, log in to Orca Cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
+"To migrate your existing profiles, log in to the cloud and they will be transferred automatically. To learn more about how KermitSlicer stores and syncs your profiles, or to migrate your presets manually, check out our wiki.\n"
 "\n"
 "If you did not use Bambu Cloud to sync profiles, this change does not affect you and you can safely ignore this message."
 msgstr ""
@@ -2440,7 +2440,7 @@ msgstr "Felhőszinkronizálási ütközés a(z) \"%s\" beállításnál:"
 
 # AI Translated
 msgid ""
-"This preset has a newer version in OrcaCloud.\n"
+"This preset has a newer version in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 "Ennek a beállításnak újabb változata van az OrcaCloudban.\n"
@@ -2448,7 +2448,7 @@ msgstr ""
 
 # AI Translated
 msgid ""
-"A preset with this name already exists in OrcaCloud.\n"
+"A preset with this name already exists in the cloud.\n"
 "Pull downloads the cloud copy. Force push overwrites it with your local preset."
 msgstr ""
 "Ilyen nevű beállítás már létezik az OrcaCloudban.\n"
@@ -2605,9 +2605,10 @@ msgstr ""
 msgid "These presets could not be migrated:"
 msgstr "Ezeket a beállításokat nem sikerült áttelepíteni:"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
-msgid "your Orca Cloud profile (user ID: \"%s\")"
-msgstr "az Orca Cloud-profilod (felhasználói azonosító: \"%s\")"
+msgid "your cloud profile (user ID: \"%s\")"
+msgstr "az Cloud-profilod (felhasználói azonosító: \"%s\")"
 
 msgid "your default profile"
 msgstr "az alapértelmezett profilod"
@@ -2616,14 +2617,15 @@ msgstr "az alapértelmezett profilod"
 msgid "a user profile (folder: \"%s\")"
 msgstr "egy felhasználói profil (mappa: \"%s\")"
 
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 #, c-format, boost-format
 msgid ""
 "Existing user presets were found in %s.\n"
-"Do you want to migrate them to your OrcaCloud profile?\n"
+"Do you want to migrate them to your cloud profile?\n"
 "This will copy your presets so they are available under your new account."
 msgstr ""
 "Meglévő felhasználói beállításokat találtunk itt: %s.\n"
-"Szeretnéd áttelepíteni őket az Orca Cloud-profilodba?\n"
+"Szeretnéd áttelepíteni őket az Cloud-profilodba?\n"
 "Ezzel átmásolod a beállításaidat, így azok az új fiókodban is elérhetők lesznek."
 
 # AI Translated
@@ -7791,8 +7793,9 @@ msgstr "Beállításcsomag"
 msgid "Sync Presets"
 msgstr "Beállítások szinkronizálása"
 
-msgid "Pull and apply the latest presets from OrcaCloud"
-msgstr "Hívd le és alkalmazd az OrcaCloud legújabb beállításait"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Pull and apply the latest presets from the cloud"
+msgstr "Hívd le és alkalmazd az Cloud legújabb beállításait"
 
 msgid "You must be logged in to sync presets from cloud."
 msgstr "A beállítások felhőből történő szinkronizálásához be kell jelentkezz."
@@ -7944,7 +7947,7 @@ msgid "The project is no longer available."
 msgstr "A projekt már nem elérhető."
 
 msgid ""
-"Do you want to synchronize your personal data from Orca Cloud?\n"
+"Do you want to synchronize your personal data from the cloud?\n"
 "It contains the following information:\n"
 "1. The Process presets\n"
 "2. The Filament presets\n"
@@ -7975,7 +7978,7 @@ msgid "Please confirm if the printer is connected."
 msgstr "Kérlek, ellenőrizd, hogy a nyomtató csatlakoztatva van-e."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to view the camera."
+msgid "Sign in to the cloud to view the camera."
 msgstr "Jelentkezz be az OrcaCloudba a kamera megtekintéséhez."
 
 msgid "Initializing..."
@@ -9065,8 +9068,9 @@ msgid "Details"
 msgstr "Részletek"
 
 # AI Translated
-msgid "Updates are available for your OrcaCloud plugins."
-msgstr "Frissítések érhetők el az OrcaCloud-bővítményeidhez."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Updates are available for your cloud plugins."
+msgstr "Frissítések érhetők el az Cloud-bővítményeidhez."
 
 msgid "New printer config available."
 msgstr "Új nyomtatókonfiguráció érhető el."
@@ -10632,8 +10636,9 @@ msgid "Synchronize AMS Filament Information"
 msgstr "AMS filament információk szinkronizálása"
 
 # AI Translated
-msgid "OrcaCloud plugins required by the current preset are not installed:"
-msgstr "A jelenlegi beállításhoz szükséges OrcaCloud bővítmények nincsenek telepítve:"
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Cloud plugins required by the current preset are not installed:"
+msgstr "A jelenlegi beállításhoz szükséges Cloud bővítmények nincsenek telepítve:"
 
 # AI Translated
 msgid "Install Plugins"
@@ -10644,7 +10649,7 @@ msgid "Local plugins required by the current preset are missing:"
 msgstr "A jelenlegi beállításhoz szükséges helyi bővítmények hiányoznak:"
 
 # AI Translated
-msgid "Find on OrcaCloud"
+msgid "Find in the cloud"
 msgstr "Keresés az OrcaCloudon"
 
 # AI Translated
@@ -11670,12 +11675,13 @@ msgid "Stealth mode"
 msgstr "Lopakodó mód"
 
 # AI Translated
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
 msgid ""
-"This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
+"This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option.\n"
 "\n"
-"Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+"Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr ""
-"Ez kikapcsolja az összes felhőfunkciót, beleértve az Orca Cloud profilszinkronizálást is. Azok a felhasználók kapcsolhatják be, akik teljesen offline szeretnének dolgozni.\n"
+"Ez kikapcsolja az összes felhőfunkciót, beleértve az Cloud profilszinkronizálást is. Azok a felhasználók kapcsolhatják be, akik teljesen offline szeretnének dolgozni.\n"
 "\n"
 "Megjegyzés: ha a lopakodó mód be van kapcsolva, a felhasználói profiljaidról nem készül biztonsági mentés az Orca Cloudba."
 
@@ -11699,8 +11705,9 @@ msgstr "Cloud szolgáltatók"
 msgid "Enable Bambu Cloud"
 msgstr "Bambu Cloud engedélyezése"
 
-msgid "Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."
-msgstr "A Bambu Cloudba való bejelentkezés engedélyezése az Orca Cloud mellett. Ha engedélyezve van, egy Bambu bejelentkezési szakasz jelenik meg a kezdőlapon."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."
+msgstr "A Bambu Cloudba való bejelentkezés engedélyezése az Cloud mellett. Ha engedélyezve van, egy Bambu bejelentkezési szakasz jelenik meg a kezdőlapon."
 
 msgid "Update & sync"
 msgstr "Frissítés és szinkronizálás"
@@ -14735,10 +14742,11 @@ msgstr "Legalább egy filamentet ki kell választani."
 msgid "Do you want to use the default filament?"
 msgstr "Szeretnéd az alapértelmezett filamentet használni?"
 
-msgid "This disables all cloud features, including Orca Cloud profile syncing. Users who prefer to work entirely offline can enable this option."
-msgstr "Ez kikapcsolja az összes felhőfunkciót, beleértve az Orca Cloud profilszinkronizálást is. Azok a felhasználók kapcsolhatják be, akik teljesen offline szeretnének dolgozni."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "This disables all cloud features, including cloud profile syncing. Users who prefer to work entirely offline can enable this option."
+msgstr "Ez kikapcsolja az összes felhőfunkciót, beleértve az Cloud profilszinkronizálást is. Azok a felhasználók kapcsolhatják be, akik teljesen offline szeretnének dolgozni."
 
-msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to Orca Cloud."
+msgid "Note: When Stealth Mode is enabled, your user profiles will not be backed up to the cloud."
 msgstr "Megjegyzés: ha a lopakodó mód be van kapcsolva, a felhasználói profiljaidról nem készül biztonsági mentés az Orca Cloudba."
 
 # AI Translated
@@ -26981,7 +26989,7 @@ msgid "ExportPresetBundle"
 msgstr "ExportPresetBundle"
 
 # AI Translated
-msgid "Export to OrcaCloud"
+msgid "Export to the cloud"
 msgstr "Exportálás az OrcaCloudba"
 
 # AI Translated
@@ -34970,7 +34978,7 @@ msgid "Explore more texture libraries"
 msgstr "További textúratárak felfedezése"
 
 # AI Translated
-msgid "Opens OrcaCloud in the Home page to browse for plugins."
+msgid "Opens the cloud in the Home page to browse for plugins."
 msgstr "Megnyitja az OrcaCloudot a Kezdőlapon a bővítmények böngészéséhez."
 
 # AI Translated
@@ -36824,7 +36832,7 @@ msgid "Activate this plugin to configure its capabilities"
 msgstr "Aktiváld ezt a bővítményt a képességei konfigurálásához"
 
 # AI Translated
-msgid "View on OrcaCloud <a>here</a>"
+msgid "View in the cloud <a>here</a>"
 msgstr "Megtekintés az OrcaCloudon <a>itt</a>"
 
 # AI Translated
@@ -36864,7 +36872,7 @@ msgid "Select a plugin to view its status and details."
 msgstr "Válassz ki egy bővítményt az állapota és a részletei megtekintéséhez."
 
 # AI Translated
-msgid "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used."
+msgid "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used."
 msgstr "Árva: erre a bővítményre már nem vagy feliratkozva, vagy már nem érhető el az OrcaCloudban. A helyi másolat telepítve marad, és továbbra is használható."
 
 # AI Translated
@@ -38400,12 +38408,13 @@ msgid "Failed to fetch plugins from the cloud. See logs for details."
 msgstr "Nem sikerült lekérni a bővítményeket a felhőből. A részleteket lásd a naplókban."
 
 # AI Translated
-msgid "Sign in to OrcaCloud to install this plugin."
+msgid "Sign in to the cloud to install this plugin."
 msgstr "A bővítmény telepítéséhez jelentkezz be az OrcaCloudba."
 
 # AI Translated
-msgid "Subscribed cloud plugin was not returned by OrcaCloud."
-msgstr "Az OrcaCloud nem adta vissza a feliratkozott felhőbővítményt."
+# Needs human review: "OrcaCloud" was renamed to "Cloud"; check the wording.
+msgid "Subscribed cloud plugin was not returned by the cloud."
+msgstr "Az Cloud nem adta vissza a feliratkozott felhőbővítményt."
 
 # AI Translated
 msgid "Failed to download cloud plugin."

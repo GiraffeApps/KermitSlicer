@@ -2404,7 +2404,7 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
         g_sizer->Add(create_item_title(_L("Cloud Providers")), 1, wxEXPAND);
 
         auto item_bambu_cloud     = create_item_bambu_cloud(_L("Enable Bambu Cloud"),
-            _L("Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."));
+            _L("Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."));
         g_sizer->Add(item_bambu_cloud);
     } else if (p.key == "sync_user_preset") {
         if (app_config->get_stealth_mode()) {

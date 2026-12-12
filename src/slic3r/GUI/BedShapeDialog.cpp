@@ -709,8 +709,8 @@ void BedShapePanel::pick_from_asset_pack(bool model, wxWindow* anchor)
 
     if (refs.empty()) {
         show_info(this,
-                  model ? _L("No installed printer asset pack has a bed model (.stl). Subscribe to a Resource printer assets plugin on Orca Cloud first.") :
-                          _L("No installed printer asset pack has a bed texture (.png or .svg). Subscribe to a Resource printer assets plugin on Orca Cloud first."),
+                  model ? _L("No installed printer asset pack has a bed model (.stl). Subscribe to a Resource printer assets plugin in the cloud first.") :
+                          _L("No installed printer asset pack has a bed texture (.png or .svg). Subscribe to a Resource printer assets plugin in the cloud first."),
                   _L("From asset pack"));
         return;
     }
