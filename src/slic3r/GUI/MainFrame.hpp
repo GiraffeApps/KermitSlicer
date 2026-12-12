@@ -456,6 +456,8 @@ public:
     CodeEditorWindow* focused_code_editor() const;
     // Query user for the config file and open it.
     void        load_config_file();
+    // The Preset Library, opened on its printer catalog or on its presets.
+    void        open_preset_library(bool printer_catalog);
     // Import preset files (.json, .zip, .orca_printer, .orca_filament, .orca_bundle) as the Import Configs
     // dialog does, then refresh the presets. `confirm` answers for each preset that exists already
     // (0 no, 1 yes, 2 no to all, 3 yes to all). Returns the files imported.

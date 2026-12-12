@@ -1,5 +1,6 @@
 #include "MainFrame.hpp"
 #include "ToolbarCustomizeDialog.hpp"
+#include "slic3r/GUI/PresetLibraryDialog.hpp"
 #include "slic3r/plugin/host/PluginPages.hpp"
 
 #include <wx/event.h>
@@ -3315,6 +3316,9 @@ void MainFrame::init_menubar_as_editor()
         append_menu_item(import_menu, wxID_ANY, _L("Import Configs") + dots /*+ "\t" + ctrl + "I"*/, _L("Load configs"),
             [this](wxCommandEvent&) { load_config_file(); }, "menu_import", nullptr,
             [](){return true; }, this);
+        append_menu_item(import_menu, wxID_ANY, _L("Import Printers") + dots, _L("Add printer models with their filament and process presets"),
+            [this](wxCommandEvent&) { open_preset_library(true); }, "menu_import", nullptr,
+            [](){return true; }, this);
 
         append_submenu(fileMenu, import_menu, wxID_ANY, _L("Import"), "");
 
@@ -3869,6 +3873,11 @@ void MainFrame::init_menubar_as_editor()
     top_menu->AppendSeparator();
 
     append_menu_item(
+        top_menu, wxID_ANY, _L("Preset Library"), _L("Browse, import and share printer, filament and process presets"),
+        [this](wxCommandEvent&) { open_preset_library(false); },
+        "", nullptr, []() { return true; }, this);
+
+    append_menu_item(
         top_menu, wxID_ANY, _L("Preset Bundle") + "\t", "",
         [this](wxCommandEvent &) {
             // Orca: Use GUI_App::open_preferences instead of direct call so windows associations are updated on exit
@@ -3973,6 +3982,11 @@ void MainFrame::init_menubar_as_editor()
         fileMenu, Shortcut::SpeedDial, false, _L("Open Speed Dial"), "",
         [](wxCommandEvent&) { wxGetApp().open_speed_dial(); },
         "", nullptr, []() { return true; }, this);
+    append_menu_item(
+        fileMenu, wxID_ANY, _L("Preset Library"), _L("Browse, import and share printer, filament and process presets"),
+        [this](wxCommandEvent&) { open_preset_library(false); },
+        "", nullptr, []() { return true; }, this);
+
     append_menu_item(
         fileMenu, wxID_ANY, _L("Preset Bundle"), "",
         [this](wxCommandEvent&) {
@@ -4271,6 +4285,14 @@ void MainFrame::export_config()
             show_error(this, ex.what());
         }
     }
+}
+
+void MainFrame::open_preset_library(bool printer_catalog)
+{
+    PresetLibraryDialog dlg(this, printer_catalog ? PresetLibraryDialog::Page::Printers : PresetLibraryDialog::Page::Presets);
+    dlg.ShowModal();
+    if (m_plater)
+        m_plater->get_current_canvas3D()->force_set_focus();
 }
 
 // Load a config file containing a Print, Filament & Printer preset.

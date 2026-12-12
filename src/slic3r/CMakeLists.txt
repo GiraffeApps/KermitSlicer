@@ -574,6 +574,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/PresetComboBoxes.cpp
     GUI/PresetComboBoxes.hpp
     GUI/PresetHints.cpp
+    GUI/PresetLibraryDialog.cpp
+    GUI/PresetLibraryDialog.hpp
     GUI/PresetHints.hpp
     GUI/PreviewFrameRateMonitor.hpp
     GUI/PrimitiveSizeDialog.cpp
