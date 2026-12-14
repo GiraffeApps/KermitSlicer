@@ -362,13 +362,17 @@ public:
 
         // Waiting for the browser.
         m_wait_cancel = make_button(this, _L("Cancel"));
+        m_wait_reopen = make_button(this, _L("Open the browser again"));
         m_wait        = new wxBoxSizer(wxVERTICAL);
         m_wait->Add(make_label(this, _L("Waiting for you to finish signing in in your browser…")), 0, wxBOTTOM, FromDIP(6));
         m_wait->Add(make_label(this, _L("Return here once the browser says you are signed in."), Label::Body_13), 0, wxBOTTOM,
                     FromDIP(6));
         m_code = make_label(this, wxEmptyString, Label::Body_13);
         m_wait->Add(m_code, 0, wxBOTTOM, FromDIP(16));
-        m_wait->Add(m_wait_cancel, 0, wxALIGN_RIGHT);
+        auto* wait_buttons = new wxBoxSizer(wxHORIZONTAL);
+        wait_buttons->Add(m_wait_reopen, 0, wxRIGHT, FromDIP(8));
+        wait_buttons->Add(m_wait_cancel, 0);
+        m_wait->Add(wait_buttons, 0, wxALIGN_RIGHT);
 
         auto* content = new wxBoxSizer(wxVERTICAL);
         content->Add(m_form, 0, wxEXPAND);
@@ -386,6 +390,7 @@ public:
         m_password->GetTextCtrl()->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { sign_in(false); });
         m_printsphere->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { sign_in_browser("printsphere"); });
         m_sso->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { sign_in_browser("sso"); });
+        m_wait_reopen->Bind(wxEVT_BUTTON, [](wxCommandEvent&) { session().reopen_browser_sign_in(); });
         m_wait_cancel->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
             session().cancel_browser_sign_in();
             set_waiting(false);
@@ -552,6 +557,7 @@ private:
     Button*        m_printsphere = nullptr;
     Button*        m_sso         = nullptr;
     Button*        m_wait_cancel = nullptr;
+    Button*        m_wait_reopen = nullptr;
     Label*         m_code        = nullptr;
     wxBoxSizer*    m_password_form = nullptr;
     std::string    m_sso_name;

@@ -111,6 +111,8 @@ public:
     void sign_in_browser(const std::string& server, const std::string& provider,
                          std::function<void(const std::string& code)> on_code, std::function<void(const std::string& error)> done);
     void cancel_browser_sign_in();
+    // Opens the browser on the sign-in in progress again, for when the first tab was closed or lost.
+    void reopen_browser_sign_in() const;
     void sign_out();
     // Shows the signed-in account, or the sign-in prompt, in the account row of the Home page.
     void publish_account() const;
@@ -196,7 +198,7 @@ private:
     Api                         m_ps_api; // the server a browser sign-in in progress talks to
     std::string                 m_ps_provider;
     int                         m_ps_generation = 0;
-    std::string                 m_ps_login_id, m_ps_poll_secret;
+    std::string                 m_ps_login_id, m_ps_poll_secret, m_ps_url;
     std::function<void(const std::string&)> m_ps_done;
 
     // Baseline of what everyone already has.
