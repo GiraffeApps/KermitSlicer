@@ -376,15 +376,22 @@ void PlatePrinters::show_menu(int plate_index)
 
 bool PlatePrinters::card_rect(const PartPlate& plate, double aspect, double& x0, double& y0, double& x1, double& y1)
 {
+    // The card sits off the bed, behind its back-left corner and above the plate name, so it
+    // never covers the bed's own markings (a textured plate's name runs along its back-left
+    // edge). The gap behind a plate is a fifth of its width (LOGICAL_PART_PLATE_GAP), and the
+    // plate name takes about ten icon units of it.
     // get_bounding_box() isn't const, though it only reads.
-    const BoundingBoxf3& bb    = const_cast<PartPlate&>(plate).get_bounding_box();
-    const double         width = std::clamp(bb.size().x() * 0.4, 45., 120.);
-    if (bb.size().x() < width + 2 * CARD_MARGIN || bb.size().y() < width / aspect + 2 * CARD_MARGIN)
+    const BoundingBoxf3& bb     = const_cast<PartPlate&>(plate).get_bounding_box();
+    const double         name   = 10. * plate.icon_scale_factor();
+    const double         room   = bb.size().x() / 5. - name - 2 * CARD_MARGIN;
+    const double         height = std::min(room, bb.size().x() * 0.15);
+    const double         width  = std::min(height * aspect, bb.size().x());
+    if (height < 8.)
         return false;
-    x0 = bb.min.x() + CARD_MARGIN;
+    x0 = bb.min.x();
     x1 = x0 + width;
-    y1 = bb.max.y() - CARD_MARGIN;
-    y0 = y1 - width / aspect;
+    y0 = bb.max.y() + name + CARD_MARGIN;
+    y1 = y0 + width / aspect;
     return true;
 }
 

@@ -159,7 +159,8 @@ entries are dropped again, so such projects stay plain OrcaSlicer projects.
 - A plate whose printer has another bed takes that bed's size on the canvas (a rectangle from the
   same corner as the selected printer's bed); plates are spaced by the largest bed, so switching
   printers does not move them.
-- Each plate shows its printer on a card drawn flat in the bed's back-left corner, with the photo of
+- Each plate shows its printer on a card drawn flat just behind the bed's back-left corner,
+  above the plate name and off the bed so it never covers the bed's own markings, with the photo of
   the printer model that the printer list of the setup wizard uses and a colour per printer.
   Clicking the card opens a menu of the installed printers and physical printers, which changes
   that plate alone.

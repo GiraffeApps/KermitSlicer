@@ -33,7 +33,7 @@ struct PlatePrinter
 // plate aimed at a printer with another bed takes that bed's size on the canvas.
 //
 // Picking a printer in the sidebar asks whether it is for the current plate or for all plates. Each plate shows
-// its printer on a flat card in the bed's back-left corner, with the printer's photo; clicking the card picks a
+// its printer on a flat card just behind the bed's back-left corner, with the printer's photo; clicking the card picks a
 // printer for that plate alone. Used on the UI thread only.
 class PlatePrinters
 {

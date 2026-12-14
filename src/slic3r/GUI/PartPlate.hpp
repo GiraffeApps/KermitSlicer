@@ -268,7 +268,6 @@ private:
     void ensure_imex_ghosts();          // cached rebuild on key change
     void render_imex_zones(bool force_default_color);
     void refresh_imex_icon();
-    float icon_scale_factor() const;
     void calc_vertex_for_number(int index, bool one_number, GLModel &buffer);
     void calc_vertex_for_plate_name_edit_icon(GLTexture *texture, int index, PickingModel &model);
     void calc_vertex_for_icons(int index, PickingModel &model);
@@ -311,6 +310,8 @@ private:
     Polygons wipe_tower_obstacles(const DynamicPrintConfig &config) const;
 
 public:
+    // Scale of the plate's icons and name, in mm per icon unit.
+    float icon_scale_factor() const;
     static constexpr unsigned int PLATE_NAME_HOVER_ID = 6;
     static constexpr unsigned int PLATE_FILAMENT_MAP_ID = 8;
     static constexpr unsigned int PLATE_IMEX_MODE_ID = 9;
