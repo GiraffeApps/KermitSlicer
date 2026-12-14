@@ -44,7 +44,7 @@ def main():
     try:
         # The preference a person sets under Preferences > Load behavior: a project's geometry only.
         seed_datadir(datadir, DEFAULT_PRINTER)
-        conf = os.path.join(datadir, "OrcaSlicer.conf")
+        conf = os.path.join(datadir, "KermitSlicer.conf")
         with open(conf, encoding="utf-8") as f:
             seeded = json.load(f)
         seeded["app"]["project_load_behaviour"] = "load_geometry_only"

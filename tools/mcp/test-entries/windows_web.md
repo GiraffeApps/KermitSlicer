@@ -171,7 +171,7 @@ are checked exactly, though only one setting is covered.
 **Leaves:** Nothing: the folder is deleted at the end unless `--datadir` names its root.
 
 **Decides by:** Exits 1 when a check prints FAIL or on an uncaught exception.
-- "the app starts" and "the window layout the first run saved has the sidebar": the first launch succeeds, and the `window_layout` in `OrcaSlicer.conf` has a `name=sidebar;` entry. The app writes the conf at its next idle moment and the stop writes nothing (on Windows it kills the app), so the first run is stopped once the conf on disk holds that entry, read with `until()` for up to 30 s; when it never does, the check fails.
+- "the app starts" and "the window layout the first run saved has the sidebar": the first launch succeeds, and the `window_layout` in `KermitSlicer.conf` has a `name=sidebar;` entry. The app writes the conf at its next idle moment and the stop writes nothing (on Windows it kills the app), so the first run is stopped once the conf on disk holds that entry, read with `until()` for up to 30 s; when it never does, the check fails.
 - "view_set of sidebar_width while the sidebar floats is refused": the call must raise, with "The sidebar floats in a window of its own" in the message.
 - "and the sidebar's width stays as it was": `app_state.view.sidebar_width` equals the value read before.
 
