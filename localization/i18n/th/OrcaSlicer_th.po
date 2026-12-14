@@ -2544,11 +2544,11 @@ msgstr "ย้ายพรีเซ็ตเส้นพลาสติก"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 ปรับโครงสร้างพรีเซ็ตเส้นพลาสติกของระบบหลายรายการ เพื่อแก้ไขโปรไฟล์ที่ไม่ถูกต้องและเตรียมพร้อมสำหรับฟีเจอร์ในอนาคต ส่งผลให้พรีเซ็ตด้านล่างไม่แสดงบนเครื่องพิมพ์บางรุ่นที่พรีเซ็ตนั้นถูกสร้างมาเพื่อใช้งานด้วยอีกต่อไป ขออภัยในความไม่สะดวก นี่เป็นการแก้ไขเพียงครั้งเดียว\n"
+"KermitSlicer 2.5.0 ปรับโครงสร้างพรีเซ็ตเส้นพลาสติกของระบบหลายรายการ เพื่อแก้ไขโปรไฟล์ที่ไม่ถูกต้องและเตรียมพร้อมสำหรับฟีเจอร์ในอนาคต ส่งผลให้พรีเซ็ตด้านล่างไม่แสดงบนเครื่องพิมพ์บางรุ่นที่พรีเซ็ตนั้นถูกสร้างมาเพื่อใช้งานด้วยอีกต่อไป ขออภัยในความไม่สะดวก นี่เป็นการแก้ไขเพียงครั้งเดียว\n"
 "\n"
 "ต้องการเพิ่มเครื่องพิมพ์เหล่านั้นกลับเข้าไปในพรีเซ็ตของคุณตอนนี้หรือไม่ พรีเซ็ตของคุณจะถูกสำรองไว้ก่อน คุณยังทำภายหลังได้จาก ช่วยเหลือ > ย้ายพรีเซ็ตเส้นพลาสติก"
 
@@ -7877,7 +7877,7 @@ msgid "Select profile to load:"
 msgstr "เลือกโปรไฟล์ที่จะโหลด:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "ไฟล์การกำหนดค่า (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -9880,8 +9880,8 @@ msgstr "ไฟล์ 3MF สร้างโดย BambuStudio โดยโหล
 msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "ไฟล์ 3MF ไม่มีการตั้งค่าโปรเจกต์ที่ KermitSlicer นำเข้าได้"
 
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "โปรเจ็กต์นี้สร้างขึ้นด้วย OrcaSlicer 2.3.1-alpha และใช้การตั้งค่าเทมเพลตการหมุน ไส้ใน ที่อาจทำงานไม่ถูกต้องกับรูปแบบ ไส้ใน ปัจจุบันของคุณ ซึ่งอาจส่งผลให้ส่วนรองรับไม่ดีหรือปัญหาคุณภาพการพิมพ์"
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "โปรเจ็กต์นี้สร้างขึ้นด้วย KermitSlicer 2.3.1-alpha และใช้การตั้งค่าเทมเพลตการหมุน ไส้ใน ที่อาจทำงานไม่ถูกต้องกับรูปแบบ ไส้ใน ปัจจุบันของคุณ ซึ่งอาจส่งผลให้ส่วนรองรับไม่ดีหรือปัญหาคุณภาพการพิมพ์"
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "คุณต้องการให้ KermitSlicer แก้ไขปัญหานี้โดยอัตโนมัติโดยการล้างการตั้งค่าเทมเพลตการหมุนหรือไม่"
@@ -25393,11 +25393,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "การตั้งค่าเครื่องพิมพ์"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "ชุดกำหนดค่าเครื่องพิมพ์ (.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "ชุดกำหนดค่าเครื่องพิมพ์ (.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "มัดเส้นพลาสติก(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "มัดเส้นพลาสติก(.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "ค่าที่ตั้งล่วงหน้าของเครื่องพิมพ์ (.zip)"
@@ -26905,8 +26905,8 @@ msgid "Save preset bundle"
 msgstr "บันทึกชุดค่าที่ตั้งไว้ล่วงหน้า"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "ชุดพรีเซ็ต KermitSlicer (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "ชุดพรีเซ็ต KermitSlicer (*.kermit_bundle)|*.kermit_bundle"
 
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
 msgstr "การผสานรวมเดสก์ท็อปล้มเหลว - boost::filesystem::canonical ไม่ได้คืนค่าเส้นทาง AppImage"
@@ -32647,7 +32647,7 @@ msgid "Basic Colors"
 msgstr "สีพื้นฐาน"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "จานสี KermitSlicer"
 

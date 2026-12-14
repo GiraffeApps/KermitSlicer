@@ -5745,7 +5745,7 @@
    "actions": [
     {
      "args": {},
-     "description": "Import presets from the file a dialog asks for. preset_import with a path imports a preset .json, a .zip of them, an .orca_printer, .orca_filament or .orca_bundle, or a .gcode without a dialog, and the message names the presets imported, replaced and kept; a .gcode loads the settings it was sliced with.",
+     "description": "Import presets from the file a dialog asks for. preset_import with a path imports a preset .json, a .zip of them, a .kermit_printer, .kermit_filament or .kermit_bundle, or a .gcode without a dialog, and the message names the presets imported, replaced and kept; a .gcode loads the settings it was sliced with.",
      "group": "Import",
      "icon": "menu_open",
      "key": "import_configs",
@@ -5753,7 +5753,7 @@
     }
    ],
    "completion": "immediate",
-   "description": "Import presets from a preset .json, a .zip of them, an .orca_printer, .orca_filament or .orca_bundle, or a .gcode by absolute path, without a dialog, and the message names the presets imported, replaced and kept; a .gcode loads the settings it was sliced with. Called with no arguments it is Import Configs: the file dialog asks for the file (`blocked_by_dialog`).",
+   "description": "Import presets from a preset .json, a .zip of them, a .kermit_printer, .kermit_filament or .kermit_bundle, or a .gcode by absolute path, without a dialog, and the message names the presets imported, replaced and kept; a .gcode loads the settings it was sliced with. Called with no arguments it is Import Configs: the file dialog asks for the file (`blocked_by_dialog`).",
    "destructive": false,
    "group": "Presets and settings",
    "guard": "mutate",
@@ -5774,7 +5774,7 @@
       "type": "string"
      },
      "path": {
-      "description": "Absolute path of a preset .json, a .zip of them, an .orca_printer, .orca_filament or .orca_bundle, or a .gcode.",
+      "description": "Absolute path of a preset .json, a .zip of them, a .kermit_printer, .kermit_filament or .kermit_bundle, or a .gcode.",
       "type": "string"
      },
      "silent": {

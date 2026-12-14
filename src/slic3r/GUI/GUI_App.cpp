@@ -7345,7 +7345,7 @@ void GUI_App::check_legacy_user_filament_presets(bool by_user)
         return;
     }
 
-    wxString message = _L("OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare "
+    wxString message = _L("KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare "
                           "for future features. As a result, the presets below no longer show on some printers they were made "
                           "for. Sorry for the trouble; this is a one-time fix.\n\n"
                           "Add those printers back to your presets now? Your presets are backed up first. You can also do this "

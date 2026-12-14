@@ -2490,11 +2490,11 @@ msgstr "Migratu filamentu-aurrezarpenak"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 bertsioak sistemaren filamentu-aurrezarpen asko berregituratu ditu profil okerrak zuzentzeko eta etorkizuneko funtzioak prestatzeko. Ondorioz, beheko aurrezarpenak ez dira jada agertzen sortu ziren inprimagailu batzuetan. Barkatu eragozpenak; behin bakarrik egin beharreko zuzenketa da.\n"
+"KermitSlicer 2.5.0 bertsioak sistemaren filamentu-aurrezarpen asko berregituratu ditu profil okerrak zuzentzeko eta etorkizuneko funtzioak prestatzeko. Ondorioz, beheko aurrezarpenak ez dira jada agertzen sortu ziren inprimagailu batzuetan. Barkatu eragozpenak; behin bakarrik egin beharreko zuzenketa da.\n"
 "\n"
 "Inprimagailu horiek zure aurrezarpenetan berriro gehitu nahi dituzu orain? Zure aurrezarpenen babeskopia egingo da lehenik. Geroago ere egin dezakezu, Laguntza > Migratu filamentu-aurrezarpenak aukeratik."
 
@@ -7749,7 +7749,7 @@ msgstr "Esportatu emaitza"
 msgid "Select profile to load:"
 msgstr "Hautatu kargatu beharreko profila:"
 
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "Konfigurazio-fitxategiak (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -9744,8 +9744,8 @@ msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "3MF fitxategiak ez du OrcaSlicer-ek inporta dezakeen proiektu-ezarpenik."
 
 # AI Translated
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Proiektu hau OrcaSlicer 2.3.1-alpha bertsioarekin sortu zen, eta baliteke betegarriaren biraketa-txantiloiaren ezarpenek zure uneko betegarri-patroiarekin behar bezala ez funtzionatzea. Horrek euskarri ahulak edo inprimatze-kalitateko arazoak eragin ditzake."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Proiektu hau KermitSlicer 2.3.1-alpha bertsioarekin sortu zen, eta baliteke betegarriaren biraketa-txantiloiaren ezarpenek zure uneko betegarri-patroiarekin behar bezala ez funtzionatzea. Horrek euskarri ahulak edo inprimatze-kalitateko arazoak eragin ditzake."
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "OrcaSlicerrek arazoa automatikoki konpontzea nahi duzu, biraketa-txantiloiaren ezarpenak garbituz?"
@@ -24936,11 +24936,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "Inprimagailuaren ezarpena"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Inprimagailuaren konfigurazio-sorta (.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Inprimagailuaren konfigurazio-sorta (.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "Filamentu-sorta (.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Filamentu-sorta (.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "Inprimagailu-aurrezarpenak (.zip)"
@@ -26409,8 +26409,8 @@ msgid "Save preset bundle"
 msgstr "Gorde aurrezarpen sorta"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "KermitSlicer aurrezarpen-paketea (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "KermitSlicer aurrezarpen-paketea (*.kermit_bundle)|*.kermit_bundle"
 
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
 msgstr "Mahaigain-integrazioak huts egin du: boost::filesystem::canonical-ek ez du AppImage bidea itzuli."
@@ -32142,7 +32142,7 @@ msgid "Basic Colors"
 msgstr "Oinarrizko koloreak"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer paleta"
 

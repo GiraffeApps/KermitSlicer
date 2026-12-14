@@ -2565,11 +2565,11 @@ msgstr "Filament Ön Ayarlarını Taşı"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0, hatalı profilleri düzeltmek ve gelecekteki özelliklere hazırlanmak için birçok sistem filament ön ayarını yeniden yapılandırdı. Bunun sonucunda aşağıdaki ön ayarlar, oluşturuldukları bazı yazıcılarda artık görünmüyor. Verdiğimiz rahatsızlık için özür dileriz; bu tek seferlik bir düzeltmedir.\n"
+"KermitSlicer 2.5.0, hatalı profilleri düzeltmek ve gelecekteki özelliklere hazırlanmak için birçok sistem filament ön ayarını yeniden yapılandırdı. Bunun sonucunda aşağıdaki ön ayarlar, oluşturuldukları bazı yazıcılarda artık görünmüyor. Verdiğimiz rahatsızlık için özür dileriz; bu tek seferlik bir düzeltmedir.\n"
 "\n"
 "Bu yazıcılar şimdi ön ayarlarınıza geri eklensin mi? Ön ayarlarınızın önce yedeği alınır. Bunu daha sonra Yardım > Filament Ön Ayarlarını Taşı menüsünden de yapabilirsiniz."
 
@@ -7794,7 +7794,7 @@ msgid "Select profile to load:"
 msgstr "Yüklenecek profili seç:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "Yapılandırma dosyaları (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -9815,8 +9815,8 @@ msgstr "3MF dosyası BambuStudio ile oluşturulmuş, yalnızca geometri verileri
 msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "3MF dosyasında KermitSlicer'ın içe aktarabileceği proje ayarı yok."
 
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Bu proje OrcaSlicer 2.3.1-alpha ile oluşturulmuştur ve geçerli dolgu (infill) deseninizle doğru çalışmayabilecek dolgu döndürme şablon ayarlarını kullanmaktadır. Bu durum, zayıf destek veya baskı kalitesi sorunlarına yol açabilir."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Bu proje KermitSlicer 2.3.1-alpha ile oluşturulmuştur ve geçerli dolgu (infill) deseninizle doğru çalışmayabilecek dolgu döndürme şablon ayarlarını kullanmaktadır. Bu durum, zayıf destek veya baskı kalitesi sorunlarına yol açabilir."
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "KermitSlicer’ın, döndürme şablonu ayarlarını temizleyerek otomatik olarak düzeltmesini ister misiniz?"
@@ -25326,11 +25326,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "Yazıcı Ayarı"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Yazıcı yapılandırma paketi(.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Yazıcı yapılandırma paketi(.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "Filament demeti(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Filament demeti(.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "Yazıcı ön ayarları (.zip)"
@@ -26909,8 +26909,8 @@ msgid "Save preset bundle"
 msgstr "Ön ayar paketini kaydet"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "KermitSlicer Ön Ayar Paketi (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "KermitSlicer Ön Ayar Paketi (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -32704,7 +32704,7 @@ msgstr "Temel renkler"
 
 # AI Translated
 # Needs human review: Glossary has no Turkish rendering for Palette; check 'palet' (also Paletler).
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer paleti"
 

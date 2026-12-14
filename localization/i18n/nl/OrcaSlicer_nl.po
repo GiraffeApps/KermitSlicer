@@ -2760,11 +2760,11 @@ msgstr "Filamentvoorinstellingen migreren"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 heeft veel systeemfilamentvoorinstellingen herstructureerd om onjuiste profielen te corrigeren en voor te bereiden op toekomstige functies. Hierdoor worden de onderstaande voorinstellingen niet meer weergegeven op sommige printers waarvoor ze zijn gemaakt. Onze excuses voor het ongemak; dit is een eenmalige oplossing.\n"
+"KermitSlicer 2.5.0 heeft veel systeemfilamentvoorinstellingen herstructureerd om onjuiste profielen te corrigeren en voor te bereiden op toekomstige functies. Hierdoor worden de onderstaande voorinstellingen niet meer weergegeven op sommige printers waarvoor ze zijn gemaakt. Onze excuses voor het ongemak; dit is een eenmalige oplossing.\n"
 "\n"
 "Deze printers nu weer toevoegen aan uw voorinstellingen? Van uw voorinstellingen wordt eerst een back-up gemaakt. U kunt dit ook later doen via Hulp > Filamentvoorinstellingen migreren."
 
@@ -8473,7 +8473,7 @@ msgid "Select profile to load:"
 msgstr "Selecteer het te laden profiel:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "Configuratiebestanden (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -10625,8 +10625,8 @@ msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "Het 3MF-bestand bevat geen projectinstellingen die KermitSlicer kan importeren."
 
 # AI Translated
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Dit project is gemaakt met OrcaSlicer 2.3.1-alpha en gebruikt sjablooninstellingen voor de rotatie van de vulling die mogelijk niet goed werken met uw huidige vulpatroon. Dit kan leiden tot zwakke ondersteuning of problemen met de printkwaliteit."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Dit project is gemaakt met KermitSlicer 2.3.1-alpha en gebruikt sjablooninstellingen voor de rotatie van de vulling die mogelijk niet goed werken met uw huidige vulpatroon. Dit kan leiden tot zwakke ondersteuning of problemen met de printkwaliteit."
 
 # AI Translated
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
@@ -27306,12 +27306,12 @@ msgid "Printer Setting"
 msgstr "Printerinstelling"
 
 # AI Translated
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Printerconfiguratiebundel(.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Printerconfiguratiebundel(.kermit_printer)"
 
 # AI Translated
-msgid "Filament bundle(.orca_filament)"
-msgstr "Filamentbundel(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Filamentbundel(.kermit_filament)"
 
 # AI Translated
 msgid "Printer presets(.zip)"
@@ -29013,8 +29013,8 @@ msgid "Save preset bundle"
 msgstr "Voorinstellingenbundel opslaan"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "KermitSlicer-voorinstellingsbundel (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "KermitSlicer-voorinstellingsbundel (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -34815,7 +34815,7 @@ msgstr "Basiskleuren"
 
 # AI Translated
 # Needs human review: Glossary has no Dutch term for Palette yet; Palet chosen.
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer-palet"
 

@@ -2579,11 +2579,11 @@ msgstr "Převést předvolby filamentů"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 přestrukturoval mnoho systémových předvoleb filamentů, aby opravil nesprávné profily a připravil půdu pro budoucí funkce. Výsledkem je, že se níže uvedené předvolby již nezobrazují u některých tiskáren, pro které byly vytvořeny. Omlouváme se za potíže; jde o jednorázovou opravu.\n"
+"KermitSlicer 2.5.0 přestrukturoval mnoho systémových předvoleb filamentů, aby opravil nesprávné profily a připravil půdu pro budoucí funkce. Výsledkem je, že se níže uvedené předvolby již nezobrazují u některých tiskáren, pro které byly vytvořeny. Omlouváme se za potíže; jde o jednorázovou opravu.\n"
 "\n"
 "Přidat tyto tiskárny zpět k vašim předvolbám? Vaše předvolby se nejprve zálohují. Můžete to také provést později z nabídky Nápověda > Převést předvolby filamentů."
 
@@ -7995,7 +7995,7 @@ msgid "Select profile to load:"
 msgstr "Vyberte profil k načtení:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "Konfigurační soubory (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -10027,8 +10027,8 @@ msgstr "Soubor 3MF byl vytvořen v BambuStudio, načítají se pouze data geomet
 msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "Soubor 3MF neobsahuje žádná nastavení projektu, která by KermitSlicer mohl importovat."
 
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Tento projekt byl vytvořen v OrcaSlicer 2.3.1-alpha a používá nastavení šablony rotace výplně, která nemusí správně fungovat s vaším aktuálním vzorem výplně. To může vést ke slabé podpoře nebo problémům s kvalitou tisku."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Tento projekt byl vytvořen v KermitSlicer 2.3.1-alpha a používá nastavení šablony rotace výplně, která nemusí správně fungovat s vaším aktuálním vzorem výplně. To může vést ke slabé podpoře nebo problémům s kvalitou tisku."
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "Chcete, aby KermitSlicer tuto chybu automaticky opravil vymazáním nastavení šablony otočení?"
@@ -25567,11 +25567,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "Nastavení tiskárny"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Balíček nastavení tiskárny (.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Balíček nastavení tiskárny (.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "Balíček filamentů (.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Balíček filamentů (.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "Předvolby tiskárny (.zip)"
@@ -27216,8 +27216,8 @@ msgid "Save preset bundle"
 msgstr "Uložit balíček předvoleb"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "Balíček předvoleb KermitSlicer (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "Balíček předvoleb KermitSlicer (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -33037,7 +33037,7 @@ msgid "Basic Colors"
 msgstr "Základní barvy"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "Paleta KermitSlicer"
 

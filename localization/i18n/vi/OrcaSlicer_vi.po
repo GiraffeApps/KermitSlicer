@@ -2645,11 +2645,11 @@ msgstr "Di chuyển cài đặt sẵn filament"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 đã tái cấu trúc nhiều cài đặt sẵn filament hệ thống để sửa các hồ sơ không chính xác và chuẩn bị cho các tính năng trong tương lai. Do đó, các cài đặt sẵn bên dưới không còn hiển thị trên một số máy in mà chúng được tạo ra. Rất tiếc vì sự bất tiện này; đây là bản sửa lỗi một lần duy nhất.\n"
+"KermitSlicer 2.5.0 đã tái cấu trúc nhiều cài đặt sẵn filament hệ thống để sửa các hồ sơ không chính xác và chuẩn bị cho các tính năng trong tương lai. Do đó, các cài đặt sẵn bên dưới không còn hiển thị trên một số máy in mà chúng được tạo ra. Rất tiếc vì sự bất tiện này; đây là bản sửa lỗi một lần duy nhất.\n"
 "\n"
 "Thêm lại các máy in đó vào cài đặt sẵn của bạn ngay bây giờ? Cài đặt sẵn của bạn sẽ được sao lưu trước. Bạn cũng có thể thực hiện việc này sau từ Trợ giúp > Di chuyển cài đặt sẵn filament."
 
@@ -8242,7 +8242,7 @@ msgid "Select profile to load:"
 msgstr "Chọn hồ sơ để tải:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "File cấu hình (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -10342,8 +10342,8 @@ msgstr "File 3MF này được tạo bởi BambuStudio, chỉ tải dữ liệu 
 msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "File 3MF không có cài đặt dự án nào mà KermitSlicer có thể nhập."
 
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Dự án này được tạo với OrcaSlicer 2.3.1-alpha và sử dụng cài đặt mẫu xoay infill có thể không hoạt động đúng với mẫu infill hiện tại của bạn. Điều này có thể dẫn đến support yếu hoặc vấn đề chất lượng in."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Dự án này được tạo với KermitSlicer 2.3.1-alpha và sử dụng cài đặt mẫu xoay infill có thể không hoạt động đúng với mẫu infill hiện tại của bạn. Điều này có thể dẫn đến support yếu hoặc vấn đề chất lượng in."
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "Bạn có muốn KermitSlicer tự động sửa lỗi này bằng cách xóa cài đặt mẫu xoay không?"
@@ -26211,11 +26211,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "Cài đặt máy in"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Gói cấu hình máy in(.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Gói cấu hình máy in(.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "Gói filament(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Gói filament(.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "Cài đặt sẵn máy in(.zip)"
@@ -27860,8 +27860,8 @@ msgid "Save preset bundle"
 msgstr "Lưu gói cài đặt sẵn"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "Gói cài đặt sẵn KermitSlicer (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "Gói cài đặt sẵn KermitSlicer (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -33621,7 +33621,7 @@ msgid "Basic Colors"
 msgstr "Màu cơ bản"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "Bảng màu KermitSlicer"
 

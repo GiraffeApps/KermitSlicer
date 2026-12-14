@@ -2555,11 +2555,11 @@ msgstr "Filamentbeállítások áttelepítése"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"Az OrcaSlicer 2.5.0 átszervezte a rendszer számos filamentbeállítását, hogy kijavítsa a hibás profilokat és előkészítse a jövőbeli funkciókat. Emiatt az alábbi beállítások már nem jelennek meg néhány nyomtatón, amelyekhez készültek. Elnézést a kellemetlenségért; ez egy egyszeri javítás.\n"
+"Az KermitSlicer 2.5.0 átszervezte a rendszer számos filamentbeállítását, hogy kijavítsa a hibás profilokat és előkészítse a jövőbeli funkciókat. Emiatt az alábbi beállítások már nem jelennek meg néhány nyomtatón, amelyekhez készültek. Elnézést a kellemetlenségért; ez egy egyszeri javítás.\n"
 "\n"
 "Szeretnéd most visszaadni ezeket a nyomtatókat a beállításaidhoz? Előtte biztonsági mentés készül a beállításaidról. Ezt később is megteheted a Segítség > Filamentbeállítások áttelepítése menüpontban."
 
@@ -7921,7 +7921,7 @@ msgid "Select profile to load:"
 msgstr "Válaszd ki a betölteni kívánt profilt:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "Konfigurációs fájlok (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -9936,8 +9936,8 @@ msgstr "A 3MF fájlt a BambuStudio hozta létre, csak a geometriai adatok tölt�
 msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "A 3MF fájl nem tartalmaz olyan projektbeállításokat, amelyeket az KermitSlicer importálni tudna."
 
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Ez a projekt az OrcaSlicer 2.3.1-alpha verziójával készült, és olyan kitöltésforgatási sablonbeállításokat használ, amelyek a jelenlegi kitöltési mintával nem feltétlenül működnek megfelelően. Ez gyenge alátámasztást vagy nyomtatási hibákat okozhat."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Ez a projekt az KermitSlicer 2.3.1-alpha verziójával készült, és olyan kitöltésforgatási sablonbeállításokat használ, amelyek a jelenlegi kitöltési mintával nem feltétlenül működnek megfelelően. Ez gyenge alátámasztást vagy nyomtatási hibákat okozhat."
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "Szeretnéd, hogy az KermitSlicer ezt automatikusan javítsa a forgatási sablonbeállítások törlésével?"
@@ -25420,11 +25420,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "Nyomtatóbeállítás"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Nyomtatóbeállítás-csomag (.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Nyomtatóbeállítás-csomag (.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "Filamentcsomag (.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Filamentcsomag (.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "Nyomtatóbeállítások (.zip)"
@@ -27001,8 +27001,8 @@ msgid "Save preset bundle"
 msgstr "Beállításcsomag mentése"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "KermitSlicer beállításcsomag (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "KermitSlicer beállításcsomag (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -32789,7 +32789,7 @@ msgstr "Alapszínek"
 
 # AI Translated
 # Needs human review: Glossary cell for Palette empty for hu; 'paletta' used
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer paletta"
 

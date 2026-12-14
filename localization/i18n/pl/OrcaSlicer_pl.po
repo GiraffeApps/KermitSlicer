@@ -2597,11 +2597,11 @@ msgstr "Przenieś profile filamentu"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 zmienił strukturę wielu systemowych profili filamentu, aby naprawić nieprawidłowe profile i przygotować się na przyszłe funkcje. W rezultacie poniższe profile nie są już wyświetlane na niektórych drukarkach, dla których zostały utworzone. Przepraszamy za kłopot; to jednorazowa poprawka.\n"
+"KermitSlicer 2.5.0 zmienił strukturę wielu systemowych profili filamentu, aby naprawić nieprawidłowe profile i przygotować się na przyszłe funkcje. W rezultacie poniższe profile nie są już wyświetlane na niektórych drukarkach, dla których zostały utworzone. Przepraszamy za kłopot; to jednorazowa poprawka.\n"
 "\n"
 "Dodać te drukarki z powrotem do Twoich profili teraz? Najpierw zostanie utworzona kopia zapasowa Twoich profili. Możesz to też zrobić później w menu Pomoc > Przenieś profile filamentu."
 
@@ -8048,7 +8048,7 @@ msgid "Select profile to load:"
 msgstr "Wybierz profil do wczytania:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "Pliki konfiguracyjne (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -10094,8 +10094,8 @@ msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "Plik 3MF nie zawiera ustawień projektu, które KermitSlicer może zaimportować."
 
 # AI Translated
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "Ten projekt utworzono w OrcaSlicer 2.3.1-alpha i używa ustawień szablonu obrotu wypełnienia, które mogą nie działać poprawnie z bieżącym wzorem wypełnienia. Może to skutkować słabym podparciem lub problemami z jakością druku."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "Ten projekt utworzono w KermitSlicer 2.3.1-alpha i używa ustawień szablonu obrotu wypełnienia, które mogą nie działać poprawnie z bieżącym wzorem wypełnienia. Może to skutkować słabym podparciem lub problemami z jakością druku."
 
 # AI Translated
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
@@ -25853,11 +25853,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "Ustawienia drukarki"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "Zestaw konfiguracji drukarki (.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "Zestaw konfiguracji drukarki (.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "Zestaw filamentu (.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "Zestaw filamentu (.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "Profile drukarki (.zip)"
@@ -27474,8 +27474,8 @@ msgid "Save preset bundle"
 msgstr "Zapisz pakiet profili"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "Pakiet profili KermitSlicer (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "Pakiet profili KermitSlicer (*.kermit_bundle)|*.kermit_bundle"
 
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
 msgstr "Integracja z pulpitem nie powiodła się - boost::filesystem::canonical nie zwrócił ścieżki do appimage."
@@ -33279,7 +33279,7 @@ msgid "Basic Colors"
 msgstr "Kolory podstawowe"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "Paleta KermitSlicer"
 

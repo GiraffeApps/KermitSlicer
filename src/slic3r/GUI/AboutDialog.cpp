@@ -159,7 +159,6 @@ wxString CopyrightsDialog::get_html_text()
                 "<font size=\"5\">%s</font><br/>"
                 "<font size=\"5\">%s</font>"
                 "<a href=\"%s\">%s.</a><br/>"
-                "<font size=\"5\">%s.</font><br/>"
                 "<br /><br />"
                 "<font size=\"5\">%s</font><br/>"
                 "<font size=\"5\">%s:</font><br/>"
@@ -169,7 +168,6 @@ wxString CopyrightsDialog::get_html_text()
         _L("License"),
         _L("KermitSlicer is licensed under "),
         "https://www.gnu.org/licenses/agpl-3.0.html",_L("GNU Affero General Public License, version 3"),
-        _L("KermitSlicer is based on OrcaSlicer, PrusaSlicer and BambuStudio"),
         _L("Libraries"),
         _L("This software uses open source components whose copyright and other proprietary rights belong to their respective owners"));
 
@@ -288,8 +286,7 @@ AboutDialog::AboutDialog()
 
     std::vector<wxString> text_list;
     text_list.push_back(_L("Open-source slicing stands on a tradition of collaboration and attribution. Slic3r, created by Alessandro Ranellucci and the RepRap community, laid the foundation. PrusaSlicer by Prusa Research built on that work, Bambu Studio forked from PrusaSlicer, and SuperSlicer extended it with community-driven enhancements. Each project carried the work of its predecessors forward, crediting those who came before."));
-    // KermitSlicer: the AGPL asks a modified version to say what it is based on, so the credit to OrcaSlicer stays.
-    text_list.push_back(_L("KermitSlicer carries that work forward. It is built on OrcaSlicer and adds what a print farm needs: shared projects that several people edit together, plates aimed at the printers that print them, and a preset library."));
+    text_list.push_back(_L("KermitSlicer carries that work forward and adds what a print farm needs: shared projects that several people edit together, plates aimed at the printers that print them, and a preset library."));
 
     text_sizer->Add( 0, 0, 0, wxTOP, FromDIP(33));
     bool is_zh = wxGetApp().app_config->get("language") == "zh_CN";

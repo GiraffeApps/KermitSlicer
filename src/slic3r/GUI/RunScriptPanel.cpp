@@ -89,8 +89,8 @@ std::string starter_script()
 {
     // TRN The title of the one cell a new script starts with, which lists the objects of the project.
     return "# %% " + _u8L("List the objects") + "\n# " +
-           // TRN A comment line of a new script in the Run Script panel. orca.host is the name of OrcaSlicer's Python API.
-           _u8L("Run Script runs Python with KermitSlicer's tools and the orca.host API.") + "\n# " +
+           // TRN A comment line of a new script in the Run Script panel.
+           _u8L("Run Script runs Python with KermitSlicer's tools and its host API.") + "\n# " +
            // TRN A comment line of a new script. %1% is the cell marker "# %%", written as is; %2% and %3% are keys, such as
            // Shift+Enter and Ctrl+Enter.
            format(_u8L("A line that starts with %1% starts a cell. %2% runs the cell at the cursor, %3% all of them."), "# %%",
@@ -196,9 +196,9 @@ json page_strings()
         {"open_script", _u8L("Open a script…")},
         {"empty_editor", _u8L("Open a script, or start a new one.")},
         {"start_script", _u8L("Start a script")},
-        // TRN %s is the cell marker "# %%", written as is. orca.host is the name of OrcaSlicer's Python API.
-        {"start_script_text", _u8L("A Python script runs inside KermitSlicer and can call every tool an AI agent can, plus the whole "
-                                   "orca.host API. Split it into cells with %s and try one cell at a time.")},
+        // TRN %s is the cell marker "# %%", written as is.
+        {"start_script_text", _u8L("A Python script runs inside KermitSlicer and can call every tool an AI agent can, plus its whole "
+                                   "host API. Split it into cells with %s and try one cell at a time.")},
         // TRN A line in the console of the Run Script panel, where Run all started a new session.
         {"session_restarted", _u8L("Session restarted for Run all")},
         {"starting", _u8L("KermitSlicer is still starting…")},

@@ -2559,11 +2559,11 @@ msgstr "迁移耗材丝预设"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 重构了许多系统耗材丝预设，以修复不正确的配置文件并为未来功能做准备。因此，下列预设在其原本适用的部分打印机上不再显示。给您带来不便，我们深表歉意；这是一次性修复。\n"
+"KermitSlicer 2.5.0 重构了许多系统耗材丝预设，以修复不正确的配置文件并为未来功能做准备。因此，下列预设在其原本适用的部分打印机上不再显示。给您带来不便，我们深表歉意；这是一次性修复。\n"
 "\n"
 "是否现在将这些打印机重新添加到您的预设中？操作前会先备份您的预设。您也可以稍后通过 帮助 > 迁移耗材丝预设 执行此操作。"
 
@@ -8056,7 +8056,7 @@ msgid "Select profile to load:"
 msgstr "选择要加载的配置："
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "配置文件 (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -10104,8 +10104,8 @@ msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "该 3MF 文件中没有 KermitSlicer 可导入的项目设置。"
 
 # AI Translated
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "该项目由 OrcaSlicer 2.3.1-alpha 创建，并使用了填充旋转模板设置，这些设置可能无法与您当前的填充图案正常配合，可能导致支撑不足或打印质量问题。"
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "该项目由 KermitSlicer 2.3.1-alpha 创建，并使用了填充旋转模板设置，这些设置可能无法与您当前的填充图案正常配合，可能导致支撑不足或打印质量问题。"
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "您是否希望 KermitSlicer 清除旋转模板设置以自动修复此问题？"
@@ -26155,12 +26155,12 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "打印机设置"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "打印机预设包(.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "打印机预设包(.kermit_printer)"
 
 # AI Translated
-msgid "Filament bundle(.orca_filament)"
-msgstr "耗材丝预设包(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "耗材丝预设包(.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "打印机预设(.zip)"
@@ -27723,8 +27723,8 @@ msgid "Save preset bundle"
 msgstr "保存预设包"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "KermitSlicer 预设包 (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "KermitSlicer 预设包 (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -33502,7 +33502,7 @@ msgid "Basic Colors"
 msgstr "基本颜色"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer 调色板"
 

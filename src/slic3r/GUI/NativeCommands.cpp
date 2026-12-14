@@ -818,11 +818,11 @@ AppActionRunResult MenuItems::import_configs(const json& args)
             return AppActionRunResult{AppActionRunResult::Level::Error, _L("The configuration was not loaded.")};
         return AppActionRunResult{AppActionRunResult::Level::Succeeded};
     }
-    for (const char* ext : {".json", ".zip", ".orca_printer", ".orca_filament", ".orca_bundle"})
+    for (const char* ext : {".json", ".zip", ".kermit_printer", ".kermit_filament", ".kermit_bundle", ".orca_printer", ".orca_filament", ".orca_bundle"})
         if (boost::iends_with(file, ext))
             return import_preset_file(*path, overwrite);
     return AppActionRunResult{AppActionRunResult::Level::Error,
-                              "Not a preset file: give a .json, .zip, .orca_printer, .orca_filament, .orca_bundle or .gcode"};
+                              "Not a preset file: give a .json, .zip, .kermit_printer, .kermit_filament, .kermit_bundle or .gcode"};
 }
 
 AppActionRunResult MenuItems::export_config(const json& args)

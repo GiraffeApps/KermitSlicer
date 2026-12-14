@@ -1002,7 +1002,7 @@ function OnInit() {
   $("cells").title = T("cells_tip", "How the editor shows the script's cells");
   renderCellsMenu();
   AppendTemplate($("start-text"), T("start_script_text",
-    "A Python script runs inside KermitSlicer and can call every tool an AI agent can, plus the whole orca.host API. Split it into cells with %s and try one cell at a time."),
+    "A Python script runs inside KermitSlicer and can call every tool an AI agent can, plus its whole host API. Split it into cells with %s and try one cell at a time."),
     el("code", "", "# %%"));
 
   $("new").addEventListener("click", () => send("new"));

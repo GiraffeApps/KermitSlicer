@@ -779,8 +779,8 @@ def launch(args):
     url = f"http://127.0.0.1:{args.port}/mcp"
     print(json.dumps({**session, "url": url}, indent=2))
     if args.print_config:
-        print(f"\nclaude mcp add --transport http orcaslicer {url} --header \"Authorization: Bearer {token}\"")
-        print(f"codex mcp add orcaslicer --url {url} --bearer-token-env-var ORCA_MCP_TOKEN   # export ORCA_MCP_TOKEN={token}")
+        print(f"\nclaude mcp add --transport http kermitslicer {url} --header \"Authorization: Bearer {token}\"")
+        print(f"codex mcp add kermitslicer --url {url} --bearer-token-env-var ORCA_MCP_TOKEN   # export ORCA_MCP_TOKEN={token}")
 
 
 def session_client():

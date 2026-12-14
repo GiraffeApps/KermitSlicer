@@ -273,8 +273,6 @@ function CreateVendorBlock(vendorName)
 		alt = "Bambu Lab";
 	if( alt == "Custom")
 		alt = T("custom_printer", "Custom Printer");
-	if( alt == "Other")
-		alt = "Orca colosseum";
 	
 	return 	'<div class="OneVendorBlock" Vendor="' + vendorName + '">' +
 			'	<div class="BlockBanner">' +
@@ -304,8 +302,6 @@ function CreatePrinterBlock(OneModel)
 	// these not matches. have to fix in profiles to reduce conditions in here;
 	else if (vendor == "MagicMaker" && modelName.startsWith("MM"))
 		modelName = modelName.slice(("MM").length);
-	else if (vendor == "OrcaArena")
-		modelName = modelName.slice(("Orca Arena").length);
 	else if (vendor == "RolohaunDesign" && modelName.startsWith("Rolohaun"))
 		modelName = modelName.slice(("Rolohaun").length);
 

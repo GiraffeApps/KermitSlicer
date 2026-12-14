@@ -7958,6 +7958,26 @@ TEST_CASE("An old printer bundle without printer_asset imports unchanged", "[Pre
     CHECK(fs::exists(old_bed / "texture.png"));
 }
 
+TEST_CASE("A printer bundle imports under both the .kermit_printer and the .orca_printer extension", "[Preset][Bundle]")
+{
+    // KermitSlicer exports .kermit_printer; bundles exported by OrcaSlicer keep importing.
+    for (const char *ext : {".kermit_printer", ".orca_printer"}) {
+        DYNAMIC_SECTION("imports " << ext) {
+            BedRoots bed;
+            const std::string texture = (bed.src / "ext.png").make_preferred().string();
+            const std::string model = (bed.src / "ext.stl").make_preferred().string();
+            write_bytes(texture, kTextureBytes);
+            write_bytes(model, kModelBytes);
+            const fs::path printer_json = write_printer_json(bed.bundle.printers.default_preset().config,
+                                                             bed.src / "BedPrinter.json", "BedPrinter", texture, model);
+            const fs::path zip_file = bed.src / (std::string("bundle") + ext);
+            write_zip(zip_file, {{"printer/BedPrinter.json", read_file(printer_json)},
+                                 {BUNDLE_STRUCTURE_JSON_NAME, bed_manifest("ext-bundle").dump()}});
+            REQUIRE(import_bed(bed.bundle, zip_file, bed.data_root) != nullptr);
+        }
+    }
+}
+
 TEST_CASE("Printer bundle asset names that escape the bundle directory are rejected", "[Preset][Bundle]")
 {
     const char *bad_names[] = {"../../pwned.png", "bed/../../pwned.png", "..\\..\\pwned.png", "C:/Windows/pwned.png",

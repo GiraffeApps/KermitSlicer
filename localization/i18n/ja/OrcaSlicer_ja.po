@@ -2663,11 +2663,11 @@ msgstr "フィラメントプリセットを移行"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0 では、誤ったプロファイルの修正と今後の機能への備えのため、多くのシステムフィラメントプリセットを再構成しました。その結果、以下のプリセットが、作成元のプリンターの一部で表示されなくなっています。ご不便をおかけして申し訳ありません。これは1回限りの修正です。\n"
+"KermitSlicer 2.5.0 では、誤ったプロファイルの修正と今後の機能への備えのため、多くのシステムフィラメントプリセットを再構成しました。その結果、以下のプリセットが、作成元のプリンターの一部で表示されなくなっています。ご不便をおかけして申し訳ありません。これは1回限りの修正です。\n"
 "\n"
 "これらのプリンターをプリセットに今すぐ再度追加しますか？プリセットは事前にバックアップされます。後から ヘルプ > フィラメントプリセットを移行 で実行することもできます。"
 
@@ -8173,7 +8173,7 @@ msgid "Select profile to load:"
 msgstr "プロファイルを選択:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "設定ファイル (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 # AI Translated
@@ -10223,8 +10223,8 @@ msgstr "この3MFファイルはBambuStudioで生成されているため、ジ�
 msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "この3MFファイルには、OrcaSlicerでインポートできるプロジェクト設定がありません。"
 
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "このプロジェクトはOrcaSlicer 2.3.1-alphaで作成され、現在のインフィルパターンでは正しく機能しない可能性のあるインフィル回転テンプレート設定を使用しています。サポート不足や印刷品質の問題が発生する可能性があります。"
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "このプロジェクトはKermitSlicer 2.3.1-alphaで作成され、現在のインフィルパターンでは正しく機能しない可能性のあるインフィル回転テンプレート設定を使用しています。サポート不足や印刷品質の問題が発生する可能性があります。"
 
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
 msgstr "回転テンプレート設定をクリアして自動修正しますか？"
@@ -26662,11 +26662,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "プリンター設定"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "プリンター設定バンドル(.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "プリンター設定バンドル(.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "フィラメントバンドル(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "フィラメントバンドル(.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "プリンタープリセット(.zip)"
@@ -28260,8 +28260,8 @@ msgid "Save preset bundle"
 msgstr "プリセットバンドルを保存"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "Orcaプリセットバンドル (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "Orcaプリセットバンドル (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -34032,7 +34032,7 @@ msgid "Basic Colors"
 msgstr "基本色"
 
 # AI Translated
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer パレット"
 

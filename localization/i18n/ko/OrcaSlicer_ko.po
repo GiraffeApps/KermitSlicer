@@ -2557,11 +2557,11 @@ msgstr "필라멘트 사전 설정 이전"
 
 # AI Translated
 msgid ""
-"OrcaSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
+"KermitSlicer 2.5.0 restructured many system filament presets to fix incorrect profiles and prepare for future features. As a result, the presets below no longer show on some printers they were made for. Sorry for the trouble; this is a one-time fix.\n"
 "\n"
 "Add those printers back to your presets now? Your presets are backed up first. You can also do this later from Help > Migrate Filament Presets."
 msgstr ""
-"OrcaSlicer 2.5.0에서는 잘못된 프로파일을 바로잡고 향후 기능에 대비하기 위해 많은 시스템 필라멘트 사전 설정의 구조를 개편했습니다. 그 결과 아래 사전 설정이 원래 대상이었던 일부 프린터에 더 이상 표시되지 않습니다. 불편을 드려 죄송합니다. 이는 한 번만 적용되는 수정입니다.\n"
+"KermitSlicer 2.5.0에서는 잘못된 프로파일을 바로잡고 향후 기능에 대비하기 위해 많은 시스템 필라멘트 사전 설정의 구조를 개편했습니다. 그 결과 아래 사전 설정이 원래 대상이었던 일부 프린터에 더 이상 표시되지 않습니다. 불편을 드려 죄송합니다. 이는 한 번만 적용되는 수정입니다.\n"
 "\n"
 "지금 해당 프린터를 사전 설정에 다시 추가하시겠습니까? 사전 설정은 먼저 백업됩니다. 나중에 도움말 > 필라멘트 사전 설정 이전 메뉴에서도 할 수 있습니다."
 
@@ -7943,7 +7943,7 @@ msgid "Select profile to load:"
 msgstr "불러올 사전설정 선택:"
 
 # AI Translated
-msgid "Config files (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
+msgid "Config files (*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament)|*.json;*.zip;*.kermit_printer;*.kermit_bundle;*.kermit_filament;*.orca_printer;*.orca_bundle;*.orca_filament"
 msgstr "설정 파일 (*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament)|*.json;*.zip;*.orca_printer;*.orca_bundle;*.orca_filament"
 
 #, c-format, boost-format
@@ -9961,8 +9961,8 @@ msgid "The 3MF file has no project settings that KermitSlicer can import."
 msgstr "이 3MF 파일에는 OrcaSlicer에서 가져올 수 있는 프로젝트 설정이 없습니다."
 
 # AI Translated
-msgid "This project was created with an OrcaSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
-msgstr "이 프로젝트는 OrcaSlicer 2.3.1-alpha로 생성되었으며, 현재 채우기 패턴에서는 제대로 작동하지 않을 수 있는 채우기 회전 템플릿 설정을 사용합니다. 그 결과 지지력이 약해지거나 출력 품질 문제가 발생할 수 있습니다."
+msgid "This project was created with a KermitSlicer 2.3.1-alpha and uses infill rotation template settings that may not work properly with your current infill pattern. This could result in weak support or print quality issues."
+msgstr "이 프로젝트는 KermitSlicer 2.3.1-alpha로 생성되었으며, 현재 채우기 패턴에서는 제대로 작동하지 않을 수 있는 채우기 회전 템플릿 설정을 사용합니다. 그 결과 지지력이 약해지거나 출력 품질 문제가 발생할 수 있습니다."
 
 # AI Translated
 msgid "Would you like KermitSlicer to automatically fix this by clearing the rotation template settings?"
@@ -25794,11 +25794,11 @@ msgstr ""
 msgid "Printer Setting"
 msgstr "프린터 설정"
 
-msgid "Printer config bundle(.orca_printer)"
-msgstr "프린터 구성 번들(.orca_printer)"
+msgid "Printer config bundle(.kermit_printer)"
+msgstr "프린터 구성 번들(.kermit_printer)"
 
-msgid "Filament bundle(.orca_filament)"
-msgstr "필라멘트 번들(.orca_filament)"
+msgid "Filament bundle(.kermit_filament)"
+msgstr "필라멘트 번들(.kermit_filament)"
 
 msgid "Printer presets(.zip)"
 msgstr "프린터 사전 설정(.zip)"
@@ -27402,8 +27402,8 @@ msgid "Save preset bundle"
 msgstr "사전 설정 번들 저장"
 
 # AI Translated
-msgid "KermitSlicer Preset Bundle (*.orca_bundle)|*.orca_bundle"
-msgstr "KermitSlicer 사전 설정 번들 (*.orca_bundle)|*.orca_bundle"
+msgid "KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"
+msgstr "KermitSlicer 사전 설정 번들 (*.kermit_bundle)|*.kermit_bundle"
 
 # AI Translated
 msgid "Performing desktop integration failed - boost::filesystem::canonical did not return appimage path."
@@ -33160,7 +33160,7 @@ msgstr "기본 색상"
 
 # AI Translated
 # Needs human review: Glossary has no Palette entry; rendered as a named color collection.
-#. TRN: Keep the brand name "Orca" unchanged; translate only the palette descriptor.
+#. TRN: Keep the brand name "Kermit" unchanged; translate only the palette descriptor.
 msgid "Kermit Palette"
 msgstr "KermitSlicer 팔레트"
 

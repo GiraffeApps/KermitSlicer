@@ -25,8 +25,8 @@ inline const std::vector<std::string>& legacy_versions()
 
 struct ServerInfo
 {
-    std::string name = "orcaslicer";
-    std::string title = "OrcaSlicer";
+    std::string name = "kermitslicer";
+    std::string title = "KermitSlicer";
     std::string version;
     std::string instructions;
 };
