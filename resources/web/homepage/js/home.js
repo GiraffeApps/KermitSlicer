@@ -12,6 +12,7 @@ function OnInit()
                        pluginTip.querySelector("a"));
 
 	SendMsg_GetLoginInfo();
+	SendSimpleCommand("get_kermit_login_info");
 	SendMsg_GetBambuLoginInfo();
 	SendMsg_GetRecentFile();
 	SendMsg_GetStaffPick();
@@ -111,10 +112,10 @@ function HandleStudio( pVal )
 	
 	if (strCmd == "get_recent_projects") {
     ShowRecentFileList(pVal["response"]);
-  } else if (strCmd == "orca_userlogin") {
-    SetOrcaLoginInfo(pVal["data"]["avatar"], pVal["data"]["name"], pVal["data"]["account"]);
-  } else if (strCmd == "orca_useroffline") {
-    SetOrcaUserOffline();
+  } else if (strCmd == "kermit_userlogin") {
+    SetAccountSignedIn("kermit", "", pVal["data"]["name"], pVal["data"]["account"]);
+  } else if (strCmd == "kermit_useroffline") {
+    SetAccountSignedOut("kermit");
   } else if (strCmd == "studio_bambu_userlogin") {
     SetBambuLoginInfo(pVal["data"]["avatar"], pVal["data"]["name"]);
   } else if (strCmd == "studio_bambu_useroffline") {
@@ -135,11 +136,8 @@ function HandleStudio( pVal )
       $("#BambuCloudSection").hide();
     }
 
-    if (providers.indexOf("orca") >= 0) {
-      $("#LeftBoard").show();
-    } else {
-      $("#LeftBoard").hide();
-    }
+    /*----the KermitSlicer account row stays whatever cloud providers are on----*/
+    $("#LeftBoard").show();
   } else if (strCmd == "network_plugin_installtip") {
     // Bambu Cloud is unreachable without the network plugin, so its row only carries the tip.
     let bMissing = pVal["show"] * 1 == 1;
@@ -220,8 +218,8 @@ function GotoMenu( strMenu )
 
 /*----Everything that differs between the two cloud providers lives here----*/
 var AccountRows = {
-  orca:  { row: "#OrcaAccount",  name: "#UserName",      avatar: "#UserAvatarIcon",  dot: null,
-           loginCmd: "homepage_orca_login_or_register",  logoutCmd: "homepage_orca_logout" },
+  kermit: { row: "#KermitAccount", name: "#UserName",     avatar: "#UserAvatarIcon",  dot: null,
+            loginCmd: "homepage_kermit_sign_in",         logoutCmd: "homepage_kermit_sign_out" },
   bambu: { row: "#BambuAccount", name: "#BambuUserName", avatar: "#BambuAvatarIcon", dot: "#BambuStatusDot",
            loginCmd: "homepage_bambu_login_or_register", logoutCmd: "homepage_bambu_logout" }
 };
@@ -269,7 +267,8 @@ function OnAccountRowClick(strProvider) {
   var row = $(account.row);
   if (row.hasClass("Disabled")) return;
 
-  if (!row.hasClass("SignedIn")) {
+  /*----KermitSlicer opens its Projects window, which signs in first and offers Sign Out----*/
+  if (strProvider === "kermit" || !row.hasClass("SignedIn")) {
     CloseAccountMenu();
     SendSimpleCommand(account.loginCmd);
   } else if (m_OpenAccountMenu === strProvider) {
@@ -552,8 +551,6 @@ function OnExploreRecentFile( )
 
 // --- Cloud providers ---
 
-function SetOrcaLoginInfo(strAvatar, strName, strAccount) { SetAccountSignedIn("orca", strAvatar, strName, strAccount); }
-function SetOrcaUserOffline() { SetAccountSignedOut("orca"); }
 function SetBambuLoginInfo(strAvatar, strName) { SetAccountSignedIn("bambu", strAvatar, strName, null); }
 function SetBambuUserOffline() { SetAccountSignedOut("bambu"); }
 

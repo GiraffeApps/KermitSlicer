@@ -1,0 +1,146 @@
+# kermit-server
+
+The shared backend for KermitSlicer's collaborative projects: accounts (local or PrintSphere),
+projects and their members, printers, plates, the project 3MF, project presets, and the realtime
+relay that carries cursors, selections and edits between everyone who has a project open.
+
+The API and the realtime protocol are specified in
+[docs/HLSD/kermit-collaboration.md](../docs/HLSD/kermit-collaboration.md).
+
+```
+kermit_server/
+  app.py          REST endpoints and the WebSocket route (create_app())
+  realtime.py     rooms, presence, op validation, op log, meta broadcasts
+  db.py           SQLite schema and queries
+  auth.py         bcrypt, JWT, username rules, failed-login limiter
+  printsphere.py  PrintSphere OAuth client and pending sign-ins (isolated adapter)
+  config.py       settings from the environment
+```
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `KERMIT_JWT_SECRET` | (required) | HS256 signing secret, at least 32 random bytes. The server refuses to start without it unless `KERMIT_DEV=1`. |
+| `KERMIT_DEV` | `0` | `1` allows a fixed, insecure development secret. Never in production. |
+| `KERMIT_DB` | `./data/kermit.db` | SQLite database file. |
+| `KERMIT_DATA_DIR` | `./data/files` | Directory for project files. |
+| `KERMIT_HOST` | `0.0.0.0` | Listen address. |
+| `KERMIT_PORT` | `8787` | Listen port. |
+| `KERMIT_ALLOW_REGISTRATION` | `1` | `0` disables `POST /api/auth/register` (existing and PrintSphere users can still sign in). |
+| `KERMIT_MAX_FILE_MB` | `200` | Largest accepted project file. |
+| `KERMIT_FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-For` is trusted (uvicorn `forwarded_allow_ips`). Set it to your reverse proxy's address, or `*` if the server is reachable only through the proxy. |
+| `PRINTSPHERE_URL` | (unset) | Base URL of the PrintSphere instance, for example `https://printsphere.ca`. |
+| `PRINTSPHERE_CLIENT_ID` | (unset) | OAuth client id kermit-server is registered under at PrintSphere. |
+| `PRINTSPHERE_CLIENT_SECRET` | (unset) | That client's secret. Keep it out of version control. |
+| `KERMIT_PUBLIC_URL` | (unset) | The address clients reach this server at, for example `https://kermit.example.com`. Sign-in links and the OAuth redirect URI are built from it; register `{KERMIT_PUBLIC_URL}/api/auth/printsphere/callback` as the client's redirect URI at PrintSphere. |
+
+PrintSphere sign-in is enabled only when all four of these variables are set. Started sign-ins are kept in memory for 10 minutes, so a restart cancels the ones in
+progress, and with several server processes the slicer's poll must reach the one that started it.
+
+Other limits are fixed in code: tokens last 30 days, 10 failed logins per username and client
+address within 5 minutes return 429, as do more than 20 PrintSphere sign-in starts per client
+address within 5 minutes, WebSocket frames are at most 256 KiB, and a socket that sends
+nothing for 60 seconds is closed (clients send `ping` frames to stay connected).
+
+## Running locally
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+KERMIT_DEV=1 .venv/bin/python -m kermit_server
+curl http://127.0.0.1:8787/api/health
+```
+
+`uvicorn --factory kermit_server.app:create_app` also works, but `python -m kermit_server` applies
+the WebSocket frame limit, trusted-proxy setting and token redaction in the access log.
+
+## Tests
+
+```bash
+.venv/bin/python -m pytest
+```
+
+The suite uses FastAPI's `TestClient` (HTTP and WebSocket) against a temporary database, and mocks
+PrintSphere with `httpx.MockTransport`.
+
+## Deploying with Docker Compose
+
+```bash
+echo "KERMIT_JWT_SECRET=$(openssl rand -hex 32)" > .env
+docker compose up -d --build
+```
+
+The image runs as an unprivileged user and keeps the database and files in the `kermit-data`
+volume (`/data`). The compose file publishes the port on `127.0.0.1` only; put a TLS reverse proxy
+in front of it so clients connect with `https://` and `wss://`. Back up the volume to back up
+everything.
+
+The proxy must pass WebSocket upgrades on `/ws/`, allow uploads as large as `KERMIT_MAX_FILE_MB`,
+and keep idle WebSocket connections open for longer than the 60 s idle timeout.
+
+nginx:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name kermit.example.com;
+    # ssl_certificate ...; ssl_certificate_key ...;
+
+    client_max_body_size 200m;
+
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+        proxy_send_timeout 120s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+    }
+}
+```
+
+Caddy handles WebSocket upgrades on its own:
+
+```
+kermit.example.com {
+    reverse_proxy 127.0.0.1:8787
+}
+```
+
+With the default `KERMIT_FORWARDED_ALLOW_IPS=*` in the compose file, only the proxy should be able
+to reach the container's port, which the `127.0.0.1` port binding ensures.
+
+## Behaviour notes
+
+- Timestamps are ISO 8601 UTC strings (`2026-01-31T12:00:00Z`).
+- `DELETE` calls return `{"ok": true}`.
+- `GET /api/projects` entries and `GET /api/projects/{id}` carry the caller's `role`; members are
+  `{project_id, user_id, role, user}`.
+- `POST /api/projects/{id}/members` adds a member or changes an existing member's role (`editor` or
+  `viewer`); open sessions pick up the new role at once. A removed member's sockets close with 4403,
+  and a deleted project's with 4404 after a `meta {kind: "project", data: {id, deleted: true}}`.
+- A `meta` event's `data` is the updated object for `project`, `{version, updated_by}` for `file`,
+  and the full updated list for `members`, `printers`, `plates` and `presets`. Meta events go to
+  every socket in the room, including the one whose user made the change.
+- `seq` counts accepted ops over the project's lifetime; it does not restart when a new file is
+  uploaded, but the op log (`state` in `welcome`) does.
+- Each `state` entry is `{seq, user_id, file_version, op}`.
+- A peer's `cursor` is `{pos, plate}` as last sent, or `null` before the first cursor frame. A cursor
+  frame with `pos: null` hides the cursor.
+- `preview` frames are relayed to the other sockets and never stored; viewers' previews are dropped.
+- Frames that are not JSON objects, oversized frames and malformed `cursor` / `selection` /
+  `preview` frames close the socket (1008, or 1009 for size). Malformed ops are answered with
+  `nack`. Unknown frame types are ignored. Idle sockets close with 4408; a client whose outgoing queue overflows is
+  dropped with 1013.

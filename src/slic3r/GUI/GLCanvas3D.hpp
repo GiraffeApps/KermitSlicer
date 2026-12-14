@@ -1552,6 +1552,8 @@ public:
 
     // Returns the view ray line, in world coordinate, at the given mouse position.
     Linef3 mouse_ray(const Point& mouse_pos);
+    // Where the ray under the mouse meets the bed plane (z = 0), in world coordinates.
+    Vec3d mouse_to_bed(const Point& mouse_pos) { return _mouse_to_bed_3d(mouse_pos); }
 
     void set_mouse_as_dragging() { m_mouse.dragging = true; }
     bool is_mouse_dragging() const { return m_mouse.dragging; }

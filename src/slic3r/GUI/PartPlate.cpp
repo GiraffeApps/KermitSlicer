@@ -95,6 +95,7 @@
 #include "2DBed.hpp"
 #include "3DBed.hpp"
 #include "PartPlate.hpp"
+#include "Kermit/KermitSession.hpp"
 #include "Camera.hpp"
 #include "GUI_Colors.hpp"
 #include "GUI_ObjectList.hpp"
@@ -1806,8 +1807,8 @@ void PartPlate::calc_vertex_for_icons_background(int icon_count, GLModel &buffer
 
 void PartPlate::render_background(bool force_default_color)
 {
-	//return directly for current plate
-	if (m_selected && !force_default_color) return;
+	// The current plate shows the bed graphic instead, unless it has a size of its own (see Bed3D::set_surface_hidden).
+	if (m_selected && !force_default_color && !has_size_override()) return;
 
 	// draw background
 	glsafe(::glDepthMask(GL_FALSE));
@@ -2621,6 +2622,20 @@ void PartPlate::render_icons(bool bottom, bool only_name, int hover_id)
             } else
                 render_icon_texture(m_move_front_icon.model, m_partplate_list->m_move_front_texture);
 
+            if (hover_id == int(PLATE_SEND_ID)) {
+                render_icon_texture(m_send_icon.model, m_partplate_list->m_send_hovered_texture);
+                set_hover_tooltip(_u8L("Slice this plate and send it to its printer"));
+            } else
+                render_icon_texture(m_send_icon.model, m_partplate_list->m_send_texture);
+
+            if (Kermit::session().in_project()) {
+                if (hover_id == int(PLATE_PROJECT_ID)) {
+                    render_icon_texture(m_project_icon.model, m_partplate_list->m_project_hovered_texture);
+                    set_hover_tooltip(_u8L("Plate status: printed, target printer"));
+                } else
+                    render_icon_texture(m_project_icon.model, m_partplate_list->m_project_texture);
+            }
+
             // IDEX/IQEX mode icon — only when is_imex is active
             {
                 PresetBundle* pb = wxGetApp().preset_bundle;
@@ -2991,6 +3006,12 @@ void PartPlate::register_raycasters_for_picking(GLCanvas3D &canvas)
 	if (m_plate_name_edit_icon.mesh_raycaster != nullptr)
 		register_model_for_picking(canvas, m_plate_name_edit_icon, picking_id_component(6));
     register_model_for_picking(canvas, m_move_front_icon, picking_id_component(7));
+    if (m_send_icon.mesh_raycaster)
+        register_model_for_picking(canvas, m_send_icon, picking_id_component(PLATE_SEND_ID));
+    if (m_project_icon.mesh_raycaster && Kermit::session().in_project())
+        register_model_for_picking(canvas, m_project_icon, picking_id_component(PLATE_PROJECT_ID));
+    else
+        canvas.remove_raycasters_for_picking(SceneRaycaster::EType::Bed, picking_id_component(PLATE_PROJECT_ID));
 
     // Only register filament map button for H2D (dual-extruder Bambu Lab) printers
     PresetBundle* preset = wxGetApp().preset_bundle;
@@ -5252,6 +5273,14 @@ bool PartPlate::set_shape(const Pointfs& shape, const Pointfs& exclude_areas, co
 				}
 			}
 
+			{
+				// KermitSlicer icons go below the printer's own.
+				auto* is_imex_opt = preset->printers.get_edited_preset().config.option<ConfigOptionBool>("is_imex");
+				const int next = (dual_bbl ? 7 : 6) + (is_imex_opt && is_imex_opt->value ? 1 : 0);
+				calc_vertex_for_icons(next, m_send_icon);
+				calc_vertex_for_icons(next + 1, m_project_icon);
+			}
+
 			calc_vertex_for_number(0, false, m_plate_idx_icon);
 			// calc vertex for plate name
 			invalidate_plate_name_texture();
@@ -6123,6 +6152,13 @@ void PartPlateList::generate_icon_textures()
         }
     }
 
+    for (auto [texture, name] : {std::pair<GLTexture*, const char*>{&m_send_texture, "plate_send"}, {&m_send_hovered_texture, "plate_send_hover"},
+                                 {&m_project_texture, "plate_project"}, {&m_project_hovered_texture, "plate_project_hover"}}) {
+        file_name = path + name + (m_is_dark ? "_dark.svg" : ".svg");
+        if (!texture->load_from_svg_file(file_name, true, false, false, icon_size))
+            BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
+    }
+
 	//if (m_arrange_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_arrange_dark.svg" : "plate_arrange.svg");
@@ -6297,6 +6333,10 @@ void PartPlateList::release_icon_textures()
 	m_del_texture.reset();
 	m_del_hovered_texture.reset();
     m_move_front_hovered_texture.reset();
+    m_send_texture.reset();
+    m_send_hovered_texture.reset();
+    m_project_texture.reset();
+    m_project_hovered_texture.reset();
     m_move_front_texture.reset();
 	m_arrange_texture.reset();
 	m_arrange_hovered_texture.reset();
@@ -7070,7 +7110,11 @@ double PartPlateList::plate_stride_x()
 	//const auto plate_shape = Slic3r::Polygon::new_scale(m_shape);
 	//double plate_width = plate_shape.bounding_box().size().x();
 	//return unscaled<double>((1. + LOGICAL_PART_PLATE_GAP) * plate_width);
-	return m_plate_width * (1. + LOGICAL_PART_PLATE_GAP);
+	double width = m_plate_width;
+	for (const PartPlate* plate : m_plate_list)
+		if (plate->has_size_override())
+			width = std::max(width, plate->size_override().x());
+	return width * (1. + LOGICAL_PART_PLATE_GAP);
 }
 
 double PartPlateList::plate_stride_y()
@@ -7078,7 +7122,11 @@ double PartPlateList::plate_stride_y()
 	//const auto plate_shape = Slic3r::Polygon::new_scale(m_shape);
 	//double plate_depth = plate_shape.bounding_box().size().y();
 	//return unscaled<double>((1. + LOGICAL_PART_PLATE_GAP) * plate_depth);
-	return m_plate_depth * (1. + LOGICAL_PART_PLATE_GAP);
+	double depth = m_plate_depth;
+	for (const PartPlate* plate : m_plate_list)
+		if (plate->has_size_override())
+			depth = std::max(depth, plate->size_override().y());
+	return depth * (1. + LOGICAL_PART_PLATE_GAP);
 }
 
 //get the plate counts, not including the invalid plate
@@ -8177,7 +8225,14 @@ bool PartPlateList::set_shapes(const Pointfs              &shape,
 		Vec2d pos;
 
 		pos = compute_shape_position(i, m_plate_cols);
-		plate->set_shape(shape, exclude_areas, extruder_areas, extruder_heights, pos, height_to_lid, height_to_rod);
+		if (plate->has_size_override()) {
+			// The bed of the printer this plate is aimed at, from the same corner as the selected printer's.
+			const BoundingBoxf box(shape);
+			const Vec2d& size = plate->size_override();
+			const Pointfs rect = {box.min, Vec2d(box.min.x() + size.x(), box.min.y()), box.min + size, Vec2d(box.min.x(), box.min.y() + size.y())};
+			plate->set_shape(rect, {}, {}, extruder_heights, pos, height_to_lid, height_to_rod);
+		} else
+			plate->set_shape(shape, exclude_areas, extruder_areas, extruder_heights, pos, height_to_lid, height_to_rod);
 	}
 	is_load_bedtype_textures = false; //reload textures
     is_load_extruder_only_area_textures = false; // reload textures
@@ -8188,6 +8243,40 @@ bool PartPlateList::set_shapes(const Pointfs              &shape,
 	update_logo_texture_filename(texture_filename);
 
 	return true;
+}
+
+bool PartPlateList::set_plate_size_override(int index, double width, double depth)
+{
+	if (index < 0 || index >= int(m_plate_list.size()))
+		return false;
+	const Vec2d size = (width > 0. && depth > 0.) ? Vec2d(width, depth) : Vec2d::Zero();
+	if (m_plate_list[index]->m_size_override == size)
+		return false;
+	m_plate_list[index]->m_size_override = size;
+	return true;
+}
+
+void PartPlateList::clear_plate_size_overrides()
+{
+	bool changed = false;
+	for (int i = 0; i < int(m_plate_list.size()); ++i)
+		changed |= set_plate_size_override(i, 0., 0.);
+	if (changed)
+		apply_plate_size_overrides();
+}
+
+void PartPlateList::apply_plate_size_overrides()
+{
+	if (m_shape.empty())
+		return;
+	update_all_plates_pos_and_size(false, false, false, false);
+	const Pointfs shape = m_shape, exclude_areas = m_exclude_areas, wrapping = m_wrapping_exclude_areas;
+	const std::vector<Pointfs> extruder_areas = m_extruder_areas;
+	const std::vector<double>  extruder_heights = m_extruder_heights;
+	const std::string          texture = m_logo_texture_filename;
+	set_shapes(shape, exclude_areas, wrapping, extruder_areas, extruder_heights, texture, m_height_to_lid, m_height_to_rod);
+	if (m_plater)
+		m_plater->update();
 }
 
 void PartPlateList::update_logo_texture_filename(const std::string &texture_filename)
@@ -8517,6 +8606,7 @@ int PartPlateList::store_to_3mf_structure(PlateDataPtrs& plate_data_list, bool w
 		plate_data_item->locked = m_plate_list[i]->m_locked;
 		plate_data_item->plate_index = m_plate_list[i]->m_plate_index;
 		plate_data_item->plate_name  = m_plate_list[i]->get_plate_name();
+		plate_data_item->kermit_plate_id = m_plate_list[i]->kermit_plate_id();
 		BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": plate %1% before load, width %2%, height %3%, size %4%!")
 			%(i+1) %m_plate_list[i]->thumbnail_data.width %m_plate_list[i]->thumbnail_data.height %m_plate_list[i]->thumbnail_data.pixels.size();
 		plate_data_item->plate_thumbnail.load_from(m_plate_list[i]->thumbnail_data);
@@ -8635,6 +8725,7 @@ int PartPlateList::load_from_3mf_structure(PlateDataPtrs& plate_data_list, int f
 		m_plate_list[index]->m_locked = plate_data_list[i]->locked;
 		m_plate_list[index]->config()->apply(plate_data_list[i]->config);
 		m_plate_list[index]->set_plate_name(plate_data_list[i]->plate_name);
+		m_plate_list[index]->set_kermit_plate_id(plate_data_list[i]->kermit_plate_id);
 		if (plate_data_list[i]->plate_index != index)
 		{
 			BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(":plate index %1% seems invalid, skip it")% plate_data_list[i]->plate_index;

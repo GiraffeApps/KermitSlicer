@@ -480,6 +480,12 @@ set(SLIC3R_GUI_SOURCES
     GUI/LibVGCode/LibVGCodeWrapper.cpp
     GUI/LinuxDisplayBackend.cpp
     GUI/LinuxDisplayBackend.hpp
+    GUI/Kermit/KermitApi.cpp
+    GUI/Kermit/KermitApi.hpp
+    GUI/Kermit/KermitDialogs.cpp
+    GUI/Kermit/KermitDialogs.hpp
+    GUI/Kermit/KermitSession.cpp
+    GUI/Kermit/KermitSession.hpp
     GUI/MainFrame.cpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp
@@ -939,7 +945,6 @@ set(SLIC3R_GUI_SOURCES
     Utils/QidiPrinterAgent.hpp
     Utils/SnapmakerPrinterAgent.cpp
     Utils/SnapmakerPrinterAgent.hpp
-    Utils/MoonrakerPrinterAgent.cpp
     Utils/MoonrakerPrinterAgent.hpp
     Utils/Moonraker.cpp
     Utils/Moonraker.hpp
@@ -949,7 +954,6 @@ set(SLIC3R_GUI_SOURCES
     Utils/BBLPrinterAgent.hpp
     Utils/BBLNetworkPlugin.cpp
     Utils/BBLNetworkPlugin.hpp
-    Utils/OrcaMqttConnection.cpp
     Utils/OrcaMqttConnection.hpp
     Utils/Obico.cpp
     Utils/Obico.hpp
@@ -1241,6 +1245,26 @@ endif ()
 
 # Add a definition so that we can tell we are compiling slic3r.
 target_compile_definitions(libslic3r_gui PRIVATE SLIC3R_CURRENTLY_COMPILING_GUI_MODULE)
+
+# The translation units that instantiate Boost.Beast/Asio network stacks build into their own static
+# library. Each of their object files runs to hundreds of MB, and with them libslic3r_gui passes MSVC's
+# 4 GB limit on a static library (LNK1248). They are still part of the GUI module: they build with
+# libslic3r_gui's include paths and definitions, and the two libraries link each other, which CMake
+# resolves by repeating them on the link line.
+add_library(libslic3r_gui_net STATIC
+    GUI/Kermit/KermitSocket.cpp
+    Utils/MoonrakerPrinterAgent.cpp
+    Utils/OrcaMqttConnection.cpp
+)
+target_include_directories(libslic3r_gui_net PRIVATE $<TARGET_PROPERTY:libslic3r_gui,INCLUDE_DIRECTORIES>)
+target_compile_definitions(libslic3r_gui_net PRIVATE $<TARGET_PROPERTY:libslic3r_gui,COMPILE_DEFINITIONS>)
+target_link_libraries(libslic3r_gui_net PUBLIC libslic3r_gui)
+target_link_libraries(libslic3r_gui libslic3r_gui_net)
+if (MSVC)
+    # Puts the Windows headers first, as libslic3r_gui's precompiled header does.
+    target_compile_options(libslic3r_gui_net PRIVATE "/FIslic3r/win_platform.hpp")
+endif ()
+encoding_check(libslic3r_gui_net)
 
 if (ORCA_BUILD_PYTHON_STUBGEN_MODULE)
     add_library(orca_stubgen MODULE
