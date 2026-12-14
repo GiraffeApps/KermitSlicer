@@ -2,6 +2,10 @@ set(_curl_platform_flags
   -DENABLE_IPV6:BOOL=ON
   -DENABLE_THREADED_RESOLVER:BOOL=ON
   -DENABLE_CURL_MANUAL:BOOL=OFF
+  # No man pages: the slicer doesn't ship them, and generating them runs Perl with one very long
+  # command line that endpoint protection on some Windows PCs refuses to start.
+  -DBUILD_LIBCURL_DOCS:BOOL=OFF
+  -DBUILD_MISC_DOCS:BOOL=OFF
   -DCURL_DISABLE_LDAP:BOOL=ON
   -DCURL_DISABLE_LDAPS:BOOL=ON
   -DCURL_DISABLE_RTSP:BOOL=ON
