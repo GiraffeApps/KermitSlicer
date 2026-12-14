@@ -36,6 +36,10 @@ def test_publish_and_download(make_client, tmp_path):
     assert client.get("/api/updates/windows-x64/files/manifest.json").status_code == 404
     assert client.get("/api/updates/windows-x64/files/..%2Fsecret").status_code == 404
     assert client.get("/api/updates/linux-x64").status_code == 404
+    latest = client.get("/api/updates/windows-x64/latest")
+    assert latest.status_code == 200 and latest.content == b"installer-bytes"
+    assert "KermitSlicer_Setup_2.6.1.exe" in latest.headers["content-disposition"]
+    assert client.get("/api/updates/linux-x64/latest").status_code == 404
 
 
 def test_publish_replaces_previous_installer(tmp_path):
