@@ -452,8 +452,8 @@ GLTexture* PlatePrinters::card_texture(const PlatePrinter& printer)
             y += 46;
         }
         if (!printer.physical.empty()) {
-            wxFont small = Label::sysFont(22, false);
-            gc->SetFont(small, dark ? wxColour(180, 180, 180) : wxColour(110, 110, 110));
+            wxFont small_font = Label::sysFont(22, false);
+            gc->SetFont(small_font, dark ? wxColour(180, 180, 180) : wxColour(110, 110, 110));
             gc->DrawText(from_u8(printer.preset), tx, std::min(y + 2, double(CARD_H - 36)));
         }
     }
