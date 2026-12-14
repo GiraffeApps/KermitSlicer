@@ -8,6 +8,7 @@
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
+#include "libslic3r/PrintConfig.hpp"
 
 #include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
@@ -140,7 +141,7 @@ struct BedSize
 BedSize bed_of(const Preset& preset)
 {
     BedSize bed;
-    if (const auto* shape = preset.config.option<ConfigOptionPoints>("bed_shape"); shape && !shape->values.empty()) {
+    if (const auto* shape = preset.config.option<ConfigOptionPoints>("printable_area"); shape && !shape->values.empty()) {
         const BoundingBoxf box(shape->values);
         bed.width = box.size().x();
         bed.depth = box.size().y();
@@ -154,6 +155,23 @@ std::string config_string(const DynamicPrintConfig& config, const char* key)
 {
     const auto* opt = config.option<ConfigOptionString>(key);
     return opt ? opt->value : std::string();
+}
+
+// A printer type for grouping printers, from the preset's kinematics and bed, such as "CoreXY 256" or "I3 250x210".
+std::string printer_type_of(const Preset& preset)
+{
+    const BedSize bed = bed_of(preset);
+    if (bed.width <= 0 || bed.depth <= 0)
+        return {};
+    const std::string size = into_u8(bed.width == bed.depth ? format_mm(bed.width) : format_mm(bed.width) + "x" + format_mm(bed.depth));
+    const auto* structure = preset.config.option<ConfigOptionEnum<PrinterStructure>>("printer_structure");
+    switch (structure ? structure->value : psUndefine) {
+    case psCoreXY: return "CoreXY " + size;
+    case psI3: return "I3 " + size;
+    case psHbot: return "Hbot " + size;
+    case psDelta: return "Delta " + size;
+    default: return size;
+    }
 }
 
 std::vector<const Preset*> visible_printer_presets()
@@ -1041,6 +1059,10 @@ public:
             m_presets.push_back(preset);
         }
         m_preset->SetSelection(0);
+        const std::string current = wxGetApp().preset_bundle->printers.get_selected_preset_name();
+        for (size_t i = 1; i < m_presets.size(); ++i)
+            if (m_presets[i]->name == current)
+                m_preset->SetSelection(int(i));
         m_model  = make_input(this, wide, {}, _L("Such as Bambu Lab X1 Carbon"));
         m_type   = make_input(this, wide, {}, _L("Such as CoreXY 256"));
         m_width  = make_input(this, narrow);
@@ -1082,25 +1104,37 @@ public:
         auto* sizer = new wxBoxSizer(wxVERTICAL);
         sizer->Add(content, 1, wxEXPAND | wxALL, FromDIP(16));
         sizer->Add(m_buttons, 0, wxEXPAND);
+        fill_from_preset();
         finish(sizer);
         m_name->GetTextCtrl()->SetFocus();
     }
 
 private:
+    // A printer preset already knows the model, the bed and the kinematics: fill them in and lock what the
+    // preset fully determines, so only a printer without a preset is typed in by hand.
     void fill_from_preset()
     {
-        const int sel = m_preset->GetSelection();
-        if (sel <= 0 || size_t(sel) >= m_presets.size())
+        const int     sel    = m_preset->GetSelection();
+        const Preset* preset = sel > 0 && size_t(sel) < m_presets.size() ? m_presets[size_t(sel)] : nullptr;
+        const bool    from_preset_model = preset && !config_string(preset->config, "printer_model").empty();
+        const BedSize bed               = preset ? bed_of(*preset) : BedSize{};
+        const bool    from_preset_bed   = bed.width > 0 && bed.depth > 0 && bed.height > 0;
+        m_model->Enable(!from_preset_model);
+        for (TextInput* input : {m_width, m_depth, m_height})
+            input->Enable(!from_preset_bed);
+        if (!preset)
             return;
-        const Preset& preset = *m_presets[size_t(sel)];
-        if (input_text(m_name).empty())
-            m_name->GetTextCtrl()->ChangeValue(from_u8(preset.name));
-        m_model->GetTextCtrl()->ChangeValue(from_u8(config_string(preset.config, "printer_model")));
-        const BedSize bed = bed_of(preset);
+
+        // A name typed by the user is kept; one filled from the previous preset follows the new preset.
+        if (input_text(m_name).empty() || input_text(m_name) == m_filled_name)
+            m_name->GetTextCtrl()->ChangeValue(from_u8(preset->name));
+        m_filled_name = from_u8(preset->name);
+        m_model->GetTextCtrl()->ChangeValue(from_u8(config_string(preset->config, "printer_model")));
+        m_type->GetTextCtrl()->ChangeValue(from_u8(printer_type_of(*preset)));
         m_width->GetTextCtrl()->ChangeValue(format_mm(bed.width));
         m_depth->GetTextCtrl()->ChangeValue(format_mm(bed.depth));
         m_height->GetTextCtrl()->ChangeValue(format_mm(bed.height));
-        if (const std::string host = print_host_of(preset); !host.empty())
+        if (const std::string host = print_host_of(*preset); !host.empty())
             m_host->GetTextCtrl()->ChangeValue(from_u8(host));
     }
 
@@ -1154,6 +1188,7 @@ private:
     TextInput*                 m_height  = nullptr;
     TextInput*                 m_host    = nullptr;
     DialogButtons*             m_buttons = nullptr;
+    wxString                   m_filled_name; // the name last filled in from a preset
     std::vector<const Preset*> m_presets; // by m_preset item; [0] is "None"
 };
 
