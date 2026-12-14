@@ -204,7 +204,7 @@ Session::Session() : m_socket(std::make_unique<Socket>())
         if (m_ps_login_id.empty())
             return;
         Json body = {{"login_id", m_ps_login_id}, {"poll_secret", m_ps_poll_secret}};
-        m_ps_api.post("/api/auth/printsphere/poll", body, [this, generation = m_ps_generation](const Reply& r) {
+        m_ps_api.post("/api/auth/" + m_ps_provider + "/poll", body, [this, generation = m_ps_generation](const Reply& r) {
             if (m_ps_login_id.empty() || generation != m_ps_generation)
                 return;
             if (r.status == 202)
@@ -305,28 +305,32 @@ void Session::sign_in(const std::string& server, const std::string& username, co
     });
 }
 
-void Session::sign_in_printsphere(const std::string& server, std::function<void(const std::string&)> done)
+void Session::sign_in_browser(const std::string& server, const std::string& provider,
+                              std::function<void(const std::string&)> on_code, std::function<void(const std::string&)> done)
 {
-    cancel_printsphere();
+    cancel_browser_sign_in();
     m_ps_api.set_server(server);
     m_ps_api.set_token({});
+    m_ps_provider = provider;
     const int generation = ++m_ps_generation;
-    m_ps_api.post("/api/auth/printsphere/start", Json::object(), [this, generation, done](const Reply& r) {
+    m_ps_api.post("/api/auth/" + provider + "/start", Json::object(), [this, generation, on_code, done](const Reply& r) {
         if (generation != m_ps_generation)
             return; // cancelled while the request was out
         if (!r.ok) {
-            done(r.status == 404 ? _u8L("This server does not offer PrintSphere sign-in.") : r.error);
+            done(r.status == 404 ? _u8L("This server does not offer this sign-in.") : r.error);
             return;
         }
         m_ps_login_id    = json_str(r.body, "login_id");
         m_ps_poll_secret = json_str(r.body, "poll_secret");
         m_ps_done        = done;
+        if (on_code)
+            on_code(json_str(r.body, "code"));
         wxLaunchDefaultBrowser(wxString::FromUTF8(json_str(r.body, "url")));
         m_printsphere_poll.Start(1500);
     });
 }
 
-void Session::cancel_printsphere()
+void Session::cancel_browser_sign_in()
 {
     ++m_ps_generation;
     m_printsphere_poll.Stop();

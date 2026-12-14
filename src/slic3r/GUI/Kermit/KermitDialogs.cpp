@@ -338,6 +338,10 @@ public:
         m_printsphere = make_button(this, _L("Sign in with PrintSphere"));
         m_printsphere->SetStyle(ButtonStyle::Regular, ButtonType::Expanded);
         m_printsphere->Hide();
+        // Labelled with the provider's name once the server says it offers single sign-on.
+        m_sso = make_button(this, _L("Sign in with single sign-on"));
+        m_sso->SetStyle(ButtonStyle::Confirm, ButtonType::Expanded);
+        m_sso->Hide();
 
         m_buttons = new DialogButtons(this, {L("Create account"), L("Sign in"), "Cancel"}, _L("Sign in"), 1);
 
@@ -347,10 +351,13 @@ public:
                     FromDIP(12));
         m_form->Add(make_label(this, _L("Server address")), 0, wxBOTTOM, FromDIP(4));
         m_form->Add(m_server, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
-        m_form->Add(make_label(this, _L("Username")), 0, wxBOTTOM, FromDIP(4));
-        m_form->Add(m_username, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
-        m_form->Add(make_label(this, _L("Password")), 0, wxBOTTOM, FromDIP(4));
-        m_form->Add(m_password, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
+        m_form->Add(m_sso, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
+        m_password_form = new wxBoxSizer(wxVERTICAL);
+        m_password_form->Add(make_label(this, _L("Username")), 0, wxBOTTOM, FromDIP(4));
+        m_password_form->Add(m_username, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
+        m_password_form->Add(make_label(this, _L("Password")), 0, wxBOTTOM, FromDIP(4));
+        m_password_form->Add(m_password, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
+        m_form->Add(m_password_form, 0, wxEXPAND);
         m_form->Add(m_printsphere, 0, wxEXPAND | wxTOP, FromDIP(4));
 
         // Waiting for the browser.
@@ -358,7 +365,9 @@ public:
         m_wait        = new wxBoxSizer(wxVERTICAL);
         m_wait->Add(make_label(this, _L("Waiting for you to finish signing in in your browser…")), 0, wxBOTTOM, FromDIP(6));
         m_wait->Add(make_label(this, _L("Return here once the browser says you are signed in."), Label::Body_13), 0, wxBOTTOM,
-                    FromDIP(16));
+                    FromDIP(6));
+        m_code = make_label(this, wxEmptyString, Label::Body_13);
+        m_wait->Add(m_code, 0, wxBOTTOM, FromDIP(16));
         m_wait->Add(m_wait_cancel, 0, wxALIGN_RIGHT);
 
         auto* content = new wxBoxSizer(wxVERTICAL);
@@ -375,13 +384,14 @@ public:
         m_buttons->GetButtonFromIndex(1)->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { sign_in(false); });
         m_buttons->GetCANCEL()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
         m_password->GetTextCtrl()->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&) { sign_in(false); });
-        m_printsphere->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { sign_in_printsphere(); });
+        m_printsphere->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { sign_in_browser("printsphere"); });
+        m_sso->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { sign_in_browser("sso"); });
         m_wait_cancel->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-            session().cancel_printsphere();
+            session().cancel_browser_sign_in();
             set_waiting(false);
         });
 
-        // Whether the server offers PrintSphere: asked now, a moment after the address changes and when it loses focus.
+        // Which sign-ins the server offers: asked now, a moment after the address changes and when it loses focus.
         Bind(wxEVT_TIMER, [this](wxTimerEvent&) { probe_providers(); }, m_probe_timer.GetId());
         m_server->GetTextCtrl()->Bind(wxEVT_TEXT, [this](wxCommandEvent& e) {
             m_probe_timer.StartOnce(700);
@@ -401,7 +411,7 @@ public:
     ~SignInDialog() override
     {
         if (m_waiting)
-            session().cancel_printsphere(); // closed by ESC or the close box while the browser sign-in runs
+            session().cancel_browser_sign_in(); // closed by ESC or the close box while the browser sign-in runs
     }
 
 private:
@@ -416,31 +426,42 @@ private:
         m_probed       = probe.server();
         const int seq  = ++m_probe_seq;
         if (m_probed.empty()) {
-            show_printsphere(false);
+            show_providers(true, false, {});
             return;
         }
         probe.get("/api/auth/providers", guarded([this, seq](const Reply& r) {
             if (seq != m_probe_seq)
                 return;
-            bool enabled = false;
-            if (r.ok)
-                if (const Json& ps = jobj(r.body, "printsphere"); ps.contains("enabled") && ps["enabled"].is_boolean())
-                    enabled = ps["enabled"].get<bool>();
-            show_printsphere(enabled);
+            auto flag = [&r](const Json& node) {
+                return node.is_object() && node.contains("enabled") && node["enabled"].is_boolean() && node["enabled"].get<bool>();
+            };
+            const bool password = !r.ok || !r.body.contains("password") || !r.body["password"].is_boolean() ||
+                                  r.body["password"].get<bool>();
+            const Json& sso = jobj(r.body, "sso");
+            const bool  sso_on = r.ok && flag(sso);
+            m_sso_name = sso_on && sso.contains("name") && sso["name"].is_string() ? sso["name"].get<std::string>() : std::string();
+            show_providers(password, r.ok && flag(jobj(r.body, "printsphere")), sso_on ? std::optional<std::string>(m_sso_name) : std::nullopt);
         }));
     }
 
-    void show_printsphere(bool show)
+    // Shows the sign-ins the server offers. Without password sign-in only the browser buttons remain.
+    void show_providers(bool password, bool printsphere, const std::optional<std::string>& sso)
     {
-        if (m_printsphere->IsShown() == show)
-            return;
-        m_printsphere->Show(show);
+        if (sso)
+            m_sso->SetLabel(sso->empty() ? _L("Sign in with single sign-on") :
+                                           // TRN %1% is the name of the office sign-in, such as WZMH.
+                                           wxString::Format(_L("Sign in with %s"), from_u8(*sso)));
+        m_sso->Show(sso.has_value());
+        m_printsphere->Show(printsphere);
+        m_sizer->Show(m_password_form, password, true);
+        m_buttons->Show(password && !m_waiting);
+        m_password_shown = password;
         relayout();
     }
 
     void set_busy(bool busy)
     {
-        for (Button* button : {m_buttons->GetFIRST(), m_buttons->GetButtonFromIndex(1), m_printsphere})
+        for (Button* button : {m_buttons->GetFIRST(), m_buttons->GetButtonFromIndex(1), m_printsphere, m_sso})
             button->Enable(!busy);
         for (TextInput* input : {m_server, m_username, m_password})
             input->Enable(!busy);
@@ -450,10 +471,14 @@ private:
     {
         m_waiting = waiting;
         m_sizer->Show(m_form, !waiting, true);
-        if (!waiting)
+        if (!waiting) {
             m_printsphere->Show(m_printsphere_shown);
+            m_sso->Show(m_sso_shown);
+            m_sizer->Show(m_password_form, m_password_shown, true);
+            m_code->SetLabel(wxEmptyString);
+        }
         m_sizer->Show(m_wait, waiting, true);
-        m_buttons->Show(!waiting);
+        m_buttons->Show(!waiting && m_password_shown);
         set_busy(false);
         relayout();
     }
@@ -492,15 +517,23 @@ private:
         });
     }
 
-    void sign_in_printsphere()
+    void sign_in_browser(const std::string& provider)
     {
         if (!check_server())
             return;
         set_error({});
         m_printsphere_shown = m_printsphere->IsShown();
+        m_sso_shown         = m_sso->IsShown();
         set_waiting(true);
         const int attempt = ++m_attempt;
-        session().sign_in_printsphere(server(), [this, alive = m_alive, attempt](const std::string& error) {
+        auto on_code = [this, alive = m_alive, attempt](const std::string& code) {
+            if (!*alive || attempt != m_attempt || !m_waiting || code.empty())
+                return;
+            // TRN %1% is a short code such as K7Q-M2X that the browser page also shows.
+            m_code->SetLabel(wxString::Format(_L("Your browser will ask you to confirm the code %s."), from_u8(code)));
+            relayout();
+        };
+        session().sign_in_browser(server(), provider, on_code, [this, alive = m_alive, attempt](const std::string& error) {
             if (!*alive || attempt != m_attempt || !m_waiting)
                 return;
             m_waiting = false;
@@ -517,7 +550,13 @@ private:
     TextInput*     m_username    = nullptr;
     TextInput*     m_password    = nullptr;
     Button*        m_printsphere = nullptr;
+    Button*        m_sso         = nullptr;
     Button*        m_wait_cancel = nullptr;
+    Label*         m_code        = nullptr;
+    wxBoxSizer*    m_password_form = nullptr;
+    std::string    m_sso_name;
+    bool           m_sso_shown      = false;
+    bool           m_password_shown = true;
     DialogButtons* m_buttons     = nullptr;
     wxBoxSizer*    m_sizer       = nullptr;
     wxBoxSizer*    m_form        = nullptr;

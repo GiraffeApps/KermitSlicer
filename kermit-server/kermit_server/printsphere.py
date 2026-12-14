@@ -126,6 +126,7 @@ class PendingLogin:
     status: str = "pending"           # pending, exchanging, ok, failed
     result: dict | None = None        # {token, user} once ok
     error: str | None = None
+    code: str | None = None           # SSO sign-ins: the code the slicer and the confirmation page show
 
 
 @dataclass
