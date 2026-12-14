@@ -28,6 +28,8 @@ public:
 
     // Starts the periodic check. Call once the main window exists.
     void start();
+    // Stops checking. Called when the main window closes.
+    void stop();
     // Checks now. `by_user` reports "up to date" and errors instead of staying quiet.
     void check(bool by_user = false);
     // Runs the downloaded installer once this process exits, if one is ready (Windows only), and

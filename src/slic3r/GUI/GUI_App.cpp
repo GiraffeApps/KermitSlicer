@@ -1325,6 +1325,8 @@ void GUI_App::shutdown()
     // KermitSlicer: hand a downloaded update to the installer now. Its script waits for this process
     // to end, so this needs no clean exit (OnExit tries again if this did not run).
     Kermit::updater().install_on_exit();
+    Kermit::updater().stop();
+    Kermit::session().shutdown();
     stop_http_server();
     set_closing(true);
     Slic3r::PluginManager::instance().set_shutting_down();
