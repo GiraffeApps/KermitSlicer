@@ -1019,6 +1019,9 @@ void WebViewPanel::OnDocumentLoaded(wxWebViewEvent& evt)
     // A reloaded homepage loses its cloud-mode class; restore it if the pane is open.
     if (m_cloud_browser && m_cloud_browser->IsShown())
         RunScript("SetCloudMode(true)");
+    // With OrcaCloud off, its account row on the homepage leads nowhere, so hide it.
+    if (!kOrcaCloudEnabled)
+        RunScript("$('#OrcaAccount').hide()");
     UpdateState();
     SendCloudProvidersInfo();
 }
