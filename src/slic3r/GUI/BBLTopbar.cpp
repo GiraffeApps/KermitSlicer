@@ -339,7 +339,7 @@ void BBLTopbar::Init(wxFrame* parent)
 
     // KermitSlicer: shared projects, signing in first when needed.
     wxBitmap projects_bitmap = create_scaled_bitmap("topbar_projects", nullptr, TOPBAR_ICON_SIZE);
-    this->AddTool(ID_KERMIT_PROJECTS, _L("Projects"), projects_bitmap);
+    this->AddTool(ID_KERMIT_PROJECTS, _L("Shared Projects"), projects_bitmap);
 
     this->AddSpacer(FromDIP(25));
     //this->AddStretchSpacer(1);

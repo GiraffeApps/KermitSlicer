@@ -96,6 +96,7 @@
 #include "3DBed.hpp"
 #include "PartPlate.hpp"
 #include "Kermit/KermitSession.hpp"
+#include "Kermit/PlatePrinters.hpp"
 #include "Camera.hpp"
 #include "GUI_Colors.hpp"
 #include "GUI_ObjectList.hpp"
@@ -2631,7 +2632,7 @@ void PartPlate::render_icons(bool bottom, bool only_name, int hover_id)
             if (Kermit::session().in_project()) {
                 if (hover_id == int(PLATE_PROJECT_ID)) {
                     render_icon_texture(m_project_icon.model, m_partplate_list->m_project_hovered_texture);
-                    set_hover_tooltip(_u8L("Plate status: printed, target printer"));
+                    set_hover_tooltip(_u8L("Mark this plate as printed"));
                 } else
                     render_icon_texture(m_project_icon.model, m_partplate_list->m_project_texture);
             }
@@ -2720,6 +2721,8 @@ void PartPlate::render_icons(bool bottom, bool only_name, int hover_id)
             }
         }
 		render_plate_name_texture();
+		// KermitSlicer: the card with the plate's printer, flat on the bed.
+		Kermit::plate_printers().render_card(*this, bottom);
 
         glsafe(::glDisable(GL_BLEND));
 
@@ -5433,7 +5436,8 @@ void PartPlate::render(const Transform3d& view_matrix, const Transform3d& projec
         glsafe(::glDepthMask(GL_TRUE));
     }
 
-    if (!hide_chrome && !bottom && m_selected && !force_background_color) {
+    // KermitSlicer: the bed-type texts are laid out for the selected printer's bed, so a plate with a bed of its own skips them.
+    if (!hide_chrome && !bottom && m_selected && !force_background_color && !has_size_override()) {
         if (m_partplate_list)
             render_logo(bottom, m_partplate_list->render_cali_logo && render_cali);
         else
@@ -8607,6 +8611,8 @@ int PartPlateList::store_to_3mf_structure(PlateDataPtrs& plate_data_list, bool w
 		plate_data_item->plate_index = m_plate_list[i]->m_plate_index;
 		plate_data_item->plate_name  = m_plate_list[i]->get_plate_name();
 		plate_data_item->kermit_plate_id = m_plate_list[i]->kermit_plate_id();
+		plate_data_item->printer_preset = m_plate_list[i]->printer_preset();
+		plate_data_item->physical_printer = m_plate_list[i]->physical_printer();
 		BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": plate %1% before load, width %2%, height %3%, size %4%!")
 			%(i+1) %m_plate_list[i]->thumbnail_data.width %m_plate_list[i]->thumbnail_data.height %m_plate_list[i]->thumbnail_data.pixels.size();
 		plate_data_item->plate_thumbnail.load_from(m_plate_list[i]->thumbnail_data);
@@ -8726,6 +8732,7 @@ int PartPlateList::load_from_3mf_structure(PlateDataPtrs& plate_data_list, int f
 		m_plate_list[index]->config()->apply(plate_data_list[i]->config);
 		m_plate_list[index]->set_plate_name(plate_data_list[i]->plate_name);
 		m_plate_list[index]->set_kermit_plate_id(plate_data_list[i]->kermit_plate_id);
+		m_plate_list[index]->set_printer(plate_data_list[i]->printer_preset, plate_data_list[i]->physical_printer);
 		if (plate_data_list[i]->plate_index != index)
 		{
 			BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(":plate index %1% seems invalid, skip it")% plate_data_list[i]->plate_index;

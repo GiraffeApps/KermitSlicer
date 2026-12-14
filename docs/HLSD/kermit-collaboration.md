@@ -2,9 +2,15 @@
 
 KermitSlicer turns a slicer session into a shared, project-based workspace for print farms: several
 people open the same project, see each other's cursors and selections, and every object move or
-settings change reaches everyone in real time. A project holds plates of different sizes, each aimed
-at a specific printer, a printer model or a printer type, and each plate can be marked as printed or
-sent straight to its printer.
+settings change reaches everyone in real time. A project holds plates of different sizes, each with
+its own printer, and each plate can be marked as printed or sent straight to its printer.
+
+A shared project is the slicer's ordinary project (the 3MF on the plater), shared: everything that
+describes the project, its plates and their printers included, lives in that file, and the server
+adds only what the file cannot hold (who may open it, which plates were printed, and the live
+session). Sharing the project on the plater makes it a shared project; Save on a shared project
+publishes it; opening or starting another project leaves it, so another file is never published over
+it.
 
 The system has two parts:
 
@@ -43,10 +49,8 @@ expiry) in the app config.
 | project file | the latest 3MF of the project, with its version |
 | preset | project_id, preset_type (`print`, `filament`, `printer`), name, JSON body |
 
-A plate's target is one of: a concrete printer from the project's printer list (`printer`, with
-`printer_id`), any printer of a model (`model`, value is the printer model id such as
-`Bambu Lab X1 Carbon`), or any printer of a type (`type`, value is a free-form family such as
-`CoreXY 256`). Its bed size is taken from that target and decides the plate's size on the canvas.
+The client keeps each plate's printer in the project file (see "Printers per plate" below), not in
+the server's `printer` entity or the plate's target fields. Those stay in the API for older clients.
 
 ## REST API
 
@@ -110,7 +114,9 @@ one instance; ignored from viewers), `op` `{client_seq, file_version, op}`, `pin
 An `op` is one of:
 
 - `{kind: "transform", object, instances: [[16 doubles, column-major]]}`
-- `{kind: "config", scope: "print" | "printer" | "filament", values: {key: serialized}}`
+- `{kind: "config", scope: "print" | "printer" | "filament", printer?, values: {key: serialized}}`;
+  `printer` is the sender's selected printer preset, and a client applies `printer` scope values only
+  while it has the same printer selected, since the plates of a project can use different printers
 - `{kind: "object_config", object, values: {key: serialized}}`
 - `{kind: "rename", object, name}`
 
@@ -135,5 +141,35 @@ the sender and interpolated by the receiver, which keeps remote pointers smooth.
   remote ops are applied without adding entries to the local undo stack.
 - Structural edits upload the project file after a short debounce; other clients reload it in
   place and keep their camera.
-- Each plate has a target printer, a printed flag (drawn as a badge on the plate) and a send button
-  beside the plate's other icons that slices that plate and uploads it to the plate's printer.
+- Each plate has a printed flag (drawn as a badge under the plate) and a send button beside the
+  plate's other icons that slices that plate and uploads it to the plate's printer.
+
+## Printers per plate
+
+Each plate of any project, shared or not, can use its own printer (`Kermit/PlatePrinters`). A plate's
+printer is a printer preset, optionally with the physical printer (and so the print host) it is sent
+to. A project whose plates all use the printer selected in the sidebar stores nothing, as before;
+once one plate uses another printer, every plate records its printer in the 3MF's plate metadata
+(`kermit_printer_preset`, `kermit_physical_printer`). When the plates go back to a single printer the
+entries are dropped again, so such projects stay plain OrcaSlicer projects.
+
+- Making a plate the current one selects its printer in the sidebar before the plate's print is
+  applied, so slicing, the preview, Slice All and sending always use the plate's printer. Each plate
+  keeps its own sliced result, which stays valid across the switch when nothing else changed.
+- A plate whose printer has another bed takes that bed's size on the canvas (a rectangle from the
+  same corner as the selected printer's bed); plates are spaced by the largest bed, so switching
+  printers does not move them.
+- Each plate shows its printer on a card drawn flat in the bed's back-left corner, with the photo of
+  the printer model that the printer list of the setup wizard uses and a colour per printer.
+  Clicking the card opens a menu of the installed printers and physical printers, which changes
+  that plate alone.
+- The bed-type texts and the printer's bed model are laid out for the selected printer, which is
+  always the current plate's, so a plate with a bed of a different size never shows them. Picking a printer in the sidebar asks whether it
+  is for the current plate or for every plate; a printer picked elsewhere (the printer settings tab)
+  applies to the current plate.
+- Selecting a plate's printer is not an edit of the printer's settings: the session takes the new
+  presets as its baseline instead of sending them. While every plate uses the selected printer, the
+  selected printer is part of the project's structure, so changing it publishes the file and everyone
+  follows; with a printer per plate, only changing a plate's printer does.
+- A plate whose printer is not installed keeps its printer and its size from the selected printer's
+  bed, and the person is told which printer to add.

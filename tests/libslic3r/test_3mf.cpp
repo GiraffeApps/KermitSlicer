@@ -739,6 +739,61 @@ TEST_CASE("A plate's collaboration record id survives a 3MF round trip", "[3mf]"
     CHECK(restored_id == record_id);
 }
 
+TEST_CASE("A plate's own printer survives a 3MF round trip", "[3mf]")
+{
+    // Empty names mean the plate uses the project's printer and write nothing.
+    const bool own_printer = GENERATE(false, true);
+    const std::string preset   = own_printer ? "Voron 2.4 350 0.4 nozzle & \"farm\"" : "";
+    const std::string physical = own_printer ? "Voron #1 * Voron 2.4 350 0.4 nozzle" : "";
+
+    Model        model;
+    ModelObject* object = model.add_object();
+    object->add_volume(make_cube(10., 10., 10.));
+    object->add_instance();
+    ScopedTemporaryDir backup_dir("orca_kermit_printer_src");
+    model.set_backup_path(backup_dir.string());
+
+    DynamicPrintConfig cfg = DynamicPrintConfig::full_print_config();
+    PlateData          plate;
+    plate.plate_index      = 0;
+    plate.printer_preset   = preset;
+    plate.physical_printer = physical;
+    ScopedTemporaryFile file(".3mf");
+    const std::string   path = file.string();
+    StoreParams         sp;
+    sp.path     = path.c_str();
+    sp.model    = &model;
+    sp.config   = &cfg;
+    sp.strategy = SaveStrategy::Zip64 | SaveStrategy::Silence;
+    sp.plate_data_list.push_back(&plate);
+    REQUIRE(store_bbs_3mf(sp));
+
+    std::string settings;
+    REQUIRE(read_cad_recipe_entry(path, settings, "Metadata/model_settings.config"));
+    CHECK((settings.find("kermit_printer_preset") != std::string::npos) == own_printer);
+    CHECK((settings.find("kermit_physical_printer") != std::string::npos) == own_printer);
+
+    ScopedTemporaryDir        backup_dst("orca_kermit_printer_dst");
+    Model                     restored;
+    restored.set_backup_path(backup_dst.string());
+    DynamicPrintConfig        loaded_cfg;
+    ConfigSubstitutionContext substitutions{ForwardCompatibilitySubstitutionRule::Enable};
+    PlateDataPtrs             plates;
+    std::vector<Preset*>      presets;
+    bool                      is_bbl = false, is_orca = false;
+    Semver                    version;
+    const bool loaded = load_bbs_3mf(path.c_str(), &loaded_cfg, &substitutions, &restored, &plates, &presets, &is_bbl, &is_orca,
+                                     &version, nullptr, LoadStrategy::LoadModel | LoadStrategy::LoadConfig);
+    const std::string restored_preset   = plates.size() == 1 ? plates.front()->printer_preset : "<none>";
+    const std::string restored_physical = plates.size() == 1 ? plates.front()->physical_printer : "<none>";
+    release_PlateData_list(plates);
+    for (Preset* p : presets)
+        delete p;
+    REQUIRE(loaded);
+    CHECK(restored_preset == preset);
+    CHECK(restored_physical == physical);
+}
+
 TEST_CASE("A project with a plate id below 1 fails to load", "[3mf][Regression]")
 {
     const int plate_id = GENERATE(0, -1);

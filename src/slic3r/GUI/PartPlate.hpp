@@ -213,7 +213,7 @@ private:
     PickingModel m_move_front_icon;
     PickingModel m_imex_mode_icon;
     PickingModel m_send_icon;     // KermitSlicer: send this plate to its printer
-    PickingModel m_project_icon;  // KermitSlicer: the plate's project menu (printed, target printer)
+    PickingModel m_project_icon;  // KermitSlicer: the plate's shared status (printed)
     GLModel      m_imex_warn_icon;   // warning badge: IMEX parallel mode + multi-material conflict
     GLModel m_plate_idx_icon;
     GLTexture m_texture;
@@ -234,6 +234,10 @@ private:
     // it is aimed at when that differs from the selected printer's (0 = the selected printer's).
     int   m_kermit_plate_id{0};
     Vec2d m_size_override{0., 0.};
+    // KermitSlicer: the printer this plate is sliced for and sent to, when the plates of the project don't all
+    // use the same one (see Kermit/PlatePrinters.hpp). Empty means the printer selected in the sidebar.
+    std::string m_printer_preset;
+    std::string m_physical_printer; // full name, such as "Voron #1 * Voron 2.4 350 0.4 nozzle"
     GLModel m_plate_name_icon;
     GLTexture m_name_texture;
     wxCoord m_name_texture_width;
@@ -478,6 +482,9 @@ public:
     int  kermit_plate_id() const { return m_kermit_plate_id; }
     void set_kermit_plate_id(int id) { m_kermit_plate_id = id; }
     const Vec2d& size_override() const { return m_size_override; }
+    const std::string& printer_preset() const { return m_printer_preset; }
+    const std::string& physical_printer() const { return m_physical_printer; }
+    void set_printer(const std::string& preset, const std::string& physical) { m_printer_preset = preset; m_physical_printer = physical; }
     bool has_size_override() const { return m_size_override.x() > 0. && m_size_override.y() > 0.; }
 
     void set_timelapse_warning_code(int code) { m_timelapse_warning_code = code; }

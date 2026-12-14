@@ -408,6 +408,8 @@ static constexpr const char* IDENTIFYID_ATTR = "identify_id";
 static constexpr const char* PLATERID_ATTR = "plater_id";
 static constexpr const char* PLATER_NAME_ATTR = "plater_name";
 static constexpr const char* KERMIT_PLATE_ID_ATTR = "kermit_plate_id";
+static constexpr const char* KERMIT_PRINTER_PRESET_ATTR = "kermit_printer_preset";
+static constexpr const char* KERMIT_PHYSICAL_PRINTER_ATTR = "kermit_physical_printer";
 static constexpr const char* PLATE_IDX_ATTR = "index";
 static constexpr const char* PRINTER_MODEL_ID_ATTR = "printer_model_id";
 static constexpr const char* EXTRUDER_TYPE_ATTR = "extruder_type";
@@ -2456,6 +2458,8 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             plate_data_list[it->first-1]->plate_index = it->second->plate_index-1;
             plate_data_list[it->first-1]->plate_name = it->second->plate_name;
             plate_data_list[it->first-1]->kermit_plate_id = it->second->kermit_plate_id;
+            plate_data_list[it->first-1]->printer_preset = it->second->printer_preset;
+            plate_data_list[it->first-1]->physical_printer = it->second->physical_printer;
             plate_data_list[it->first-1]->obj_inst_map = it->second->obj_inst_map;
             plate_data_list[it->first-1]->gcode_file = (m_load_restore || it->second->gcode_file.empty()) ? it->second->gcode_file : m_backup_path + "/" + it->second->gcode_file;
             plate_data_list[it->first-1]->gcode_prediction = it->second->gcode_prediction;
@@ -4658,6 +4662,12 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             }
             else if (key == KERMIT_PLATE_ID_ATTR) {
                 m_curr_plater->kermit_plate_id = atoi(value.c_str());
+            }
+            else if (key == KERMIT_PRINTER_PRESET_ATTR) {
+                m_curr_plater->printer_preset = xml_unescape(value.c_str());
+            }
+            else if (key == KERMIT_PHYSICAL_PRINTER_ATTR) {
+                m_curr_plater->physical_printer = xml_unescape(value.c_str());
             }
             else if (key == LOCK_ATTR)
             {
@@ -8532,6 +8542,10 @@ bool _BBS_3MF_Exporter::_add_model_config_file_to_archive(mz_zip_archive& archiv
                 stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << LOCK_ATTR << "\" " << VALUE_ATTR << "=\"" << std::boolalpha<< plate_data->locked<< "\"/>\n";
                 if (plate_data->kermit_plate_id > 0)
                     stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << KERMIT_PLATE_ID_ATTR << "\" " << VALUE_ATTR << "=\"" << plate_data->kermit_plate_id << "\"/>\n";
+                if (!plate_data->printer_preset.empty())
+                    stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << KERMIT_PRINTER_PRESET_ATTR << "\" " << VALUE_ATTR << "=\"" << xml_escape(plate_data->printer_preset) << "\"/>\n";
+                if (!plate_data->physical_printer.empty())
+                    stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << KERMIT_PHYSICAL_PRINTER_ATTR << "\" " << VALUE_ATTR << "=\"" << xml_escape(plate_data->physical_printer) << "\"/>\n";
                 ConfigOption* bed_type_opt = plate_data->config.option("curr_bed_type");
                 t_config_enum_names bed_type_names = ConfigOptionEnum<BedType>::get_enum_names();
                 if (bed_type_opt != nullptr && bed_type_names.size() > bed_type_opt->getInt())
