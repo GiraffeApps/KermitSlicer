@@ -486,6 +486,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/Kermit/KermitDialogs.hpp
     GUI/Kermit/KermitSession.cpp
     GUI/Kermit/KermitSession.hpp
+    GUI/Kermit/KermitUpdater.cpp
+    GUI/Kermit/KermitUpdater.hpp
     GUI/MainFrame.cpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp
@@ -1245,6 +1247,9 @@ endif ()
 
 # Add a definition so that we can tell we are compiling slic3r.
 target_compile_definitions(libslic3r_gui PRIVATE SLIC3R_CURRENTLY_COMPILING_GUI_MODULE)
+# The KermitSlicer server a fresh install signs in to and takes updates from.
+set(KERMIT_DEFAULT_SERVER "https://kermit.printsphere.ca" CACHE STRING "KermitSlicer server used until the user picks another")
+target_compile_definitions(libslic3r_gui PRIVATE "KERMIT_DEFAULT_SERVER=\"${KERMIT_DEFAULT_SERVER}\"")
 
 # The translation units that instantiate Boost.Beast/Asio network stacks build into their own static
 # library. Each of their object files runs to hundreds of MB, and with them libslic3r_gui passes MSVC's

@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, printsphere
+from . import __version__, printsphere, updates
 from .auth import (MIN_PASSWORD, LoginLimiter, check_password, hash_password, make_token, token_user_id,
                    valid_username)
 from .config import Settings
@@ -188,6 +188,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/auth/providers")
     async def providers():
         return {"password": True, "printsphere": {"enabled": printsphere.enabled(), "name": "PrintSphere"}}
+
+    # -- slicer updates (no sign-in: the slicer checks before anyone signs in) --
+    @app.get("/api/updates/{platform}")
+    async def update_manifest(platform: str):
+        data = updates.manifest(settings.updates_dir, platform)
+        if data is None:
+            raise _bad(404, "no update published for this platform")
+        return {**data, "url": f"/api/updates/{platform}/files/{data['file']}"}
+
+    @app.get("/api/updates/{platform}/files/{file_name}")
+    async def update_file(platform: str, file_name: str):
+        path = updates.installer_path(settings.updates_dir, platform, file_name)
+        if path is None:
+            raise _bad(404, "no such installer")
+        return FileResponse(path, media_type="application/octet-stream", filename=file_name)
 
     @app.post("/api/auth/register")
     async def register(body: RegisterIn):

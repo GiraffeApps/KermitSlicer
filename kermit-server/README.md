@@ -15,6 +15,7 @@ kermit_server/
   auth.py         bcrypt, JWT, username rules, failed-login limiter
   printsphere.py  PrintSphere OAuth client and pending sign-ins (isolated adapter)
   config.py       settings from the environment
+  updates.py      slicer installers for auto-update, and the publish command
 ```
 
 ## Configuration
@@ -29,6 +30,7 @@ kermit_server/
 | `KERMIT_PORT` | `8787` | Listen port. |
 | `KERMIT_ALLOW_REGISTRATION` | `1` | `0` disables `POST /api/auth/register` (existing and PrintSphere users can still sign in). |
 | `KERMIT_MAX_FILE_MB` | `200` | Largest accepted project file. |
+| `KERMIT_UPDATES_DIR` | `./data/updates` | Slicer installers handed out to clients (see Slicer updates). |
 | `KERMIT_FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-For` is trusted (uvicorn `forwarded_allow_ips`). Set it to your reverse proxy's address, or `*` if the server is reachable only through the proxy. |
 | `PRINTSPHERE_URL` | (unset) | Base URL of the PrintSphere instance, for example `https://printsphere.ca`. |
 | `PRINTSPHERE_CLIENT_ID` | (unset) | OAuth client id kermit-server is registered under at PrintSphere. |
@@ -144,3 +146,30 @@ to reach the container's port, which the `127.0.0.1` port binding ensures.
   `preview` frames close the socket (1008, or 1009 for size). Malformed ops are answered with
   `nack`. Unknown frame types are ignored. Idle sockets close with 4408; a client whose outgoing queue overflows is
   dropped with 1013.
+
+## Slicer updates
+
+KermitSlicer checks the server it signs in to for a newer version shortly after it starts and every
+four hours. A newer installer is downloaded in the background and its SHA-256 checked against the
+manifest. On Windows it then installs silently, per user, when KermitSlicer closes (or straight
+away from the notification's "Restart and install now" link) and KermitSlicer starts again. On
+other platforms the user is pointed at the downloaded installer.
+
+Publish a release from the server's shell, inside the container when using Docker:
+
+```bash
+python -m kermit_server.updates publish --platform windows-x64 --version 2.6.1 \
+    --notes "What changed" KermitSlicer_Windows_Installer_V2.6.1_x64.exe
+python -m kermit_server.updates show
+```
+
+`--version` must be the version the installer installs (`SoftFever_VERSION` in `version.inc`): a
+client installs it only when it is newer than its own. Publishing copies the installer next to a
+`manifest.json` under `KERMIT_UPDATES_DIR/<platform>/` and removes the previous installer. Platforms
+are `windows-x64`, `windows-arm64`, `macos-arm64`, `macos-x64` and `linux-x64`.
+
+`GET /api/updates/<platform>` returns the manifest (`version`, `file`, `sha256`, `size`, `notes`,
+`published`, `url`) and `GET /api/updates/<platform>/files/<file>` the installer. Neither needs a
+sign-in, because a client checks before anyone has signed in. Serve the server over https: the
+client checks the certificate of an https server, and the checksum only proves the file matches
+what this server published.

@@ -1438,6 +1438,33 @@ if (WIN32 AND DEFINED ENV{ORCA_SIGN_KMS_KEY})
     set(CPACK_NSIS_EXTRA_PREINSTALL_COMMANDS "!include \\\"${_orca_sign_nsh_path}\\\"")
 endif ()
 
+# KermitSlicer installs per user (%LOCALAPPDATA%\Programs) without an admin prompt, so the
+# in-app updater (src/slic3r/GUI/Kermit/KermitUpdater.cpp) can install updates silently for users
+# who are not administrators. CPack's NSIS template always asks for admin rights and writes the
+# uninstall entry under HKLM, so a copy of the running CMake's own template is patched here and put
+# ahead of it on CMAKE_MODULE_PATH. Every patched line must be found, so a CMake whose template
+# changed fails the configure instead of building a per-machine installer.
+option(KERMIT_PER_USER_INSTALL "Build a Windows installer that installs per user without admin rights" ON)
+if (WIN32 AND KERMIT_PER_USER_INSTALL)
+    set(CPACK_NSIS_INSTALL_ROOT "$LOCALAPPDATA\\\\Programs")
+    file(READ "${CMAKE_ROOT}/Modules/Internal/CPack/NSIS.template.in" _kermit_nsis)
+    foreach (_pair
+            "RequestExecutionLevel admin|RequestExecutionLevel user"
+            "SetShellVarContext all|SetShellVarContext current"
+            "HKLM \"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall|HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall")
+        string(REPLACE "|" ";" _pair "${_pair}")
+        list(GET _pair 0 _from)
+        list(GET _pair 1 _to)
+        string(FIND "${_kermit_nsis}" "${_from}" _at)
+        if (_at EQUAL -1)
+            message(FATAL_ERROR "KERMIT_PER_USER_INSTALL: '${_from}' is not in this CMake's NSIS template")
+        endif ()
+        string(REPLACE "${_from}" "${_to}" _kermit_nsis "${_kermit_nsis}")
+    endforeach ()
+    file(WRITE "${CMAKE_BINARY_DIR}/kermit_nsis/NSIS.template.in" "${_kermit_nsis}")
+    list(PREPEND CMAKE_MODULE_PATH "${CMAKE_BINARY_DIR}/kermit_nsis")
+endif ()
+
 set(CPACK_WIX_UPGRADE_GUID "058245e8-20e0-4a95-9ab7-1acfe17ad511")
 set(CPACK_GENERATOR NSIS)
 include(CPack)

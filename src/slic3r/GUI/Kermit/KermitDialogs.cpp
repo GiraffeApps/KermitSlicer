@@ -320,7 +320,7 @@ class SignInDialog : public KermitDialog
 {
 public:
     // The team's own server, offered until the user signs in to another one.
-    static constexpr const char* DEFAULT_SERVER = "https://kermit.printsphere.ca";
+    static constexpr const char* DEFAULT_SERVER = KERMIT_DEFAULT_SERVER;
 
     explicit SignInDialog(wxWindow* parent) : KermitDialog(parent, _L("Sign In")), m_probe_timer(this)
     {
