@@ -201,7 +201,9 @@ One-time setup, with sudo:
    the `apps.wzmh.com` site above its catch-all, then `nginx -t` and a reload.
 4. A sudoers line letting `service` run `systemctl restart kermit-server`.
 
-Each deploy after that, from a checkout as `service`: `kermit-server/deploy/sv-app1/deploy.sh`.
+Each deploy after that, as `service`, in the deploy-only shallow checkout `~/KermitSlicer/repo`
+(`git pull` refuses there, so fetch and reset): `git fetch --depth 1 origin <branch> && git reset
+--hard FETCH_HEAD && kermit-server/deploy/sv-app1/deploy.sh`.
 It builds the release in its own venv, switches `current`, restarts and health-checks, and rolls
 back if the check fails.
 
