@@ -345,6 +345,15 @@ void Session::cancel_browser_sign_in()
     m_ps_done = nullptr;
 }
 
+void Session::shutdown()
+{
+    cancel_browser_sign_in();
+    leave_project();
+    m_tick.Stop();
+    m_reconnect.Stop();
+    m_socket->close();
+}
+
 void Session::sign_out()
 {
     leave_project();

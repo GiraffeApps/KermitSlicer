@@ -93,6 +93,9 @@ public:
     // Opens the browser on the sign-in in progress again, for when the first tab was closed or lost.
     void reopen_browser_sign_in() const;
     void sign_out();
+    // Leaves the project and stops every timer and the socket. Called when the main window closes, so
+    // nothing fires into the plater after it is gone.
+    void shutdown();
     // Shows the signed-in account, or the sign-in prompt, in the account row of the Home page.
     void publish_account() const;
 

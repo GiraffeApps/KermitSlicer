@@ -150,6 +150,12 @@ void Updater::start()
     m_timer->Start(FIRST_CHECK_MS, wxTIMER_ONE_SHOT);
 }
 
+void Updater::stop()
+{
+    if (m_timer)
+        m_timer->Stop();
+}
+
 void Updater::check(bool by_user)
 {
     if (!by_user && wxGetApp().app_config->get(CONFIG_SECTION, "auto_update") == "0")
