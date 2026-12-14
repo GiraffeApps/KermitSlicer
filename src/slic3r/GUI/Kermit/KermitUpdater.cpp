@@ -4,7 +4,7 @@
 
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/Semver.hpp"
-#include "libslic3r/libslic3r_version.h"
+#include "libslic3r_version.h"
 #include "slic3r/GUI/GUI_App.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/MainFrame.hpp"
