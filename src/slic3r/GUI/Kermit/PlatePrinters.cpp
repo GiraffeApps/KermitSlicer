@@ -13,6 +13,7 @@
 #include "slic3r/GUI/CameraUtils.hpp"
 #include "slic3r/GUI/format.hpp"
 #include "slic3r/GUI/GLCanvas3D.hpp"
+#include "slic3r/GUI/GUI.hpp"
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/GLTexture.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
@@ -27,6 +28,7 @@
 #include "slic3r/GUI/Widgets/Label.hpp"
 #include "libslic3r/Utils.hpp"
 
+#include <glad/gl.h>
 #include <imgui/imgui.h>
 
 #include <boost/filesystem/operations.hpp>
@@ -168,6 +170,8 @@ bool PlatePrinters::switch_to(const PlatePrinter& printer)
         return true;
 
     ++m_switching;
+    // Size the plates for the printer about to be selected, so that the plates are laid out once, around its bed.
+    size_plates(printer);
     PhysicalPrinterCollection& physical = bundle.physical_printers;
     if (!printer.physical.empty() && physical.find_printer(PhysicalPrinter::get_short_name(printer.physical)) != nullptr)
         physical.select_printer(printer.physical);
@@ -298,7 +302,19 @@ void PlatePrinters::refresh()
                 plates.get_plate(i)->set_printer({}, {});
     }
 
+    if (size_plates(sel)) {
+        plates.apply_plate_size_overrides();
+        // The bed graphic goes to the current plate, which may have moved.
+        p->set_bed_shape();
+    }
+    if (GLCanvas3D* canvas = p->get_view3D_canvas3D())
+        canvas->set_as_dirty();
+}
+
+bool PlatePrinters::size_plates(const PlatePrinter& sel)
+{
     // A plate for a printer with another bed takes that bed's size; the others take the selected printer's bed.
+    PartPlateList&     plates  = plater()->get_partplate_list();
     const BoundingBoxf sel_bed = bed_of(sel.preset);
     bool               changed = false;
     for (int i = 0; i < plates.get_plate_count(); ++i) {
@@ -311,10 +327,7 @@ void PlatePrinters::refresh()
         }
         changed |= plates.set_plate_size_override(i, size.x(), size.y());
     }
-    if (changed)
-        plates.apply_plate_size_overrides();
-    if (GLCanvas3D* canvas = p->get_view3D_canvas3D())
-        canvas->set_as_dirty();
+    return changed;
 }
 
 void PlatePrinters::show_menu(int plate_index)
@@ -363,8 +376,9 @@ void PlatePrinters::show_menu(int plate_index)
 
 bool PlatePrinters::card_rect(const PartPlate& plate, double aspect, double& x0, double& y0, double& x1, double& y1)
 {
-    const BoundingBoxf3& bb    = plate.get_bounding_box();
-    const double         width = std::clamp(bb.size().x() * 0.32, 40., 90.);
+    // get_bounding_box() isn't const, though it only reads.
+    const BoundingBoxf3& bb    = const_cast<PartPlate&>(plate).get_bounding_box();
+    const double         width = std::clamp(bb.size().x() * 0.4, 45., 120.);
     if (bb.size().x() < width + 2 * CARD_MARGIN || bb.size().y() < width / aspect + 2 * CARD_MARGIN)
         return false;
     x0 = bb.min.x() + CARD_MARGIN;
@@ -413,7 +427,7 @@ GLTexture* PlatePrinters::card_texture(const PlatePrinter& printer)
         // The name, on up to two lines, then what it is when the name is a physical printer's.
         const wxColour text = dark ? wxColour(240, 240, 240) : wxColour(40, 40, 40);
         const double   tx   = left + photo + 18, tw = CARD_W - tx - 16;
-        wxFont         bold = Label::sysFont(26, true);
+        wxFont         bold = Label::sysFont(34, true);
         gc->SetFont(bold, text);
         std::vector<wxString> lines;
         wxString              line;
@@ -432,15 +446,15 @@ GLTexture* PlatePrinters::card_texture(const PlatePrinter& printer)
             lines.resize(2);
             lines.back() += wxString::FromUTF8("\xE2\x80\xA6");
         }
-        double y = lines.size() == 1 ? 34 : 20;
+        double y = lines.size() == 1 ? (printer.physical.empty() ? 46 : 30) : 16;
         for (const wxString& l : lines) {
             gc->DrawText(l, tx, y);
-            y += 36;
+            y += 46;
         }
         if (!printer.physical.empty()) {
-            wxFont small = Label::sysFont(18, false);
+            wxFont small = Label::sysFont(22, false);
             gc->SetFont(small, dark ? wxColour(180, 180, 180) : wxColour(110, 110, 110));
-            gc->DrawText(from_u8(printer.preset), tx, std::max(y + 4, 96.));
+            gc->DrawText(from_u8(printer.preset), tx, std::min(y + 2, double(CARD_H - 36)));
         }
     }
 

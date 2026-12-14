@@ -78,6 +78,8 @@ private:
     GLTexture*  card_texture(const PlatePrinter& printer);
 
     bool switch_to(const PlatePrinter& printer);
+    // Gives each plate the bed size of its printer, as it looks with `sel` selected. Returns whether a size changed.
+    bool size_plates(const PlatePrinter& sel);
     // Gives every plate that uses the sidebar's printer that printer explicitly, before one plate changes.
     void pin_all();
     void show_menu(int plate_index);

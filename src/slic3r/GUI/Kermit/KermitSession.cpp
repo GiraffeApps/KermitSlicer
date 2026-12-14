@@ -788,6 +788,8 @@ void Session::download_and_load(int version, std::function<void()> then)
         // load leaves the project's name alone, so it is named after the file here.
         p->load_project(from_path(path), "<silence>");
         p->set_project_filename(from_path(path));
+        // The download is a temporary copy, deleted below: it is not a project to open again from Recent.
+        wxGetApp().mainframe->remove_recent_project(size_t(-1), from_path(path));
         --m_applying_remote;
         m_project.file_version = version;
         apply_plate_records(Json::array()); // positions are re-read below
