@@ -20,8 +20,10 @@ class Settings:
     jwt_secret: str
     db_path: str = "./data/kermit.db"
     data_dir: str = "./data/files"
+    updates_dir: str = "./data/updates"
     dev: bool = False
     allow_registration: bool = True
+    allow_password_login: bool = True
     max_file_mb: int = 200
     host: str = "0.0.0.0"
     port: int = 8787
@@ -48,8 +50,10 @@ class Settings:
             jwt_secret=secret,
             db_path=os.environ.get("KERMIT_DB", "./data/kermit.db"),
             data_dir=os.environ.get("KERMIT_DATA_DIR", "./data/files"),
+            updates_dir=os.environ.get("KERMIT_UPDATES_DIR", "./data/updates"),
             dev=dev,
             allow_registration=_env_bool("KERMIT_ALLOW_REGISTRATION", True),
+            allow_password_login=_env_bool("KERMIT_PASSWORD_LOGIN", True),
             max_file_mb=int(os.environ.get("KERMIT_MAX_FILE_MB", "200")),
             host=os.environ.get("KERMIT_HOST", "0.0.0.0"),
             port=int(os.environ.get("KERMIT_PORT", "8787")),

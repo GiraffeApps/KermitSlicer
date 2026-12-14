@@ -32,6 +32,8 @@ set "repeat_error=if not ^!errorlevel^! == 0 exit /b ^!errorlevel^!"
 set "error_check=if not ^!errorlevel^! == 0 (set rc=^!errorlevel^!& goto :die)"
 
 set VSWHERE="%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
+REM vswhere -products * also lists products without a C++ toolset, such as SQL Server Management
+REM Studio, so every lookup below asks for the MSVC x64/x86 tools.
 
 REM ===========================================================================
 REM  Command line options
@@ -1130,7 +1132,7 @@ REM echo_var <variable>
 	)
 
 	echo Detecting Visual Studio version using vswhere...
-	for /f "tokens=1 delims=." %%i in ('%VSWHERE% -nologo -products * -latest -property catalog_productDisplayVersion') do (
+	for /f "tokens=1 delims=." %%i in ('%VSWHERE% -nologo -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -latest -property catalog_productDisplayVersion') do (
 		set "VS_MAJOR=%%i"
 		goto :version_found
 	)
@@ -1185,7 +1187,7 @@ REM echo_var <variable>
 		exit /b 0
 	)
 
-	for /f "tokens=*" %%i in ('%VSWHERE% -nologo -products * -latest -property resolvedInstallationPath') do (
+	for /f "tokens=*" %%i in ('%VSWHERE% -nologo -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -latest -property resolvedInstallationPath') do (
 		set "VS_PATH=%%i"
 		goto :vs_path_found
 	)
@@ -1225,7 +1227,7 @@ REM so a standalone LLVM already there shadows it. Name a full path.
 	set "found="
 	%VSWHERE% -nologo >nul 2>nul
 	if !errorlevel! == 0 (
-		for /f "tokens=*" %%i in ('%VSWHERE% -nologo -products * -latest -property resolvedInstallationPath') do (
+		for /f "tokens=*" %%i in ('%VSWHERE% -nologo -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -latest -property resolvedInstallationPath') do (
 			if exist "%%i\VC\Tools\Llvm\!llvm_host!\bin\clang-cl.exe" (
 				set "found=%%i\VC\Tools\Llvm\!llvm_host!\bin\clang-cl.exe"
 			)

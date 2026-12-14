@@ -14,7 +14,9 @@ kermit_server/
   db.py           SQLite schema and queries
   auth.py         bcrypt, JWT, username rules, failed-login limiter
   printsphere.py  PrintSphere OAuth client and pending sign-ins (isolated adapter)
+  sso.py          office SSO through a dashboard session cookie (WZMH Workspace Dashboard)
   config.py       settings from the environment
+  updates.py      slicer installers for auto-update, and the publish command
 ```
 
 ## Configuration
@@ -27,13 +29,23 @@ kermit_server/
 | `KERMIT_DATA_DIR` | `./data/files` | Directory for project files. |
 | `KERMIT_HOST` | `0.0.0.0` | Listen address. |
 | `KERMIT_PORT` | `8787` | Listen port. |
+| `KERMIT_PASSWORD_LOGIN` | `1` | `0` turns off username and password sign-in (and registration), leaving SSO or PrintSphere. |
 | `KERMIT_ALLOW_REGISTRATION` | `1` | `0` disables `POST /api/auth/register` (existing and PrintSphere users can still sign in). |
 | `KERMIT_MAX_FILE_MB` | `200` | Largest accepted project file. |
+| `KERMIT_UPDATES_DIR` | `./data/updates` | Slicer installers handed out to clients (see Slicer updates). |
 | `KERMIT_FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies whose `X-Forwarded-For` is trusted (uvicorn `forwarded_allow_ips`). Set it to your reverse proxy's address, or `*` if the server is reachable only through the proxy. |
 | `PRINTSPHERE_URL` | (unset) | Base URL of the PrintSphere instance, for example `https://printsphere.ca`. |
 | `PRINTSPHERE_CLIENT_ID` | (unset) | OAuth client id kermit-server is registered under at PrintSphere. |
 | `PRINTSPHERE_CLIENT_SECRET` | (unset) | That client's secret. Keep it out of version control. |
 | `KERMIT_PUBLIC_URL` | (unset) | The address clients reach this server at, for example `https://kermit.example.com`. Sign-in links and the OAuth redirect URI are built from it; register `{KERMIT_PUBLIC_URL}/api/auth/printsphere/callback` as the client's redirect URI at PrintSphere. |
+
+| `KERMIT_SSO_VERIFY_URL` | (unset) | The SSO dashboard's token check, for example `http://127.0.0.1:3006/api/auth/verify`. |
+| `KERMIT_SSO_LOGIN_URL` | (unset) | The dashboard page that signs a browser in; it gets `?return_to=`. |
+| `KERMIT_SSO_COOKIE` | `wzmh_sso_token` | The dashboard's session cookie. |
+| `KERMIT_SSO_NAME` | `WZMH` | Shown on the slicer's sign-in button. |
+| `KERMIT_SSO_EMAIL_DOMAINS` | (any) | Comma-separated email domains. A project owner can add someone by SSO email before they have signed in; their account is created then and taken over at their first sign-in. With one domain, a bare name such as `jdoe` means `jdoe@<domain>`. |
+
+SSO sign-in is enabled when `KERMIT_SSO_VERIFY_URL`, `KERMIT_SSO_LOGIN_URL` and `KERMIT_PUBLIC_URL` are set. The server must be served on the dashboard's domain so the browser sends it the dashboard's cookie (see `kermit_server/sso.py`).
 
 PrintSphere sign-in is enabled only when all four of these variables are set. Started sign-ins are kept in memory for 10 minutes, so a restart cancels the ones in
 progress, and with several server processes the slicer's poll must reach the one that started it.
@@ -144,3 +156,67 @@ to reach the container's port, which the `127.0.0.1` port binding ensures.
   `preview` frames close the socket (1008, or 1009 for size). Malformed ops are answered with
   `nack`. Unknown frame types are ignored. Idle sockets close with 4408; a client whose outgoing queue overflows is
   dropped with 1013.
+
+## Slicer updates
+
+KermitSlicer checks the server it signs in to for a newer version shortly after it starts and every
+four hours. A newer installer is downloaded in the background and its SHA-256 checked against the
+manifest. On Windows it then installs silently, per user, when KermitSlicer closes (or straight
+away from the notification's "Restart and install now" link) and KermitSlicer starts again. On
+other platforms the user is pointed at the downloaded installer.
+
+Publish a release from the server's shell, inside the container when using Docker:
+
+```bash
+python -m kermit_server.updates publish --platform windows-x64 --version 2.6.1 \
+    --notes "What changed" KermitSlicer_Windows_Installer_V2.6.1_x64.exe
+python -m kermit_server.updates show
+```
+
+`--version` must be the version the installer installs (`SoftFever_VERSION` in `version.inc`): a
+client installs it only when it is newer than its own. Publishing copies the installer next to a
+`manifest.json` under `KERMIT_UPDATES_DIR/<platform>/` and removes the previous installer. Platforms
+are `windows-x64`, `windows-arm64`, `macos-arm64`, `macos-x64` and `linux-x64`.
+
+`GET /api/updates/<platform>` returns the manifest (`version`, `file`, `sha256`, `size`, `notes`,
+`published`, `url`) and `GET /api/updates/<platform>/files/<file>` the installer.
+`GET /api/updates/<platform>/latest` serves the current installer under a link that never changes,
+for sharing with new users (for the office: `http://apps.wzmh.com/kermit/api/updates/windows-x64/latest`). Neither needs a
+sign-in, because a client checks before anyone has signed in. Serve the server over https: the
+client checks the certificate of an https server, and the checksum only proves the file matches
+what this server published.
+
+## Deploying on SV-APP1 (WZMH office)
+
+`deploy/sv-app1/` holds what the office server needs. kermit-server runs as the `service` user
+under systemd (not Docker), on `127.0.0.1:3070`, behind the nginx that serves `apps.wzmh.com`, at
+`http://apps.wzmh.com/kermit`. Sign-in goes through the WZMH Workspace Dashboard: KermitSlicer
+opens a link to `/kermit/api/auth/sso/go/...` in the browser, which carries the dashboard's
+`wzmh_sso_token` cookie, kermit-server checks it with the dashboard's `/api/auth/verify` over
+loopback, and the user confirms the code KermitSlicer shows. Accounts are keyed by email.
+
+One-time setup, with sudo:
+
+1. `~/KermitSlicer/.env` from `env.example`, with a fresh `KERMIT_JWT_SECRET`, mode 600.
+2. `kermit-server.service` into `/etc/systemd/system/`, then `systemctl enable kermit-server`.
+3. `nginx-map.conf` into `/etc/nginx/conf.d/`, the `location` blocks of `nginx-location.conf` into
+   the `apps.wzmh.com` site above its catch-all, then `nginx -t` and a reload.
+4. A sudoers line letting `service` run `systemctl restart kermit-server`.
+
+Each deploy after that, as `service`, in the deploy-only shallow checkout `~/KermitSlicer/repo`
+(`git pull` refuses there, so fetch and reset): `git fetch --depth 1 origin <branch> && git reset
+--hard FETCH_HEAD && kermit-server/deploy/sv-app1/deploy.sh`.
+It builds the release in its own venv, switches `current`, restarts and health-checks, and rolls
+back if the check fails.
+
+Build KermitSlicer for the office with `-DKERMIT_DEFAULT_SERVER=http://apps.wzmh.com/kermit` so a
+new install finds the server, and publish each installer as `service` with the server's settings:
+
+```bash
+set -a; . ~/KermitSlicer/.env; set +a
+cd ~/KermitSlicer/current && .venv/bin/python -m kermit_server.updates publish \
+    --platform windows-x64 --version 2.6.1 --notes "..." /path/to/KermitSlicer_Windows_Installer_V2.6.1_x64.exe
+```
+
+The office network serves plain http, so tokens and installers cross the LAN unencrypted; the
+installer's SHA-256 only proves it matches what the server published.

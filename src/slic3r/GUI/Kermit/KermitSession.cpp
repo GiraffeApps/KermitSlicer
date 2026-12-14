@@ -39,8 +39,14 @@
 #include <boost/filesystem/operations.hpp>
 #include <boost/format.hpp>
 #include <boost/log/trivial.hpp>
+#include <thread>
 #include <wx/secretstore.h>
 #include <wx/utils.h>
+
+#ifdef _WIN32
+#include <objbase.h>
+#include <shellapi.h>
+#endif
 
 namespace Slic3r { namespace GUI { namespace Kermit {
 
@@ -204,11 +210,12 @@ Session::Session() : m_socket(std::make_unique<Socket>())
         if (m_ps_login_id.empty())
             return;
         Json body = {{"login_id", m_ps_login_id}, {"poll_secret", m_ps_poll_secret}};
-        m_ps_api.post("/api/auth/printsphere/poll", body, [this, generation = m_ps_generation](const Reply& r) {
+        m_ps_api.post("/api/auth/" + m_ps_provider + "/poll", body, [this, generation = m_ps_generation](const Reply& r) {
             if (m_ps_login_id.empty() || generation != m_ps_generation)
                 return;
             if (r.status == 202)
                 return;
+            BOOST_LOG_TRIVIAL(info) << "Kermit sign-in: finished, HTTP " << r.status << (r.ok ? "" : " " + r.error);
             m_printsphere_poll.Stop();
             m_ps_login_id.clear();
             auto done = std::move(m_ps_done);
@@ -305,33 +312,81 @@ void Session::sign_in(const std::string& server, const std::string& username, co
     });
 }
 
-void Session::sign_in_printsphere(const std::string& server, std::function<void(const std::string&)> done)
+namespace {
+
+// Opens `url` in the default browser without blocking the UI: on Windows, a browser that is
+// starting up can hold ShellExecute for half a minute, during which the sign-in must keep polling.
+void open_in_browser(const std::string& url)
 {
-    cancel_printsphere();
+    BOOST_LOG_TRIVIAL(info) << "Kermit sign-in: opening the browser";
+#ifdef _WIN32
+    std::thread([wurl = wxString::FromUTF8(url).ToStdWstring()] {
+        const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+        const auto    rc  = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", wurl.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
+        if (rc <= 32)
+            BOOST_LOG_TRIVIAL(error) << "Kermit sign-in: could not open the browser (" << rc << ")";
+        if (SUCCEEDED(com))
+            CoUninitialize();
+    }).detach();
+#else
+    if (!wxLaunchDefaultBrowser(wxString::FromUTF8(url)))
+        BOOST_LOG_TRIVIAL(error) << "Kermit sign-in: could not open the browser";
+#endif
+}
+
+} // namespace
+
+void Session::reopen_browser_sign_in() const
+{
+    if (!m_ps_login_id.empty() && !m_ps_url.empty())
+        open_in_browser(m_ps_url);
+}
+
+void Session::sign_in_browser(const std::string& server, const std::string& provider,
+                              std::function<void(const std::string&)> on_code, std::function<void(const std::string&)> done)
+{
+    cancel_browser_sign_in();
     m_ps_api.set_server(server);
     m_ps_api.set_token({});
+    m_ps_provider = provider;
     const int generation = ++m_ps_generation;
-    m_ps_api.post("/api/auth/printsphere/start", Json::object(), [this, generation, done](const Reply& r) {
+    m_ps_api.post("/api/auth/" + provider + "/start", Json::object(), [this, generation, on_code, done](const Reply& r) {
         if (generation != m_ps_generation)
             return; // cancelled while the request was out
         if (!r.ok) {
-            done(r.status == 404 ? _u8L("This server does not offer PrintSphere sign-in.") : r.error);
+            BOOST_LOG_TRIVIAL(warning) << "Kermit sign-in: start failed: " << r.status << " " << r.error;
+            done(r.status == 404 ? _u8L("This server does not offer this sign-in.") : r.error);
             return;
         }
+        BOOST_LOG_TRIVIAL(info) << "Kermit sign-in: started with " << m_ps_provider;
         m_ps_login_id    = json_str(r.body, "login_id");
         m_ps_poll_secret = json_str(r.body, "poll_secret");
+        m_ps_url         = json_str(r.body, "url");
         m_ps_done        = done;
-        wxLaunchDefaultBrowser(wxString::FromUTF8(json_str(r.body, "url")));
+        if (on_code)
+            on_code(json_str(r.body, "code"));
         m_printsphere_poll.Start(1500);
+        open_in_browser(m_ps_url);
     });
 }
 
-void Session::cancel_printsphere()
+void Session::cancel_browser_sign_in()
 {
+    if (!m_ps_login_id.empty())
+        BOOST_LOG_TRIVIAL(info) << "Kermit sign-in: cancelled";
     ++m_ps_generation;
     m_printsphere_poll.Stop();
     m_ps_login_id.clear();
     m_ps_done = nullptr;
+}
+
+void Session::shutdown()
+{
+    cancel_browser_sign_in();
+    leave_project();
+    m_tick.Stop();
+    m_reconnect.Stop();
+    m_socket->close();
 }
 
 void Session::sign_out()

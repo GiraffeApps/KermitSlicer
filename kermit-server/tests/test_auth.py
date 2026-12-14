@@ -6,7 +6,8 @@ from .conftest import PASSWORD, register
 def test_health_and_providers(client):
     assert client.get("/api/health").json()["ok"] is True
     assert client.get("/api/auth/providers").json() == {
-        "password": True, "printsphere": {"enabled": False, "name": "PrintSphere"}}
+        "password": True, "printsphere": {"enabled": False, "name": "PrintSphere"},
+        "sso": {"enabled": False, "name": ""}}
 
 
 def test_register_login_me(client):

@@ -10,6 +10,7 @@ import secrets
 import sqlite3
 from contextlib import asynccontextmanager
 from typing import Literal, Optional
+from urllib.parse import parse_qs
 
 from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket
 from fastapi.exceptions import RequestValidationError
@@ -17,7 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, printsphere
+from . import __version__, printsphere, sso, updates
 from .auth import (MIN_PASSWORD, LoginLimiter, check_password, hash_password, make_token, token_user_id,
                    valid_username)
 from .config import Settings
@@ -114,6 +115,16 @@ def _page(title: str, message: str, status: int) -> HTMLResponse:
         f"<body><h1>{title}</h1><p>{message}</p></body></html>"))
 
 
+def _confirm_page(title: str, lines: list[str], action: str, nonce: str, button: str) -> HTMLResponse:
+    """A page with a single confirm button that POSTs `nonce` to `action`."""
+    body = "".join(f"<p>{html.escape(line)}</p>" for line in lines)
+    page = _page(title, "", 200).body.decode().replace("<p></p>", body + (
+        f"<form method=\"post\" action=\"{html.escape(action)}\">"
+        f"<input type=\"hidden\" name=\"nonce\" value=\"{html.escape(nonce)}\">"
+        f"<button type=\"submit\" style=\"font-size:1rem;padding:.5rem 1.5rem\">{html.escape(button)}</button></form>"))
+    return HTMLResponse(page, headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY"})
+
+
 def _sanitize_username(name: str) -> str:
     name = re.sub(r"[^A-Za-z0-9_.-]", "_", name.split("@")[0] if "@" in name else name)[:32]
     return name if len(name) >= 3 else (name + "___")[:3]
@@ -138,6 +149,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings, app.state.db, app.state.hub, app.state.limiter = settings, db, hub, limiter
     app.state.pending_logins = pending_logins
     app.state.printsphere_transport = None  # tests put an httpx transport here to stand in for PrintSphere
+    app.state.sso_transport = None          # and here for the SSO dashboard
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_request: Request, exc: RequestValidationError):
@@ -187,11 +199,39 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/auth/providers")
     async def providers():
-        return {"password": True, "printsphere": {"enabled": printsphere.enabled(), "name": "PrintSphere"}}
+        sso_config = sso.SsoConfig.from_env()
+        return {"password": settings.allow_password_login,
+                "printsphere": {"enabled": printsphere.enabled(), "name": "PrintSphere"},
+                "sso": {"enabled": sso_config is not None, "name": sso_config.name if sso_config else ""}}
+
+    # -- slicer updates (no sign-in: the slicer checks before anyone signs in) --
+    @app.get("/api/updates/{platform}")
+    async def update_manifest(platform: str):
+        data = updates.manifest(settings.updates_dir, platform)
+        if data is None:
+            raise _bad(404, "no update published for this platform")
+        return {**data, "url": f"/api/updates/{platform}/files/{data['file']}"}
+
+    @app.get("/api/updates/{platform}/latest")
+    async def update_latest(platform: str):
+        """The current installer under a link that stays the same across releases, for sharing."""
+        data = updates.manifest(settings.updates_dir, platform)
+        if data is None:
+            raise _bad(404, "no update published for this platform")
+        return FileResponse(os.path.join(settings.updates_dir, platform, data["file"]),
+                            media_type="application/octet-stream", filename=data["file"],
+                            headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/updates/{platform}/files/{file_name}")
+    async def update_file(platform: str, file_name: str):
+        path = updates.installer_path(settings.updates_dir, platform, file_name)
+        if path is None:
+            raise _bad(404, "no such installer")
+        return FileResponse(path, media_type="application/octet-stream", filename=file_name)
 
     @app.post("/api/auth/register")
     async def register(body: RegisterIn):
-        if not settings.allow_registration:
+        if not settings.allow_registration or not settings.allow_password_login:
             raise _bad(403, "registration is disabled")
         if not valid_username(body.username):
             raise _bad(400, "username must be 3-32 characters of letters, digits, '_', '.' or '-'")
@@ -208,6 +248,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/auth/login")
     async def login(body: LoginIn, request: Request):
+        if not settings.allow_password_login:
+            raise _bad(403, "password sign-in is disabled; use single sign-on")
         ip = client_ip(request)
         if limiter.blocked(body.username, ip):
             raise _bad(429, "too many failed logins, try again later")
@@ -235,13 +277,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/auth/printsphere/start")
     async def printsphere_start(request: Request):
         config = printsphere_config()
-        ip = client_ip(request)
-        if start_limiter.blocked(PS_START_KEY, ip):
-            raise _bad(429, "too many sign-in attempts, try again later")
-        start_limiter.failed(PS_START_KEY, ip)  # counts every start
-        login = pending_logins.start()
-        if login is None:
-            raise _bad(503, "too many sign-ins in progress, try again later")
+        login = start_login(request)
         return {"login_id": login.login_id, "poll_secret": login.poll_secret,
                 "url": f"{config.public_url}/api/auth/printsphere/go/{login.login_id}",
                 "expires_in": int(pending_logins.ttl)}
@@ -312,8 +348,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             name, n = base[:32 - len(suffix)] + suffix, n + 1
         return db.create_user(name, display, None, provider="printsphere", external_id=ps_user.sub)
 
-    @app.post("/api/auth/printsphere/poll")
-    async def printsphere_poll(body: PollIn):
+    def poll_result(body: PollIn):
         login = pending_logins.get(body.login_id)
         if login is None or not secrets.compare_digest(login.poll_secret, body.poll_secret):
             return JSONResponse(status_code=410, content={"detail": "sign-in expired or unknown; start again"})
@@ -324,6 +359,109 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             pending_logins.pop(login.login_id)
             return JSONResponse(status_code=410, content={"detail": login.error})
         return JSONResponse(status_code=202, content={"status": "pending"})
+
+    @app.post("/api/auth/printsphere/poll")
+    async def printsphere_poll(body: PollIn):
+        return poll_result(body)
+
+    def start_login(request: Request):
+        ip = client_ip(request)
+        if start_limiter.blocked(PS_START_KEY, ip):
+            raise _bad(429, "too many sign-in attempts, try again later")
+        start_limiter.failed(PS_START_KEY, ip)  # counts every start
+        login = pending_logins.start()
+        if login is None:
+            raise _bad(503, "too many sign-ins in progress, try again later")
+        return login
+
+    # -- office SSO (see sso.py) -------------------------------------------
+    def sso_config() -> sso.SsoConfig:
+        config = sso.SsoConfig.from_env()
+        if config is None:
+            raise _bad(404, "SSO sign-in is not enabled")
+        return config
+
+    @app.post("/api/auth/sso/start")
+    async def sso_start(request: Request):
+        config = sso_config()
+        login = start_login(request)
+        login.code = sso.confirm_code()
+        return {"login_id": login.login_id, "poll_secret": login.poll_secret, "code": login.code,
+                "url": f"{config.public_url}/api/auth/sso/go/{login.login_id}",
+                "expires_in": int(pending_logins.ttl)}
+
+    async def sso_browser_user(config: sso.SsoConfig, request: Request) -> sso.SsoUser | None:
+        token = request.cookies.get(config.cookie, "")
+        try:
+            return await sso.verify(config, token, transport=app.state.sso_transport) if token else None
+        except sso.SsoError as e:
+            raise _bad(502, str(e))
+
+    def sso_login_or_page(login_id: str) -> "printsphere.PendingLogin | HTMLResponse":
+        login = pending_logins.get(login_id)
+        if login is None or login.code is None:
+            return _page("Sign-in expired", "This sign-in link has expired. Start the sign-in again from the slicer.", 410)
+        if login.status != "pending":
+            return _page("Link already used", "This sign-in was already completed. Start the sign-in again from the slicer.", 409)
+        return login
+
+    @app.get("/api/auth/sso/go/{login_id}")
+    async def sso_go(request: Request, login_id: str, tried: int = 0):
+        config = sso_config()
+        login = sso_login_or_page(login_id)
+        if isinstance(login, HTMLResponse):
+            return login
+        user = await sso_browser_user(config, request)
+        if user is None:
+            if tried:
+                # Back from the dashboard and still no session: its cookie does not reach this server.
+                return _page("Sign-in failed", f"{config.name} sign-in did not reach KermitSlicer. Sign in on the "
+                                               f"{config.name} dashboard first, then start the sign-in again from the slicer.", 400)
+            return RedirectResponse(config.login_redirect(f"{config.public_url}/api/auth/sso/go/{login_id}?tried=1"),
+                                    status_code=302)
+        login.browser_nonce = secrets.token_urlsafe(24)
+        return _confirm_page("Sign in to KermitSlicer",
+                             [f"Sign in to KermitSlicer as {user.name} ({user.email})?",
+                              f"Check that KermitSlicer shows the code {login.code}. If it doesn't, or you did not "
+                              f"just start a sign-in, close this tab."],
+                             f"{config.public_url}/api/auth/sso/go/{login_id}", login.browser_nonce, "Sign in")
+
+    @app.post("/api/auth/sso/go/{login_id}")
+    async def sso_confirm(request: Request, login_id: str):
+        config = sso_config()
+        login = sso_login_or_page(login_id)
+        if isinstance(login, HTMLResponse):
+            return login
+        form = (await request.body()).decode("utf-8", "replace")
+        nonce = (parse_qs(form).get("nonce") or [""])[0]
+        if login.browser_nonce is None or not secrets.compare_digest(nonce, login.browser_nonce):
+            return _page("Sign-in failed", "This confirmation is out of date. Start the sign-in again from the slicer.", 400)
+        user = await sso_browser_user(config, request)
+        if user is None:
+            return _page("Sign-in failed", f"You are no longer signed in to {config.name}. "
+                                           "Start the sign-in again from the slicer.", 400)
+        kermit_user = link_sso_user(user)
+        login.status, login.result = "ok", auth_result(kermit_user)
+        return _page("Signed in", f"Signed in to KermitSlicer as {kermit_user['display_name']}. "
+                                  "You can close this tab and return to the slicer.", 200)
+
+    def link_sso_user(sso_user: sso.SsoUser) -> dict:
+        display = sso_user.name[:64]
+        user = db.get_user_by_external("sso", sso_user.email)
+        if user:
+            if user["display_name"] != display:
+                user = db.update_user_display_name(user["id"], display)
+            return user
+        base = _sanitize_username(sso_user.email)
+        name, n = base, 2
+        while db.username_taken(name):
+            suffix = f"-{n}"
+            name, n = base[:32 - len(suffix)] + suffix, n + 1
+        return db.create_user(name, display, None, provider="sso", external_id=sso_user.email)
+
+    @app.post("/api/auth/sso/poll")
+    async def sso_poll(body: PollIn):
+        return poll_result(body)
 
     @app.get("/api/me")
     async def me(user: dict = Depends(current_user)):
@@ -365,12 +503,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"ok": True}
 
     # -- members -----------------------------------------------------------
+    def find_or_invite_user(name: str):
+        """The user an owner means by a username or an SSO email. With SSO on, an office email (or a
+        bare name in the only allowed domain) that has never signed in gets an account now, which
+        their first sign-in takes over, so colleagues can be added before they have used KermitSlicer."""
+        config = sso.SsoConfig.from_env()
+        email = name.lower() if "@" in name else None
+        if email is None and config is not None and len(config.email_domains) == 1:
+            row = db.get_user_row_by_name(name)
+            if row is not None:
+                return row
+            email = f"{name.lower()}@{config.email_domains[0]}"
+        if email is not None and config is not None:
+            existing = db.get_user_by_external("sso", email)
+            if existing is not None:
+                return db.get_user_row_by_name(existing["username"])
+            if not sso.valid_email(email) or not config.allows(email):
+                raise _bad(400, f"'{name}' is not an email address {config.name} sign-in accepts")
+            invited = link_sso_user(sso.SsoUser(email=email, name=email.split("@")[0]))
+            return db.get_user_row_by_name(invited["username"])
+        row = db.get_user_row_by_name(name)
+        if row is None:
+            raise _bad(404, "no such user")
+        return row
+
     @app.post("/api/projects/{project_id}/members")
     async def add_member(project_id: int, body: MemberIn, user: dict = Depends(current_user)):
         require(project_id, user, ("owner",))
-        row = db.get_user_row_by_name(body.username)
-        if row is None:
-            raise _bad(404, "no such user")
+        row = find_or_invite_user(body.username.strip())
         if db.get_role(project_id, row["id"]) == "owner":
             raise _bad(400, "the owner's role cannot be changed")
         db.set_member(project_id, row["id"], body.role)

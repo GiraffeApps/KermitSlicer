@@ -8,6 +8,7 @@
 #include "GUI_App.hpp"
 #include "Kermit/KermitDialogs.hpp"
 #include "Kermit/KermitSession.hpp"
+#include "Kermit/KermitUpdater.hpp"
 #include "BBLTopbar.hpp"
 #include "Shortcuts.hpp"
 #include "DeviceCore/DevConfigUtil.h"
@@ -1157,7 +1158,8 @@ void GUI_App::post_init()
                 this->preset_updater->sync(http_url, language, network_ver, sys_preset ? preset_bundle : nullptr);
             }
 
-            this->check_new_version_sf();
+            // KermitSlicer updates come from the KermitSlicer server, see Kermit/KermitUpdater.hpp.
+            Kermit::updater().start();
             if (!cw_showed)
                 this->check_legacy_user_filament_presets(false);
             const auto cloud_provider = get_printer_cloud_provider();
@@ -1320,6 +1322,11 @@ void GUI_App::shutdown()
     }
 
     if (m_is_recreating_gui) return;
+    // KermitSlicer: hand a downloaded update to the installer now. Its script waits for this process
+    // to end, so this needs no clean exit (OnExit tries again if this did not run).
+    Kermit::updater().install_on_exit();
+    Kermit::updater().stop();
+    Kermit::session().shutdown();
     stop_http_server();
     set_closing(true);
     Slic3r::PluginManager::instance().set_shutting_down();
@@ -2946,6 +2953,8 @@ bool GUI_App::OnInit()
 
 int GUI_App::OnExit()
 {
+    // KermitSlicer: hands a downloaded update to the installer, which waits for this process to end.
+    Kermit::updater().install_on_exit();
     destroy_automation();
     stop_http_server();
     stop_sync_user_preset();
@@ -6772,6 +6781,10 @@ void maybe_attach_updater_signature(Http& http, const std::string& canonical_que
 
 void GUI_App::check_new_version_sf(bool show_tips, int by_user)
 {
+    // KermitSlicer: "Check for updates" asks the KermitSlicer server instead of OrcaSlicer's releases.
+    Kermit::updater().check(by_user != 0);
+    return;
+
     AppConfig* app_config = wxGetApp().app_config;
     bool       check_stable_only = app_config->get_bool("check_stable_update_only");
     auto version_check_url = app_config->version_check_url();

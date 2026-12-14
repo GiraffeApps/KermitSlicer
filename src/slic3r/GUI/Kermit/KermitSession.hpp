@@ -105,10 +105,18 @@ public:
     void restore();
     void sign_in(const std::string& server, const std::string& username, const std::string& password, bool create_account,
                  std::function<void(const std::string& error)> done);
-    // Starts PrintSphere sign-in in the browser and polls until it completes, fails or is cancelled.
-    void sign_in_printsphere(const std::string& server, std::function<void(const std::string& error)> done);
-    void cancel_printsphere();
+    // Starts a sign-in in the browser and polls until it completes, fails or is cancelled. `provider` is
+    // the server's sign-in route: "printsphere" or "sso" (the office single sign-on). `on_code` gets the
+    // code the browser asks the user to compare, for providers that show one.
+    void sign_in_browser(const std::string& server, const std::string& provider,
+                         std::function<void(const std::string& code)> on_code, std::function<void(const std::string& error)> done);
+    void cancel_browser_sign_in();
+    // Opens the browser on the sign-in in progress again, for when the first tab was closed or lost.
+    void reopen_browser_sign_in() const;
     void sign_out();
+    // Leaves the project and stops every timer and the socket. Called when the main window closes, so
+    // nothing fires into the plater after it is gone.
+    void shutdown();
     // Shows the signed-in account, or the sign-in prompt, in the account row of the Home page.
     void publish_account() const;
 
@@ -190,9 +198,10 @@ private:
     wxTimer                     m_tick;
     wxTimer                     m_reconnect;
     wxTimer                     m_printsphere_poll;
-    Api                         m_ps_api; // the server a PrintSphere sign-in in progress talks to
+    Api                         m_ps_api; // the server a browser sign-in in progress talks to
+    std::string                 m_ps_provider;
     int                         m_ps_generation = 0;
-    std::string                 m_ps_login_id, m_ps_poll_secret;
+    std::string                 m_ps_login_id, m_ps_poll_secret, m_ps_url;
     std::function<void(const std::string&)> m_ps_done;
 
     // Baseline of what everyone already has.

@@ -13,7 +13,8 @@ PASSWORD = "correct-horse"
 @pytest.fixture
 def make_client(tmp_path, monkeypatch):
     """Builds clients on one data directory; a second call simulates a server restart."""
-    for name in ("PRINTSPHERE_URL", "PRINTSPHERE_CLIENT_ID", "PRINTSPHERE_CLIENT_SECRET", "KERMIT_PUBLIC_URL"):
+    for name in ("PRINTSPHERE_URL", "PRINTSPHERE_CLIENT_ID", "PRINTSPHERE_CLIENT_SECRET", "KERMIT_PUBLIC_URL",
+                 "KERMIT_SSO_VERIFY_URL", "KERMIT_SSO_LOGIN_URL"):
         monkeypatch.delenv(name, raising=False)
     clients = []
 

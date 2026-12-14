@@ -1,0 +1,23 @@
+# systemd unit for kermit-server on SV-APP1. Install once (needs sudo):
+#   sudo cp kermit-server.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now kermit-server
+[Unit]
+Description=KermitSlicer collaboration server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=service
+Group=service
+WorkingDirectory=/home/service/KermitSlicer/current
+EnvironmentFile=/home/service/KermitSlicer/.env
+ExecStart=/home/service/KermitSlicer/current/.venv/bin/python -m kermit_server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/service/KermitSlicer/data
+
+[Install]
+WantedBy=multi-user.target
