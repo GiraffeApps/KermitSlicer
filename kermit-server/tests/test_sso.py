@@ -121,3 +121,48 @@ def test_password_login_can_be_disabled(make_client):
     assert c.post("/api/auth/login", json={"username": "abc", "password": "x" * 10}).status_code == 403
     assert c.post("/api/auth/register", json={"username": "abc", "password": "x" * 10}).status_code == 403
     assert c.get("/api/auth/providers").json()["password"] is False
+
+
+def signed_in_owner(c):
+    data = start(c)
+    c.cookies.set("wzmh_sso_token", "good")
+    r = c.get(go_path(data))
+    c.post(go_path(data), data={"nonce": nonce_from(r.text)})
+    result = poll(c, data).json()
+    return {"Authorization": f"Bearer {result['token']}"}
+
+
+def test_add_member_by_email_before_first_sign_in(sso_client, monkeypatch):
+    monkeypatch.setenv("KERMIT_SSO_EMAIL_DOMAINS", "wzmh.com")
+    c = sso_client
+    owner = signed_in_owner(c)
+    pid = c.post("/api/projects", json={"name": "Farm"}, headers=owner).json()["id"]
+
+    r = c.post(f"/api/projects/{pid}/members", json={"username": "SCliff-Smith@wzmh.com", "role": "editor"}, headers=owner)
+    assert r.status_code == 200, r.text
+    member_id = r.json()["user_id"]
+    # A bare name means the same person in the only allowed domain.
+    r = c.post(f"/api/projects/{pid}/members", json={"username": "scliff-smith", "role": "viewer"}, headers=owner)
+    assert r.json()["user_id"] == member_id and r.json()["role"] == "viewer"
+    # Other domains are refused.
+    r = c.post(f"/api/projects/{pid}/members", json={"username": "someone@gmail.com", "role": "editor"}, headers=owner)
+    assert r.status_code == 400
+
+    # Their first sign-in takes over the invited account and sees the project.
+    c.tokens["sam"] = {"email": "SCliff-Smith@wzmh.com", "displayName": "Sam Cliff-Smith"}
+    c.cookies.set("wzmh_sso_token", "sam")
+    data = start(c)
+    r = c.get(go_path(data))
+    c.post(go_path(data), data={"nonce": nonce_from(r.text)})
+    result = poll(c, data).json()
+    assert result["user"]["id"] == member_id and result["user"]["display_name"] == "Sam Cliff-Smith"
+    projects = c.get("/api/projects", headers={"Authorization": f"Bearer {result['token']}"}).json()
+    assert [p["id"] for p in projects] == [pid]
+
+
+def test_unknown_username_without_sso_domain(client):
+    from .conftest import make_project, register
+    owner = register(client, "owner1")
+    pid = make_project(client, owner)
+    r = client.post(f"/api/projects/{pid}/members", json={"username": "nobody", "role": "editor"}, headers=owner["headers"])
+    assert r.status_code == 404

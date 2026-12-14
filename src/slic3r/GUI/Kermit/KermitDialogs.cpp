@@ -849,7 +849,7 @@ public:
         sel_row->AddStretchSpacer();
         sel_row->Add(m_remove, 0, wxALIGN_CENTER_VERTICAL);
 
-        m_owner_panel->Add(make_label(this, _L("Add a member by username")), 0, wxBOTTOM, FromDIP(4));
+        m_owner_panel->Add(make_label(this, _L("Add a member by username or email")), 0, wxBOTTOM, FromDIP(4));
         m_owner_panel->Add(add_row, 0, wxEXPAND | wxBOTTOM, FromDIP(10));
         m_owner_panel->Add(sel_row, 0, wxEXPAND);
 

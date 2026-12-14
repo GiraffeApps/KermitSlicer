@@ -18,6 +18,7 @@ for the result as it does for PrintSphere.
 from __future__ import annotations
 
 import os
+import re
 import secrets
 from dataclasses import dataclass
 from urllib.parse import urlencode
@@ -40,6 +41,7 @@ class SsoConfig:
     public_url: str       # this server as the browser reaches it, e.g. http://apps.wzmh.com/kermit
     cookie: str = "wzmh_sso_token"
     name: str = "WZMH"
+    email_domains: tuple[str, ...] = ()  # owners may add people from these domains before they sign in; empty = any
     timeout: float = 10.0
 
     @classmethod
@@ -51,7 +53,12 @@ class SsoConfig:
             return None
         return cls(verify_url=verify, login_url=login, public_url=public.rstrip("/"),
                    cookie=os.environ.get("KERMIT_SSO_COOKIE", "").strip() or "wzmh_sso_token",
-                   name=os.environ.get("KERMIT_SSO_NAME", "").strip() or "WZMH")
+                   name=os.environ.get("KERMIT_SSO_NAME", "").strip() or "WZMH",
+                   email_domains=tuple(d.strip().lower().lstrip("@") for d in
+                                       os.environ.get("KERMIT_SSO_EMAIL_DOMAINS", "").split(",") if d.strip()))
+
+    def allows(self, email: str) -> bool:
+        return not self.email_domains or email.rsplit("@", 1)[-1] in self.email_domains
 
     def login_redirect(self, return_to: str) -> str:
         sep = "&" if "?" in self.login_url else "?"
@@ -60,6 +67,13 @@ class SsoConfig:
 
 class SsoError(Exception):
     """The dashboard could not be asked; the message is shown to the user."""
+
+
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+
+
+def valid_email(email: str) -> bool:
+    return len(email) <= 254 and bool(_EMAIL_RE.match(email))
 
 
 def enabled() -> bool:

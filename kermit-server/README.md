@@ -43,6 +43,7 @@ kermit_server/
 | `KERMIT_SSO_LOGIN_URL` | (unset) | The dashboard page that signs a browser in; it gets `?return_to=`. |
 | `KERMIT_SSO_COOKIE` | `wzmh_sso_token` | The dashboard's session cookie. |
 | `KERMIT_SSO_NAME` | `WZMH` | Shown on the slicer's sign-in button. |
+| `KERMIT_SSO_EMAIL_DOMAINS` | (any) | Comma-separated email domains. A project owner can add someone by SSO email before they have signed in; their account is created then and taken over at their first sign-in. With one domain, a bare name such as `jdoe` means `jdoe@<domain>`. |
 
 SSO sign-in is enabled when `KERMIT_SSO_VERIFY_URL`, `KERMIT_SSO_LOGIN_URL` and `KERMIT_PUBLIC_URL` are set. The server must be served on the dashboard's domain so the browser sends it the dashboard's cookie (see `kermit_server/sso.py`).
 

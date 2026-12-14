@@ -493,12 +493,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"ok": True}
 
     # -- members -----------------------------------------------------------
+    def find_or_invite_user(name: str):
+        """The user an owner means by a username or an SSO email. With SSO on, an office email (or a
+        bare name in the only allowed domain) that has never signed in gets an account now, which
+        their first sign-in takes over, so colleagues can be added before they have used KermitSlicer."""
+        config = sso.SsoConfig.from_env()
+        email = name.lower() if "@" in name else None
+        if email is None and config is not None and len(config.email_domains) == 1:
+            row = db.get_user_row_by_name(name)
+            if row is not None:
+                return row
+            email = f"{name.lower()}@{config.email_domains[0]}"
+        if email is not None and config is not None:
+            existing = db.get_user_by_external("sso", email)
+            if existing is not None:
+                return db.get_user_row_by_name(existing["username"])
+            if not sso.valid_email(email) or not config.allows(email):
+                raise _bad(400, f"'{name}' is not an email address {config.name} sign-in accepts")
+            invited = link_sso_user(sso.SsoUser(email=email, name=email.split("@")[0]))
+            return db.get_user_row_by_name(invited["username"])
+        row = db.get_user_row_by_name(name)
+        if row is None:
+            raise _bad(404, "no such user")
+        return row
+
     @app.post("/api/projects/{project_id}/members")
     async def add_member(project_id: int, body: MemberIn, user: dict = Depends(current_user)):
         require(project_id, user, ("owner",))
-        row = db.get_user_row_by_name(body.username)
-        if row is None:
-            raise _bad(404, "no such user")
+        row = find_or_invite_user(body.username.strip())
         if db.get_role(project_id, row["id"]) == "owner":
             raise _bad(400, "the owner's role cannot be changed")
         db.set_member(project_id, row["id"], body.role)
