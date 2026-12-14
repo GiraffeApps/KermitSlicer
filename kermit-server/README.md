@@ -179,7 +179,9 @@ client installs it only when it is newer than its own. Publishing copies the ins
 are `windows-x64`, `windows-arm64`, `macos-arm64`, `macos-x64` and `linux-x64`.
 
 `GET /api/updates/<platform>` returns the manifest (`version`, `file`, `sha256`, `size`, `notes`,
-`published`, `url`) and `GET /api/updates/<platform>/files/<file>` the installer. Neither needs a
+`published`, `url`) and `GET /api/updates/<platform>/files/<file>` the installer.
+`GET /api/updates/<platform>/latest` serves the current installer under a link that never changes,
+for sharing with new users (for the office: `http://apps.wzmh.com/kermit/api/updates/windows-x64/latest`). Neither needs a
 sign-in, because a client checks before anyone has signed in. Serve the server over https: the
 client checks the certificate of an https server, and the checksum only proves the file matches
 what this server published.

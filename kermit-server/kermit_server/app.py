@@ -212,6 +212,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise _bad(404, "no update published for this platform")
         return {**data, "url": f"/api/updates/{platform}/files/{data['file']}"}
 
+    @app.get("/api/updates/{platform}/latest")
+    async def update_latest(platform: str):
+        """The current installer under a link that stays the same across releases, for sharing."""
+        data = updates.manifest(settings.updates_dir, platform)
+        if data is None:
+            raise _bad(404, "no update published for this platform")
+        return FileResponse(os.path.join(settings.updates_dir, platform, data["file"]),
+                            media_type="application/octet-stream", filename=data["file"],
+                            headers={"Cache-Control": "no-store"})
+
     @app.get("/api/updates/{platform}/files/{file_name}")
     async def update_file(platform: str, file_name: str):
         path = updates.installer_path(settings.updates_dir, platform, file_name)
