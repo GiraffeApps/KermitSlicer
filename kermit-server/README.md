@@ -208,8 +208,13 @@ It builds the release in its own venv, switches `current`, restarts and health-c
 back if the check fails.
 
 Build KermitSlicer for the office with `-DKERMIT_DEFAULT_SERVER=http://apps.wzmh.com/kermit` so a
-new install finds the server, and publish each installer with `python -m kermit_server.updates`
-(run with `current/.venv/bin/python` and the same `KERMIT_UPDATES_DIR`).
+new install finds the server, and publish each installer as `service` with the server's settings:
+
+```bash
+set -a; . ~/KermitSlicer/.env; set +a
+cd ~/KermitSlicer/current && .venv/bin/python -m kermit_server.updates publish \
+    --platform windows-x64 --version 2.6.1 --notes "..." /path/to/KermitSlicer_Windows_Installer_V2.6.1_x64.exe
+```
 
 The office network serves plain http, so tokens and installers cross the LAN unencrypted; the
 installer's SHA-256 only proves it matches what the server published.
