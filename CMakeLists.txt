@@ -1451,6 +1451,8 @@ if (WIN32 AND KERMIT_PER_USER_INSTALL)
     foreach (_pair
             "RequestExecutionLevel admin|RequestExecutionLevel user"
             "SetShellVarContext all|SetShellVarContext current"
+            # Non-admin accounts take the template's "JustMe" branch, which installs into Documents.
+            "StrCpy $INSTDIR \"$DOCUMENTS\\@CPACK_PACKAGE_INSTALL_DIRECTORY@\"|StrCpy $INSTDIR \"@CPACK_NSIS_INSTALL_ROOT@\\@CPACK_PACKAGE_INSTALL_DIRECTORY@\""
             "HKLM \"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall|HKCU \"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall")
         string(REPLACE "|" ";" _pair "${_pair}")
         list(GET _pair 0 _from)
