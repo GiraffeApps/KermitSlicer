@@ -4,6 +4,7 @@
 
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/Config.hpp"
+#include "libslic3r/Model.hpp"
 #include "libslic3r/Point.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -17,6 +18,7 @@
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/GLTexture.hpp"
 #include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/GUI_ObjectList.hpp"
 #include "slic3r/GUI/I18N.hpp"
 #include "slic3r/GUI/ImGuiWrapper.hpp"
 #include "slic3r/GUI/MainFrame.hpp"
@@ -24,6 +26,7 @@
 #include "slic3r/GUI/NotificationManager.hpp"
 #include "slic3r/GUI/PartPlate.hpp"
 #include "slic3r/GUI/Plater.hpp"
+#include "slic3r/GUI/PresetComboBoxes.hpp"
 #include "slic3r/GUI/Tab.hpp"
 #include "slic3r/GUI/Widgets/Label.hpp"
 #include "libslic3r/Utils.hpp"
@@ -34,6 +37,7 @@
 #include <boost/filesystem/operations.hpp>
 #include <boost/filesystem/path.hpp>
 #include <boost/log/trivial.hpp>
+#include <nlohmann/json.hpp>
 
 #include <algorithm>
 #include <cstring>
@@ -94,6 +98,14 @@ wxColour accent_of(const std::string& name)
                                        {233, 30, 99}, {76, 175, 80},  {121, 85, 72},  {63, 81, 181}};
     return palette[std::hash<std::string>{}(name) % (sizeof(palette) / sizeof(palette[0]))];
 }
+
+// The project settings that hold one value per filament slot (or per pair of slots), which go with a printer's
+// filament slots.
+const char* const FILAMENT_SLOT_OPTIONS[] = {
+    "filament_colour", "filament_colour_type", "filament_multi_colour", "filament_map", "filament_nozzle_map",
+    "filament_volume_map", "flush_volumes_matrix", "flush_volumes_vector", "flush_multiplier",
+    "filament_is_mixed", "filament_mixed_components", "filament_mixed_sublayer_ratios", "filament_mixed_gradient",
+    "filament_mixed_gradient_range", "filament_mixed_gradient_curve", "filament_mixed_gradient_per_part"};
 
 constexpr int    CARD_W      = 512;
 constexpr int    CARD_H      = 144;
@@ -170,6 +182,7 @@ bool PlatePrinters::switch_to(const PlatePrinter& printer)
         return true;
 
     ++m_switching;
+    remember_filaments();
     // Size the plates for the printer about to be selected, so that the plates are laid out once, around its bed.
     size_plates(printer);
     PhysicalPrinterCollection& physical = bundle.physical_printers;
@@ -181,12 +194,15 @@ bool PlatePrinters::switch_to(const PlatePrinter& printer)
     if (sel.preset != printer.preset) {
         plater()->update_objects_position_when_select_preset([&] {
             tab->select_preset(printer.preset);
+            restore_filaments();
             plater()->on_config_change(bundle.full_config());
         });
     } else {
-        // The same preset on another physical printer: only the print host changes.
+        // The same preset on another physical printer: the print host and the loaded filaments change.
         tab->update_preset_choice();
         plater()->sidebar().update_presets(Preset::TYPE_PRINTER);
+        if (restore_filaments())
+            plater()->on_config_change(bundle.full_config());
     }
     --m_switching;
 
@@ -242,6 +258,8 @@ bool PlatePrinters::confirm_sidebar_change(const std::string& new_printer_label)
     PartPlateList& plates = plater()->get_partplate_list();
     if (switching() || plates.get_plate_count() <= 1)
         return true;
+    // The printer being left keeps its filament slots, whichever plates the new one goes to.
+    remember_filaments();
     const int plate = plates.get_curr_plate_index() + 1;
     // TRN %1% is a printer name, %2% the number of the plate that is selected.
     MessageDialog dialog(wxGetApp().mainframe,
@@ -276,8 +294,134 @@ void PlatePrinters::on_printer_selected()
     } else if (mixed()) {
         const PlatePrinter sel = selected();
         plates.get_curr_plate()->set_printer(sel.preset, sel.physical);
+        // A printer that another plate already uses brings its filament slots; applied once the selection
+        // in progress has finished.
+        if (m_filaments.count(key_of(sel)) != 0)
+            wxGetApp().CallAfter([this] {
+                if (mixed() && restore_filaments())
+                    plater()->on_config_change(wxGetApp().preset_bundle->full_config());
+            });
     }
     refresh();
+}
+
+PlatePrinters::Filaments PlatePrinters::current_filaments()
+{
+    const PresetBundle& bundle = *wxGetApp().preset_bundle;
+    Filaments           filaments;
+    filaments.presets = bundle.filament_presets;
+    for (const char* key : FILAMENT_SLOT_OPTIONS)
+        if (bundle.project_config.has(key))
+            filaments.options[key] = bundle.project_config.opt_serialize(key);
+    return filaments;
+}
+
+void PlatePrinters::apply_filaments(const Filaments& filaments)
+{
+    PresetBundle& bundle = *wxGetApp().preset_bundle;
+    if (filaments.presets.empty())
+        return;
+    // A filament preset removed since keeps its slot with the filament selected now.
+    std::vector<std::string> presets;
+    for (const std::string& name : filaments.presets)
+        presets.push_back(bundle.filaments.find_preset(name, false) != nullptr ? name : bundle.filaments.get_selected_preset_name());
+    const size_t count = presets.size();
+    bundle.filament_presets = std::move(presets);
+    ConfigSubstitutionContext substitutions{ForwardCompatibilitySubstitutionRule::Enable};
+    for (const auto& [key, value] : filaments.options)
+        if (bundle.project_config.has(key)) {
+            try {
+                bundle.project_config.set_deserialize(key, value, substitutions);
+            } catch (const std::exception& e) {
+                BOOST_LOG_TRIVIAL(warning) << "Kermit: could not restore " << key << " of a printer's filaments: " << e.what();
+            }
+        }
+    bundle.ams_multi_color_filment.resize(count);
+    // Reconciles the purge volumes with the slot count and the printer's nozzles.
+    bundle.update_multi_material_filament_presets();
+    bundle.filaments.select_preset_by_name(bundle.filament_presets.front(), false);
+
+    // The same steps as a printer switch that changes the slot count (Tab::select_preset): objects keep their
+    // filament numbers and paint, so the slots of another printer don't overwrite them.
+    Plater* p = plater();
+    p->sidebar().on_filament_count_change(count);
+    PartPlateList& plates = p->get_partplate_list();
+    plates.set_filament_count(count);
+    for (int i = 0; i < plates.get_plate_count(); ++i)
+        plates.get_plate(i)->update_first_layer_print_sequence(count);
+    p->update_filament_colors_in_full_config();
+    for (PlaterPresetComboBox* combo : p->sidebar().combos_filament())
+        combo->update();
+    p->sidebar().obj_list()->update_filament_colors();
+    p->sidebar().update_dynamic_filament_list();
+    wxGetApp().get_tab(Preset::TYPE_FILAMENT)->select_preset(bundle.filament_presets.front());
+}
+
+bool PlatePrinters::restore_filaments()
+{
+    const auto it = m_filaments.find(key_of(selected()));
+    if (it == m_filaments.end())
+        return false;
+    apply_filaments(it->second);
+    return true;
+}
+
+bool PlatePrinters::keeps_filaments(const ModelObject& object) const
+{
+    Plater* p = plater();
+    if (p == nullptr || !mixed())
+        return false;
+    // While a plate's printer is selected, the slots in the sidebar pass through the new printer's defaults before
+    // its own are put back, so no object's filament numbers follow them.
+    if (switching())
+        return true;
+    const ModelObjectPtrs& objects = p->model().objects;
+    const auto             it      = std::find(objects.begin(), objects.end(), &object);
+    if (it == objects.end() || object.instances.empty())
+        return false;
+    PartPlateList& plates  = p->get_partplate_list();
+    const int      current = plates.get_curr_plate_index();
+    const int      index   = int(it - objects.begin());
+    for (int i = 0; i < int(object.instances.size()); ++i) {
+        const int plate = plates.find_instance_belongs(index, i);
+        if (plate < 0 || plate == current)
+            return false;
+    }
+    return true;
+}
+
+std::string PlatePrinters::filaments_of(const PartPlate& plate) const
+{
+    if (!mixed())
+        return {};
+    const PlatePrinter printer = of(plate);
+    Filaments          filaments;
+    if (printer == selected())
+        filaments = current_filaments();
+    else if (const auto it = m_filaments.find(key_of(printer)); it != m_filaments.end())
+        filaments = it->second;
+    else
+        return {};
+    nlohmann::json json;
+    json["filaments"] = filaments.presets;
+    json["options"]   = filaments.options;
+    return json.dump();
+}
+
+void PlatePrinters::load_filaments(const PartPlate& plate, const std::string& serialized)
+{
+    if (serialized.empty() || plate.printer_preset().empty())
+        return;
+    try {
+        const nlohmann::json json = nlohmann::json::parse(serialized);
+        Filaments            filaments;
+        filaments.presets = json.at("filaments").get<std::vector<std::string>>();
+        filaments.options = json.value("options", std::map<std::string, std::string>{});
+        if (!filaments.presets.empty())
+            m_filaments.emplace(key_of(of(plate)), std::move(filaments));
+    } catch (const std::exception& e) {
+        BOOST_LOG_TRIVIAL(warning) << "Kermit: ignoring the unreadable filaments of a plate's printer: " << e.what();
+    }
 }
 
 void PlatePrinters::refresh()
@@ -382,7 +526,7 @@ bool PlatePrinters::card_rect(const PartPlate& plate, double aspect, double& x0,
     // plate name takes about ten icon units of it.
     // get_bounding_box() isn't const, though it only reads.
     const BoundingBoxf3& bb     = const_cast<PartPlate&>(plate).get_bounding_box();
-    const double         name   = 10. * plate.icon_scale_factor();
+    const double         name   = 10. * plate.icon_scale_factor() + plate.bed_model_margin_back();
     const double         room   = bb.size().x() / 5. - name - 2 * CARD_MARGIN;
     const double         height = std::min(room, bb.size().x() * 0.15);
     const double         width  = std::min(height * aspect, bb.size().x());
@@ -475,7 +619,7 @@ GLTexture* PlatePrinters::card_texture(const PlatePrinter& printer)
         rgba[i * 4 + 3] = alpha[i];
     }
     auto texture = std::make_unique<GLTexture>();
-    if (!texture->load_from_raw_data(std::move(rgba), CARD_W, CARD_H, false, true))
+    if (!texture->load_from_raw_data(std::move(rgba), CARD_W, CARD_H, true, true))
         return nullptr;
     return (m_card_textures[key] = std::move(texture)).get();
 }

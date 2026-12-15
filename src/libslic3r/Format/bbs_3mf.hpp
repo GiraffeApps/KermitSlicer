@@ -123,6 +123,8 @@ struct PlateData
     // (its full name), when the plate's printer differs from the project's; both empty otherwise.
     std::string     printer_preset;
     std::string     physical_printer;
+    // The filament slots of the plate's printer in this project, as PlatePrinters serializes them.
+    std::string     printer_filaments;
     std::vector<FilamentInfo> slice_filaments_info;
     // Mixed (virtual) filaments used by this plate; empty when no mixed filament is used.
     std::vector<PlateMixedFilamentInfo> mixed_filaments_info;

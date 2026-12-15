@@ -3,8 +3,11 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
-namespace Slic3r { namespace GUI {
+namespace Slic3r {
+class ModelObject;
+namespace GUI {
 class GLCanvas3D;
 class GLModel;
 class GLTexture;
@@ -34,7 +37,13 @@ struct PlatePrinter
 //
 // Picking a printer in the sidebar asks whether it is for the current plate or for all plates. Each plate shows
 // its printer on a flat card just behind the bed's back-left corner, with the printer's photo; clicking the card picks a
-// printer for that plate alone. Used on the UI thread only.
+// printer for that plate alone.
+//
+// Each printer of a mixed project also keeps its own filament slots: the filaments, their colours and the purge
+// volumes. Switching to a plate's printer puts that printer's slots in the sidebar, and the project file keeps
+// them with the plates, so a printer with an AMS and one with a single spool each show what is loaded in it.
+// Objects keep their filament numbers when the slot count changes, so they read the slots of their own plate's
+// printer. Used on the UI thread only.
 class PlatePrinters
 {
 public:
@@ -66,6 +75,19 @@ public:
     // Makes the printer cards clickable; drawn with the canvas overlays.
     void render(GLCanvas3D& canvas);
 
+    // The filament slots of a plate's printer, serialized for the project file; empty when the plates share
+    // one printer or the printer's slots are not known.
+    std::string filaments_of(const PartPlate& plate) const;
+    // Takes a plate's printer's filament slots from the project file being loaded.
+    void        load_filaments(const PartPlate& plate, const std::string& serialized);
+    // Whether an object reads the filament slots of another printer than the selected one: the plates use several
+    // printers and none of the object's instances is on the current plate, or this class is selecting a plate's
+    // printer. Changes to the selected printer's slots
+    // (fewer slots, a deleted slot) leave such an object's filament numbers and paint alone.
+    bool        keeps_filaments(const ModelObject& object) const;
+    // Forgets the filament slots of the printers, when another project is opened or a new one is started.
+    void        clear_filaments() { m_filaments.clear(); }
+
     // True while this class selects a plate's printer, so that the change is not taken as the person's.
     bool switching() const { return m_switching > 0; }
 
@@ -84,6 +106,20 @@ private:
     void pin_all();
     void show_menu(int plate_index);
 
+    // A printer's filament slots: the filament presets, and the project settings that hold one value per slot.
+    struct Filaments
+    {
+        std::vector<std::string>           presets;
+        std::map<std::string, std::string> options; // serialized, by option key
+    };
+    static std::string key_of(const PlatePrinter& printer) { return printer.preset + '\n' + printer.physical; }
+    static Filaments   current_filaments();
+    // Puts a printer's filament slots in the sidebar; the caller then applies the full config.
+    static void        apply_filaments(const Filaments& filaments);
+    void               remember_filaments() { m_filaments[key_of(selected())] = current_filaments(); }
+    // Puts the slots remembered for the selected printer in the sidebar. Returns whether there were any.
+    bool               restore_filaments();
+
     enum class Scope { CurrentPlate, AllPlates };
     int   m_switching        = 0;
     Scope m_scope            = Scope::CurrentPlate;
@@ -92,6 +128,8 @@ private:
     // Card textures by printer and colour scheme, and card geometry by plate.
     std::map<std::string, std::unique_ptr<GLTexture>> m_card_textures;
     std::map<const PartPlate*, std::unique_ptr<Card>> m_cards;
+    // Filament slots by printer (key_of), for the printers of the project that are not selected.
+    std::map<std::string, Filaments> m_filaments;
 };
 
 inline PlatePrinters& plate_printers() { return PlatePrinters::get(); }

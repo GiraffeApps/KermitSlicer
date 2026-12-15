@@ -179,6 +179,7 @@ private:
     BoundingBoxf3 calc_printable_bounding_box() const;
     BoundingBoxf3 calc_extended_bounding_box() const;
     void update_model_offset();
+    void update_plate_margins() const;
     //BBS: with offset
     void update_bed_triangles();
     static std::tuple<Type, std::string, std::string> detect_type(const Pointfs& shape);

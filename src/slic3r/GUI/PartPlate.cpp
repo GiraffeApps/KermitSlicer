@@ -1664,6 +1664,16 @@ float PartPlate::icon_scale_factor() const
     return float(std::min(by_depth, by_gap));
 }
 
+double PartPlate::bed_model_margin_right() const
+{
+    return has_size_override() || m_partplate_list == nullptr ? 0. : m_partplate_list->bed_model_margin_right();
+}
+
+double PartPlate::bed_model_margin_back() const
+{
+    return has_size_override() || m_partplate_list == nullptr ? 0. : m_partplate_list->bed_model_margin_back();
+}
+
 void PartPlate::calc_vertex_for_number(int index, bool one_number, GLModel &buffer)
 {
     buffer.reset();
@@ -1685,7 +1695,7 @@ void PartPlate::calc_vertex_for_number(int index, bool one_number, GLModel &buff
     float offset_y = PARTPLATE_TEXT_OFFSET_Y * factor;
     float offset_x = (one_number?PARTPLATE_TEXT_OFFSET_X1: PARTPLATE_TEXT_OFFSET_X2) * factor;
     float gap_left = PARTPLATE_ICON_GAP_LEFT * factor;
-    p += Vec2d(gap_left,0);
+    p += Vec2d(gap_left + bed_model_margin_right(), 0);
 
     poly.contour.append({ scale_(p(0) + offset_x)       , scale_(p(1) + offset_y) });
     poly.contour.append({ scale_(p(0) + size - offset_x), scale_(p(1) + offset_y) });
@@ -1740,7 +1750,7 @@ void PartPlate::calc_vertex_for_icons(int index, PickingModel &model)
     float gap_left = PARTPLATE_ICON_GAP_LEFT * factor;
     float gap_y    = PARTPLATE_ICON_GAP_Y    * factor;
     float gap_top  = PARTPLATE_ICON_GAP_TOP  * factor;
-    p += Vec2d(gap_left,-1 * (index * (size + gap_y) + gap_top));
+    p += Vec2d(gap_left + bed_model_margin_right(), -1 * (index * (size + gap_y) + gap_top));
 
     if (m_plater && m_plater->get_build_volume_type() == BuildVolume_Type::Circle)
         p[1] -= std::max(0.0, (bed_ext.size()(1) - (size + gap_y) * 6 /* bed_icon_count */) / 2);
@@ -4346,7 +4356,7 @@ void PartPlate::generate_plate_name_texture()
     //if (m_plater && m_plater->get_build_volume_type() == BuildVolume_Type::Circle)
     //    px = scale_(bed_ext.center()(0)) - (width + height) / 2.00;
 
-    p += Vec2d(0, offset_y);
+    p += Vec2d(0, offset_y + bed_model_margin_back());
 
     poly.contour.append({ scale_(p(0)        ), scale_(p(1)         ) });
     poly.contour.append({ scale_(p(0) + width), scale_(p(1)         ) });
@@ -6126,7 +6136,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_del_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_close_dark.svg" : "plate_close.svg");
-		if (!m_del_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_del_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6134,7 +6144,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_del_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_close_hover_dark.svg" : "plate_close_hover.svg");
-		if (!m_del_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_del_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6143,7 +6153,7 @@ void PartPlateList::generate_icon_textures()
 	// if (m_move_front_texture.get_id() == 0)
     {
         file_name = path + (m_is_dark ? "plate_move_front_dark.svg" : "plate_move_front.svg");
-        if (!m_move_front_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+        if (!m_move_front_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
         }
     }
@@ -6151,7 +6161,7 @@ void PartPlateList::generate_icon_textures()
     // if (m_move_front_hovered_texture.get_id() == 0)
     {
         file_name = path + (m_is_dark ? "plate_move_front_hover_dark.svg" : "plate_move_front_hover.svg");
-        if (!m_move_front_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+        if (!m_move_front_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
         }
     }
@@ -6159,14 +6169,14 @@ void PartPlateList::generate_icon_textures()
     for (auto [texture, name] : {std::pair<GLTexture*, const char*>{&m_send_texture, "plate_send"}, {&m_send_hovered_texture, "plate_send_hover"},
                                  {&m_project_texture, "plate_project"}, {&m_project_hovered_texture, "plate_project_hover"}}) {
         file_name = path + name + (m_is_dark ? "_dark.svg" : ".svg");
-        if (!texture->load_from_svg_file(file_name, true, false, false, icon_size))
+        if (!texture->load_from_svg_file(file_name, true, false, true, icon_size))
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
     }
 
 	//if (m_arrange_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_arrange_dark.svg" : "plate_arrange.svg");
-		if (!m_arrange_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_arrange_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6174,7 +6184,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_arrange_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_arrange_hover_dark.svg" : "plate_arrange_hover.svg");
-		if (!m_arrange_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_arrange_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6182,7 +6192,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_orient_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_orient_dark.svg" : "plate_orient.svg");
-		if (!m_orient_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_orient_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6190,7 +6200,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_orient_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_orient_hover_dark.svg" : "plate_orient_hover.svg");
-		if (!m_orient_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_orient_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6198,7 +6208,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_locked_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_locked_dark.svg" : "plate_locked.svg");
-		if (!m_locked_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_locked_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6206,7 +6216,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_locked_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_locked_hover_dark.svg" : "plate_locked_hover.svg");
-		if (!m_locked_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_locked_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6214,7 +6224,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_lockopen_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_unlocked_dark.svg" : "plate_unlocked.svg");
-		if (!m_lockopen_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_lockopen_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6222,7 +6232,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_lockopen_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_unlocked_hover_dark.svg" : "plate_unlocked_hover.svg");
-		if (!m_lockopen_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_lockopen_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6230,21 +6240,21 @@ void PartPlateList::generate_icon_textures()
 	//if (m_bedtype_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_settings_dark.svg" : "plate_settings.svg");
-		if (!m_plate_settings_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_plate_settings_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
 
 	{
         file_name = path + (m_is_dark ? "plate_set_filament_map_dark.svg" : "plate_set_filament_map.svg");
-        if (!m_plate_set_filament_map_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+        if (!m_plate_set_filament_map_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
         }
     }
 
 	{
         file_name = path + (m_is_dark ? "plate_set_filament_map_hover_dark.svg" : "plate_set_filament_map_hover.svg");
-        if (!m_plate_set_filament_map_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+        if (!m_plate_set_filament_map_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
         }
     }
@@ -6252,7 +6262,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_bedtype_changed_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_settings_changed_dark.svg" : "plate_settings_changed.svg");
-		if (!m_plate_settings_changed_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_plate_settings_changed_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6260,7 +6270,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_bedtype_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_settings_hover_dark.svg" : "plate_settings_hover.svg");
-		if (!m_plate_settings_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_plate_settings_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6268,7 +6278,7 @@ void PartPlateList::generate_icon_textures()
 	//if (m_bedtype_changed_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_settings_changed_hover_dark.svg" : "plate_settings_changed_hover.svg");
-		if (!m_plate_settings_changed_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_plate_settings_changed_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6276,14 +6286,14 @@ void PartPlateList::generate_icon_textures()
 	// if (m_plate_name_edit_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_name_edit_dark.svg" : "plate_name_edit.svg");
-		if (!m_plate_name_edit_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_plate_name_edit_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 			BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		 }
 	}
     // if (m_plate_name_edit_hovered_texture.get_id() == 0)
 	{
 		file_name = path + (m_is_dark ? "plate_name_edit_hover_dark.svg" : "plate_name_edit_hover.svg");
-		if (!m_plate_name_edit_hovered_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+		if (!m_plate_name_edit_hovered_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
 		BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << boost::format(":load file %1% failed") % file_name;
 		}
 	}
@@ -6291,7 +6301,7 @@ void PartPlateList::generate_icon_textures()
     // IMEX multi-material conflict warning badge
     {
         file_name = path + "obj_warning.svg";
-        if (!m_imex_warn_texture.load_from_svg_file(file_name, true, false, false, icon_size)) {
+        if (!m_imex_warn_texture.load_from_svg_file(file_name, true, false, true, icon_size)) {
             BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(":load file %1% failed (IMEX warn badge)") % file_name;
         }
     }
@@ -6304,7 +6314,7 @@ void PartPlateList::generate_icon_textures()
             for (const bool hovered : { false, true }) {
                 file_name = path + "plate_imex_" + kind_names[kind] + "_mode" + (hovered ? "_hover" : "") + (m_is_dark ? "_dark.svg" : ".svg");
                 GLTexture& texture = hovered ? m_imex_mode_hovered_textures[kind] : m_imex_mode_textures[kind];
-                if (!texture.load_from_svg_file(file_name, true, false, false, icon_size))
+                if (!texture.load_from_svg_file(file_name, true, false, true, icon_size))
                     BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(":load file %1% failed (IDEX/IQEX mode icon)") % file_name;
             }
     }
@@ -8269,6 +8279,18 @@ void PartPlateList::clear_plate_size_overrides()
 		apply_plate_size_overrides();
 }
 
+bool PartPlateList::set_bed_model_margins(double right, double back)
+{
+	// Less than half a millimetre is the model's own rounding, not a border.
+	right = right < 0.5 ? 0. : right;
+	back  = back < 0.5 ? 0. : back;
+	if (std::abs(right - m_bed_model_margin_right) < EPSILON && std::abs(back - m_bed_model_margin_back) < EPSILON)
+		return false;
+	m_bed_model_margin_right = right;
+	m_bed_model_margin_back  = back;
+	return true;
+}
+
 void PartPlateList::apply_plate_size_overrides()
 {
 	if (m_shape.empty())
@@ -8613,6 +8635,7 @@ int PartPlateList::store_to_3mf_structure(PlateDataPtrs& plate_data_list, bool w
 		plate_data_item->kermit_plate_id = m_plate_list[i]->kermit_plate_id();
 		plate_data_item->printer_preset = m_plate_list[i]->printer_preset();
 		plate_data_item->physical_printer = m_plate_list[i]->physical_printer();
+		plate_data_item->printer_filaments = Kermit::plate_printers().filaments_of(*m_plate_list[i]);
 		BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << boost::format(": plate %1% before load, width %2%, height %3%, size %4%!")
 			%(i+1) %m_plate_list[i]->thumbnail_data.width %m_plate_list[i]->thumbnail_data.height %m_plate_list[i]->thumbnail_data.pixels.size();
 		plate_data_item->plate_thumbnail.load_from(m_plate_list[i]->thumbnail_data);
@@ -8725,6 +8748,8 @@ int PartPlateList::load_from_3mf_structure(PlateDataPtrs& plate_data_list, int f
 	}
 	clear(true, true);
 	set_filament_count(filament_count);
+	// KermitSlicer: the printers' filament slots come from the plates being loaded.
+	Kermit::plate_printers().clear_filaments();
 	for (unsigned int i = 0; i < (unsigned int)plate_data_list.size(); ++i)
 	{
 		int index = create_plate(false);
@@ -8733,6 +8758,7 @@ int PartPlateList::load_from_3mf_structure(PlateDataPtrs& plate_data_list, int f
 		m_plate_list[index]->set_plate_name(plate_data_list[i]->plate_name);
 		m_plate_list[index]->set_kermit_plate_id(plate_data_list[i]->kermit_plate_id);
 		m_plate_list[index]->set_printer(plate_data_list[i]->printer_preset, plate_data_list[i]->physical_printer);
+		Kermit::plate_printers().load_filaments(*m_plate_list[index], plate_data_list[i]->printer_filaments);
 		if (plate_data_list[i]->plate_index != index)
 		{
 			BOOST_LOG_TRIVIAL(warning) << __FUNCTION__ << boost::format(":plate index %1% seems invalid, skip it")% plate_data_list[i]->plate_index;

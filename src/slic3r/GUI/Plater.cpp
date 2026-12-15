@@ -16785,6 +16785,7 @@ int Plater::new_project(Ops::Prompts prompts, bool silent, const wxString& proje
     // KermitSlicer: a new project is not the shared one, so stop sharing before the plater is cleared.
     if (!Kermit::session().applying_remote())
         Kermit::session().leave_project();
+    Kermit::plate_printers().clear_filaments();
 
     // Only once the question has let the current project go: Cancel keeps them, and Save writes them to its file.
     model().calib_pa_pattern.reset(nullptr);
@@ -22463,6 +22464,9 @@ void Plater::on_filament_count_change(size_t num_filaments)
     }
 
     for (ModelObject* mo : wxGetApp().model().objects) {
+        // KermitSlicer: an object on another printer's plate reads that printer's filament slots.
+        if (Kermit::plate_printers().keeps_filaments(*mo))
+            continue;
         for (ModelVolume* mv : mo->volumes) {
             mv->update_extruder_count(num_filaments);
         }
@@ -22490,6 +22494,9 @@ void Plater::on_filaments_delete(size_t num_filaments, size_t filament_id, int r
         ? wxGetApp().preset_bundle->project_config.option<ConfigOptionBools>("filament_is_mixed")->values
         : is_mixed_before_delete;
     for (ModelObject *mo : wxGetApp().model().objects) {
+        // KermitSlicer: an object on another printer's plate reads that printer's filament slots.
+        if (Kermit::plate_printers().keeps_filaments(*mo))
+            continue;
         for (ModelVolume *mv : mo->volumes) {
             mv->update_extruder_count_when_delete_filament(num_filaments, filament_id + 1, replace_filament_id + 1, is_mixed);  // this function is 1 base
         }

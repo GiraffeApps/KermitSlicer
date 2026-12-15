@@ -487,6 +487,11 @@ public:
     const std::string& physical_printer() const { return m_physical_printer; }
     void set_printer(const std::string& preset, const std::string& physical) { m_printer_preset = preset; m_physical_printer = physical; }
     bool has_size_override() const { return m_size_override.x() > 0. && m_size_override.y() > 0.; }
+    // How far the bed model drawn on this plate reaches past its printable area on the right and at the back, so
+    // the icons, number and name beside the plate stay clear of it. Zero for a plate with a size of its own, which
+    // shows no bed model.
+    double bed_model_margin_right() const;
+    double bed_model_margin_back() const;
 
     void set_timelapse_warning_code(int code) { m_timelapse_warning_code = code; }
     int  timelapse_warning_code() { return m_timelapse_warning_code; }
@@ -878,6 +883,8 @@ class PartPlateList : public ObjectBase
 
     bool m_is_dark = false;
     bool m_icon_textures_dark = false;
+    double m_bed_model_margin_right = 0.;
+    double m_bed_model_margin_back  = 0.;
 
     int m_filament_count = 1;
 
@@ -1139,6 +1146,11 @@ public:
     bool set_plate_size_override(int index, double width, double depth);
     void clear_plate_size_overrides();
     void apply_plate_size_overrides();
+    // KermitSlicer: how far the selected printer's bed model reaches past its printable area on the right and at
+    // the back. Returns whether it changed, and so the icons beside the plates must be laid out again.
+    bool   set_bed_model_margins(double right, double back);
+    double bed_model_margin_right() const { return m_bed_model_margin_right; }
+    double bed_model_margin_back() const { return m_bed_model_margin_back; }
     void               update_logo_texture_filename(const std::string &texture_filename);
     /*slice related functions*/
     //update current slice context into backgroud slicing process

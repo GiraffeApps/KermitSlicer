@@ -745,6 +745,8 @@ TEST_CASE("A plate's own printer survives a 3MF round trip", "[3mf]")
     const bool own_printer = GENERATE(false, true);
     const std::string preset   = own_printer ? "Voron 2.4 350 0.4 nozzle & \"farm\"" : "";
     const std::string physical = own_printer ? "Voron #1 * Voron 2.4 350 0.4 nozzle" : "";
+    // The printer's filament slots, as JSON with quotes, an ampersand and an escaped line break.
+    const std::string filaments = own_printer ? R"({"filaments":["PLA & \"Tough\""],"config":{"filament_colour":"\"#FF0000\"\n"}})" : "";
 
     Model        model;
     ModelObject* object = model.add_object();
@@ -758,6 +760,7 @@ TEST_CASE("A plate's own printer survives a 3MF round trip", "[3mf]")
     plate.plate_index      = 0;
     plate.printer_preset   = preset;
     plate.physical_printer = physical;
+    plate.printer_filaments = filaments;
     ScopedTemporaryFile file(".3mf");
     const std::string   path = file.string();
     StoreParams         sp;
@@ -772,6 +775,7 @@ TEST_CASE("A plate's own printer survives a 3MF round trip", "[3mf]")
     REQUIRE(read_cad_recipe_entry(path, settings, "Metadata/model_settings.config"));
     CHECK((settings.find("kermit_printer_preset") != std::string::npos) == own_printer);
     CHECK((settings.find("kermit_physical_printer") != std::string::npos) == own_printer);
+    CHECK((settings.find("kermit_printer_filaments") != std::string::npos) == own_printer);
 
     ScopedTemporaryDir        backup_dst("orca_kermit_printer_dst");
     Model                     restored;
@@ -786,12 +790,14 @@ TEST_CASE("A plate's own printer survives a 3MF round trip", "[3mf]")
                                      &version, nullptr, LoadStrategy::LoadModel | LoadStrategy::LoadConfig);
     const std::string restored_preset   = plates.size() == 1 ? plates.front()->printer_preset : "<none>";
     const std::string restored_physical = plates.size() == 1 ? plates.front()->physical_printer : "<none>";
+    const std::string restored_filaments = plates.size() == 1 ? plates.front()->printer_filaments : "<none>";
     release_PlateData_list(plates);
     for (Preset* p : presets)
         delete p;
     REQUIRE(loaded);
     CHECK(restored_preset == preset);
     CHECK(restored_physical == physical);
+    CHECK(restored_filaments == filaments);
 }
 
 TEST_CASE("A project with a plate id below 1 fails to load", "[3mf][Regression]")

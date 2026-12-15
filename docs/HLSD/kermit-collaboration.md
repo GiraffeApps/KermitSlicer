@@ -164,6 +164,16 @@ entries are dropped again, so such projects stay plain OrcaSlicer projects.
   the printer model that the printer list of the setup wizard uses and a colour per printer.
   Clicking the card opens a menu of the installed printers and physical printers, which changes
   that plate alone.
+- Each printer of the project has its own filament slots: the filament presets, their colours and the
+  per-slot project settings (purge volumes, nozzle maps, mixed filaments). What is loaded differs per
+  machine (an AMS on one, a single spool on another), so switching to a plate's printer puts that
+  printer's slots in the sidebar, the way Orca's "Remember printer configuration" does for printers in
+  general but kept per project. Objects keep their filament numbers and paint when the slot count
+  changes, so they always read the slots of their own plate's printer. Each plate stores its printer's
+  slots in the 3MF (`kermit_printer_filaments`, JSON); the selected printer's slots are also the
+  project's ordinary filament settings, so other slicers open the file as before.
+- The icons, number and name beside a plate keep clear of the bed model's border, which on some
+  printers reaches past the printable area; the border is measured once the model loads.
 - The bed-type texts and the printer's bed model are laid out for the selected printer, which is
   always the current plate's, so a plate with a bed of a different size never shows them. Picking a printer in the sidebar asks whether it
   is for the current plate or for every plate; a printer picked elsewhere (the printer settings tab)
