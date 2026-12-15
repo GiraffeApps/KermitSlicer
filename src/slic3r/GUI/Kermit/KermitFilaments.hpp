@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include <wx/event.h>
 #include <wx/panel.h>
 #include <wx/timer.h>
 
