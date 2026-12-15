@@ -433,14 +433,17 @@ async function setupRoll(roll, found) {
   const err = h("div");
   const isNew = roll.status === "label";
   openSheet(
-    h("h2", {}, isNew ? `New roll · label ${roll.code}` : `Edit ${roll.code}`),
+    h("h2", {}, isNew ? (roll.code ? `New roll · label ${roll.code}` : "New roll") : `Edit ${roll.code}`),
     summary,
     h("button", { class: "btn big", onclick: () => scanPhoto(async (res) => {
       if (res.kind === "filament") { await setupRoll({ ...roll, ...fil }, res); toast("Filament found"); }
       else if (res.kind === "unknown") { await setupRoll({ ...roll, ...fil }, res); }
       else toast("That's a roll label, not a filament barcode");
     }) }, "📷 Scan the spool's barcode"),
-    barcode && !known ? h("div", { class: "notice" }, `Barcode ${barcode} is new: pick its filament below and it will be remembered for next time.`) : null,
+    barcode && !known ? h("div", { class: "notice" },
+      found && found.bambu ? `Bambu Lab box ${barcode} is new here. Type the Filament Code from its label (like 11100) or its SKU, and boxes like it are recognised from then on.`
+                           : `Barcode ${barcode} is new: pick its filament below and it will be remembered for next time.`) : null,
+    barcode && !known ? codeEntry(roll, fil, found) : null,
     h("details", { open: !known || !fil.material }, h("summary", {}, "Choose the filament by hand"), picker),
     h("h3", {}, "Weight"), w.el,
     h("label", { class: "field" }, h("span", {}, "Filament on a full roll (g)"), nominal),
@@ -461,11 +464,30 @@ async function setupRoll(roll, found) {
     } }, "Save roll"), h("button", { class: "btn", onclick: closeSheet }, "Cancel")));
 }
 
+// Typing the Filament Code (11100) or SKU printed on a box label names the filament of a box whose
+// barcode we didn't know; the barcode is learned when the roll is saved.
+function codeEntry(roll, fil, found) {
+  const input = h("input", { type: "text", placeholder: "Filament Code or SKU, e.g. 11100", autocapitalize: "characters" });
+  const msg = h("div");
+  const use = async () => {
+    if (!input.value.trim()) return;
+    const res = await api("filaments/lookup", "POST", { text: input.value.trim() });
+    if (res.kind !== "filament") { msg.replaceChildren(h("div", { class: "error" }, "No Bambu filament has that code.")); return; }
+    setupRoll({ ...roll, ...fil }, { kind: "filament", barcode: found.barcode, filament: res.filament });
+  };
+  input.onkeydown = (e) => { if (e.key === "Enter") use(); };
+  return h("div", { class: "card pad", style: { margin: ".5rem 0" } },
+    h("label", { class: "field" }, h("span", {}, "Code printed on the label"), input), msg,
+    h("button", { class: "btn primary", onclick: use }, "Use this code"));
+}
+
 // A Bambu (or remembered) barcode scanned on its own: a new roll, which still needs a label.
 function newRollFromBarcode(res) {
   const fil = res.filament || {};
   openSheet(h("h2", {}, "New roll"), filamentSummary(fil),
-    res.kind === "unknown" ? h("div", { class: "notice" }, `Barcode ${res.barcode} is new. You'll pick its filament once and it's remembered.`) : null,
+    res.kind === "unknown" ? h("div", { class: "notice" }, res.bambu
+      ? `Bambu Lab box ${res.barcode} is new here. Next, type the Filament Code from its label once, and boxes like it are recognised from then on.`
+      : `Barcode ${res.barcode} is new. You'll pick its filament once and it's remembered.`) : null,
     h("p", {}, "Stick a blank KermitSlicer label on the roll, then scan it so the two are linked."),
     h("button", { class: "btn primary big", onclick: () => scanPhoto(async (lab) => {
       if (lab.kind !== "roll") { toast("That isn't a KermitSlicer label"); return; }
@@ -505,31 +527,51 @@ async function decodeImage(img) {
     try { for (const b of await new BarcodeDetector().detect(img)) found.push(b.rawValue); } catch (_) { /* unsupported here */ }
   }
   if (found.length || !reader()) return found;
-  // A box label's barcode is often small in a large photo: try the whole photo at a few sizes, then
-  // closer crops of its middle at full resolution, upright and turned, with both binarizers.
+  // A box label's barcode is often small and seen at an angle in a large photo. First the whole photo
+  // at a few sizes, upright and turned. Then overlapping tiles of it, each also sheared: a 1D reader
+  // needs one straight line across every bar with quiet margins, a tile keeps other print out of
+  // that line, and a label photographed from the side keeps its bars upright while the barcode
+  // itself slopes, which a shear (y += k * x) undoes.
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const W = img.naturalWidth, H = img.naturalHeight;
-  const tries = [];
-  for (const max of [1600, 2600, 1000, 4000]) tries.push({ crop: 1, max });
-  for (const crop of [0.6, 0.35]) tries.push({ crop, max: 2600 });
-  for (const t of tries) {
-    const cw = W * t.crop, ch = H * t.crop, sx = (W - cw) / 2, sy = (H - ch) / 2;
-    const scale = Math.min(1, t.max / Math.max(cw, ch));
-    const w = Math.round(cw * scale), hgt = Math.round(ch * scale);
-    for (const rot of [0, 90]) {
-      canvas.width = rot ? hgt : w; canvas.height = rot ? w : hgt;
-      ctx.save();
-      if (rot) { ctx.translate(hgt, 0); ctx.rotate(Math.PI / 2); }
-      ctx.drawImage(img, sx, sy, cw, ch, 0, 0, w, hgt);
-      ctx.restore();
-      const source = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
-      for (const Binarizer of [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer]) {
-        try {
-          found.push(reader().decode(new ZXing.BinaryBitmap(new Binarizer(source))).getText());
-          return found;
-        } catch (_) { /* not found this way */ }
-      }
+  const whole = [], tiles = [];
+  for (const rot of [0, 90])
+    for (const max of [1600, 2600, 1000]) whole.push({ x: 0, y: 0, w: W, h: H, max, rot, k: 0 });
+  // Tiles at about 3000 px for the whole photo: enlarged from small photos so thin bars survive, reduced
+  // from 12 MP ones so a phone gets through them in a few seconds.
+  const up = Math.min(1.5, 3000 / Math.max(W, H));
+  for (const [fw, fh] of [[0.3, 0.12], [0.5, 0.2]]) {
+    const tw = Math.round(W * fw), th = Math.round(H * fh);
+    for (let y = 0; y + th <= H; y += Math.round(th / 2))
+      for (let x = 0; x + tw <= W; x += Math.round(tw / 2))
+        for (const k of [0, 0.3, -0.3, 0.15, -0.15]) tiles.push({ x, y, w: tw, h: th, up, rot: 0, k });
+  }
+  // Tiles near the middle first: that is where people aim.
+  const mid = (t) => Math.hypot(t.x + t.w / 2 - W / 2, t.y + t.h / 2 - H / 2);
+  tiles.sort((a, b) => mid(a) - mid(b));
+  const tries = [...whole, ...tiles];
+  const deadline = performance.now() + 8000;
+  for (const [i, t] of tries.entries()) {
+    if (performance.now() > deadline) break;
+    if (i % 25 === 24) await new Promise((r) => setTimeout(r)); // let the page update
+    const scale = t.up ? t.up : Math.min(1, t.max / Math.max(t.w, t.h));
+    const w = Math.round(t.w * scale), hgt = Math.round(t.h * scale);
+    const shear = Math.abs(t.k) * w;
+    canvas.width = t.rot ? hgt : w;
+    canvas.height = t.rot ? w : Math.round(hgt + shear);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (t.rot) ctx.setTransform(0, 1, -1, 0, hgt, 0);           // a quarter turn
+    else ctx.setTransform(1, t.k, 0, 1, 0, t.k < 0 ? shear : 0); // y += k * x
+    ctx.drawImage(img, t.x, t.y, t.w, t.h, 0, 0, w, hgt);
+    const source = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+    for (const Binarizer of t.up ? [ZXing.HybridBinarizer] : [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer]) {
+      try {
+        found.push(reader().decode(new ZXing.BinaryBitmap(new Binarizer(source))).getText());
+        return found;
+      } catch (_) { /* not found this way */ }
     }
   }
   return found;

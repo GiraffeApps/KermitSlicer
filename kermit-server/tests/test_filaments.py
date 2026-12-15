@@ -57,7 +57,7 @@ def test_unknown_barcode_is_learned(client):
     alice = register(client, "alice")
     code = labels(client, alice, 1)[0]["code"]
     r = client.post("/api/filaments/lookup", json={"text": "0712345678901"}, headers=alice["headers"])
-    assert r.json() == {"kind": "unknown", "barcode": "0712345678901"}
+    assert r.json() == {"kind": "unknown", "barcode": "0712345678901", "bambu": False}
     client.patch(f"/api/filaments/rolls/{code}", json={"brand": "Polymaker", "material": "PLA Pro", "color_name": "Teal",
                                                          "color_hex": "#008080", "barcode": "0712345678901"},
                  headers=alice["headers"])
@@ -179,3 +179,14 @@ def test_changes_are_pushed_to_live_streams(client):
     got = [q.get_nowait() for _ in range(q.qsize())]
     assert got == [{"type": "rolls", "codes": [code]}, {"type": "rolls", "codes": [code]}, {"type": "printers", "codes": []}]
     assert client.get("/api/filaments/stream").status_code == 401
+
+
+def test_bambu_box_ean(client):
+    alice = register(client, "alice")
+    r = client.post("/api/filaments/lookup", json={"text": "6975337030041"}, headers=alice["headers"]).json()
+    assert r["kind"] == "filament" and r["filament"]["material"] == "PLA Matte" and r["filament"]["color_name"] == "Ivory White"
+    r = client.post("/api/filaments/lookup", json={"text": "6975337099990"}, headers=alice["headers"]).json()
+    assert r["kind"] == "unknown" and r["bambu"] is True
+    # The filament code printed on the box label names the filament.
+    r = client.post("/api/filaments/lookup", json={"text": "11100"}, headers=alice["headers"]).json()
+    assert r["filament"]["color_name"] == "Ivory White"

@@ -103,7 +103,15 @@ FILAMENT_FIELDS = ("brand", "material", "category", "color_name", "color_hex", "
 ROLL_FIELDS = ("code", "status", *FILAMENT_FIELDS, "remaining_g", "printer_dev_id", "ams_slot", "location",
                "notes", "rfid_uuid", "created_at", "updated_at", "updated_by", "weighed_at", "synced_at")
 
-_SKU_RE = re.compile(r"(?<![A-Z0-9])([A-Z]\d{2})-([A-Z]\d{1,2})(?:-(\d\.\d{1,2}))?(?:-(\d{3,4}))?(?:-([A-Z]{3}))?")
+# The retail barcode on a Bambu Lab box is an EAN-13 under Bambu's GS1 prefix that doesn't spell out the
+# filament; the SKU is printed beside it as text. EANs seen on real boxes, so they work at once; others are
+# learned the first time someone types the label's filament code or picks the filament.
+BAMBU_EAN_PREFIX = "6975337"
+BAMBU_EANS = {
+    "6975337030041": "A01-W2-1.75-1000-SPLFREE",  # PLA Matte Ivory White, refill
+}
+
+_SKU_RE = re.compile(r"(?<![A-Z0-9])([A-Z]\d{2})-([A-Z]\d{1,2})(?:-(\d\.\d{1,2}))?(?:-(\d{3,4}))?(?:-([A-Z]{3,8}))?")
 _COLOR_CODE_RE = re.compile(r"(?<!\d)(\d{5})(?!\d)")
 _HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
@@ -508,11 +516,11 @@ def add_routes(app: FastAPI, db: Database, current_user: Callable, public_url: C
         code = m.group(1) if m else (text if re.fullmatch(r"[A-Za-z0-9]{%d}" % CODE_LEN, text) else None)
         if code and (roll := store.get_roll(code)) is not None:
             return {"kind": "roll", "roll": roll}
-        fil = store.learned(text) or parse_bambu(text)
+        fil = store.learned(text) or parse_bambu(BAMBU_EANS.get(text, text))
         if fil is not None:
             spool = store.spool_weight_for(fil.get("brand", ""), fil.get("sku", ""))
             return {"kind": "filament", "barcode": text, "filament": {**fil, "spool_g": spool}}
-        return {"kind": "unknown", "barcode": text}
+        return {"kind": "unknown", "barcode": text, "bambu": text.startswith(BAMBU_EAN_PREFIX)}
 
     @app.get("/api/filaments/printers")
     async def list_printers(user: dict = Depends(current_user)):
