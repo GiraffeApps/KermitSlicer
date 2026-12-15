@@ -422,7 +422,8 @@ function filamentSummary(fil) {
 
 // Sets up a blank label's roll, or edits a roll's filament. `found` is a scanned Bambu/learned filament.
 async function setupRoll(roll, found) {
-  let fil = { ...roll, ...(found ? found.filament : {}) };
+  const known = !!(found && found.kind === "filament");
+  let fil = { ...roll, ...(known ? found.filament : {}) };
   let barcode = found ? found.barcode : null;
   const summary = h("div", {}, filamentSummary(fil));
   const picker = await filamentPicker(fil, (f) => { fil = { ...fil, ...f }; summary.replaceChildren(filamentSummary(fil)); });
@@ -436,11 +437,11 @@ async function setupRoll(roll, found) {
     summary,
     h("button", { class: "btn big", onclick: () => scanPhoto(async (res) => {
       if (res.kind === "filament") { await setupRoll({ ...roll, ...fil }, res); toast("Filament found"); }
-      else if (res.kind === "unknown") { barcode = res.barcode; toast("New barcode: pick its filament once and it's remembered"); }
+      else if (res.kind === "unknown") { await setupRoll({ ...roll, ...fil }, res); }
       else toast("That's a roll label, not a filament barcode");
     }) }, "📷 Scan the spool's barcode"),
-    barcode && !found ? h("div", { class: "notice" }, `Barcode ${barcode} is new: pick its filament below and it will be remembered.`) : null,
-    h("details", { open: !found || !fil.material }, h("summary", {}, "Choose the filament by hand"), picker),
+    barcode && !known ? h("div", { class: "notice" }, `Barcode ${barcode} is new: pick its filament below and it will be remembered for next time.`) : null,
+    h("details", { open: !known || !fil.material }, h("summary", {}, "Choose the filament by hand"), picker),
     h("h3", {}, "Weight"), w.el,
     h("label", { class: "field" }, h("span", {}, "Filament on a full roll (g)"), nominal),
     h("label", { class: "field" }, h("span", {}, "Location (optional)"), location_),
@@ -469,10 +470,10 @@ function newRollFromBarcode(res) {
     h("button", { class: "btn primary big", onclick: () => scanPhoto(async (lab) => {
       if (lab.kind !== "roll") { toast("That isn't a KermitSlicer label"); return; }
       if (lab.roll.status !== "label") { toast(`Label ${lab.roll.code} is already on a roll`); return openRoll(lab.roll.code); }
-      setupRoll(lab.roll, res.kind === "filament" ? res : null);
+      setupRoll(lab.roll, res);
     }) }, "📷 Scan its label"),
     h("button", { class: "btn big", style: { marginTop: ".5rem" }, onclick: () =>
-      setupRoll({ code: "", status: "label" }, res.kind === "filament" ? res : null) }, "Add without a label"),
+      setupRoll({ code: "", status: "label" }, res) }, "Add without a label"),
     h("div", { style: { marginTop: ".5rem" } }, closeBtn()));
 }
 
@@ -504,22 +505,31 @@ async function decodeImage(img) {
     try { for (const b of await new BarcodeDetector().detect(img)) found.push(b.rawValue); } catch (_) { /* unsupported here */ }
   }
   if (found.length || !reader()) return found;
+  // A box label's barcode is often small in a large photo: try the whole photo at a few sizes, then
+  // closer crops of its middle at full resolution, upright and turned, with both binarizers.
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  for (const max of [1600, 2600, 1000]) {
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const tries = [];
+  for (const max of [1600, 2600, 1000, 4000]) tries.push({ crop: 1, max });
+  for (const crop of [0.6, 0.35]) tries.push({ crop, max: 2600 });
+  for (const t of tries) {
+    const cw = W * t.crop, ch = H * t.crop, sx = (W - cw) / 2, sy = (H - ch) / 2;
+    const scale = Math.min(1, t.max / Math.max(cw, ch));
+    const w = Math.round(cw * scale), hgt = Math.round(ch * scale);
     for (const rot of [0, 90]) {
-      const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-      const w = Math.round(img.naturalWidth * scale), hgt = Math.round(img.naturalHeight * scale);
       canvas.width = rot ? hgt : w; canvas.height = rot ? w : hgt;
       ctx.save();
       if (rot) { ctx.translate(hgt, 0); ctx.rotate(Math.PI / 2); }
-      ctx.drawImage(img, 0, 0, w, hgt);
+      ctx.drawImage(img, sx, sy, cw, ch, 0, 0, w, hgt);
       ctx.restore();
-      try {
-        const bitmap = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas)));
-        found.push(reader().decode(bitmap).getText());
-        return found;
-      } catch (_) { /* not found at this size */ }
+      const source = new ZXing.HTMLCanvasElementLuminanceSource(canvas);
+      for (const Binarizer of [ZXing.HybridBinarizer, ZXing.GlobalHistogramBinarizer]) {
+        try {
+          found.push(reader().decode(new ZXing.BinaryBitmap(new Binarizer(source))).getText());
+          return found;
+        } catch (_) { /* not found this way */ }
+      }
     }
   }
   return found;
@@ -536,8 +546,8 @@ async function lookupAll(texts) {
 }
 
 // Opens the phone camera (a photo, which works without HTTPS) and hands the lookup to `done`.
-function scanPhoto(done) {
-  const input = h("input", { type: "file", accept: "image/*", capture: "environment", style: { display: "none" } });
+function scanPhoto(done, fromLibrary = false) {
+  const input = h("input", { type: "file", accept: "image/*", capture: fromLibrary ? null : "environment", style: { display: "none" } });
   input.onchange = async () => {
     const file = input.files && input.files[0];
     input.remove();
@@ -545,7 +555,7 @@ function scanPhoto(done) {
     toast("Reading the code…");
     try {
       const texts = await decodeImage(await loadImage(file));
-      if (!texts.length) { toast("No code found. Try closer, flat and in good light."); return; }
+      if (!texts.length) { toast("No code found. Fill the photo with the barcode, keep it flat and sharp, and avoid glare."); return; }
       done(await lookupAll(texts));
     } catch (e) { toast(e.message); }
   };
@@ -569,6 +579,7 @@ function showScan() {
       h("p", { class: "muted" }, "Scan a KermitSlicer label to weigh a roll, load it into a printer or put it back. ",
         "Scan the barcode on a new Bambu spool to add it."),
       h("button", { class: "btn primary big", onclick: () => scanPhoto(handleScan) }, "📷 Take a photo of the code"),
+      h("button", { class: "btn big", style: { marginTop: ".5rem" }, onclick: () => scanPhoto(handleScan, true) }, "Choose a photo you took"),
       live ? h("button", { class: "btn big", style: { marginTop: ".5rem" }, onclick: async () => {
         video.hidden = false;
         liveReader = new ZXing.BrowserMultiFormatReader();
