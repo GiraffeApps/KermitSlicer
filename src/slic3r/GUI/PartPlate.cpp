@@ -623,6 +623,10 @@ void PartPlate::calc_bounding_boxes() const {
 	m_grabber_box.max = Vec3d(center.x() + half_x, center.y() + half_y, center.z() + half_z);
 	m_grabber_box.defined = true;
 	extended_bounding_box->merge(m_grabber_box);
+	// KermitSlicer: the icons, number, name and printer card beside the plate, in the gaps to its right and behind
+	// it, so the camera's depth range keeps them when the view is tilted.
+	const double gap = bounding_box->size().x() * LOGICAL_PART_PLATE_GAP;
+	extended_bounding_box->merge(Vec3d(bounding_box->max.x() + gap, bounding_box->max.y() + gap, 0.));
 
     //calc exclude area bounding box
     m_exclude_bounding_box.clear();
@@ -1672,6 +1676,20 @@ double PartPlate::bed_model_margin_right() const
 double PartPlate::bed_model_margin_back() const
 {
     return has_size_override() || m_partplate_list == nullptr ? 0. : m_partplate_list->bed_model_margin_back();
+}
+
+double PartPlate::room_behind() const
+{
+    if (m_partplate_list == nullptr)
+        return m_bounding_box.size().x() * LOGICAL_PART_PLATE_GAP;
+    // The plate behind, a row back, may show a bed model whose border reaches forward into the gap.
+    double     border = 0.;
+    const int  cols   = m_partplate_list->m_plate_cols;
+    const int  behind = m_plate_index - cols;
+    if (cols > 0 && behind >= 0 && behind < int(m_partplate_list->m_plate_list.size()) &&
+        !m_partplate_list->m_plate_list[behind]->has_size_override())
+        border = m_partplate_list->bed_model_margin_front();
+    return m_partplate_list->plate_stride_y() - m_bounding_box.size().y() - border;
 }
 
 void PartPlate::calc_vertex_for_number(int index, bool one_number, GLModel &buffer)
@@ -8279,15 +8297,21 @@ void PartPlateList::clear_plate_size_overrides()
 		apply_plate_size_overrides();
 }
 
-bool PartPlateList::set_bed_model_margins(double right, double back)
+bool PartPlateList::set_bed_model_margins(double right, double back, double front)
 {
 	// Less than half a millimetre is the model's own rounding, not a border.
 	right = right < 0.5 ? 0. : right;
 	back  = back < 0.5 ? 0. : back;
-	if (std::abs(right - m_bed_model_margin_right) < EPSILON && std::abs(back - m_bed_model_margin_back) < EPSILON)
+	front = front < 0.5 ? 0. : front;
+	if (std::abs(right - m_bed_model_margin_right) < EPSILON && std::abs(back - m_bed_model_margin_back) < EPSILON &&
+		std::abs(front - m_bed_model_margin_front) < EPSILON)
 		return false;
 	m_bed_model_margin_right = right;
 	m_bed_model_margin_back  = back;
+	m_bed_model_margin_front = front;
+	// A plate lays out its icons only when its shape changes, so make every shape new to apply_plate_size_overrides().
+	for (PartPlate* plate : m_plate_list)
+		plate->m_shape.clear();
 	return true;
 }
 

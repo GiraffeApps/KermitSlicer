@@ -708,14 +708,15 @@ void Bed3D::update_plate_margins() const
 {
     // KermitSlicer: the icons, number and name beside the plates go clear of the bed model's border. They are laid
     // out again after this frame, as the plates can't change while they are drawn.
-    double right = 0., back = 0.;
+    double right = 0., back = 0., front = 0.;
     if (!m_model_filename.empty() && m_extended_bounding_box.defined && m_printable_bounding_box.defined) {
         right = m_extended_bounding_box.max.x() - m_printable_bounding_box.max.x();
         back  = m_extended_bounding_box.max.y() - m_printable_bounding_box.max.y();
+        front = m_printable_bounding_box.min.y() - m_extended_bounding_box.min.y();
     }
-    wxGetApp().CallAfter([right, back] {
+    wxGetApp().CallAfter([right, back, front] {
         Plater* plater = wxGetApp().plater();
-        if (plater != nullptr && plater->get_partplate_list().set_bed_model_margins(right, back))
+        if (plater != nullptr && plater->get_partplate_list().set_bed_model_margins(right, back, front))
             plater->get_partplate_list().apply_plate_size_overrides();
     });
 }

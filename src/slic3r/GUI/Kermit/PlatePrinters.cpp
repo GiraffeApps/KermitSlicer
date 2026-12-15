@@ -181,6 +181,8 @@ bool PlatePrinters::switch_to(const PlatePrinter& printer)
     if (sel == printer)
         return true;
 
+    // Looking at another plate is not an edit: a project without changes stays without them.
+    const bool was_dirty = plater()->is_project_dirty();
     ++m_switching;
     remember_filaments();
     // Size the plates for the printer about to be selected, so that the plates are laid out once, around its bed.
@@ -205,6 +207,11 @@ bool PlatePrinters::switch_to(const PlatePrinter& printer)
             plater()->on_config_change(bundle.full_config());
     }
     --m_switching;
+    if (!was_dirty) {
+        plater()->reset_project_dirty_initial_presets();
+        plater()->update_project_dirty_from_presets();
+        plater()->set_plater_dirty(false);
+    }
 
     // Selecting another printer is not an edit of the printer's settings, so it is not sent to others.
     session().rebase_presets();
@@ -522,12 +529,12 @@ bool PlatePrinters::card_rect(const PartPlate& plate, double aspect, double& x0,
 {
     // The card sits off the bed, behind its back-left corner and above the plate name, so it
     // never covers the bed's own markings (a textured plate's name runs along its back-left
-    // edge). The gap behind a plate is a fifth of its width (LOGICAL_PART_PLATE_GAP), and the
-    // plate name takes about ten icon units of it.
+    // edge). It fits in the gap behind the plate, after the plate name (about ten icon units)
+    // and the bed borders that reach into the gap.
     // get_bounding_box() isn't const, though it only reads.
     const BoundingBoxf3& bb     = const_cast<PartPlate&>(plate).get_bounding_box();
     const double         name   = 10. * plate.icon_scale_factor() + plate.bed_model_margin_back();
-    const double         room   = bb.size().x() / 5. - name - 2 * CARD_MARGIN;
+    const double         room   = plate.room_behind() - name - 2 * CARD_MARGIN;
     const double         height = std::min(room, bb.size().x() * 0.15);
     const double         width  = std::min(height * aspect, bb.size().x());
     if (height < 8.)

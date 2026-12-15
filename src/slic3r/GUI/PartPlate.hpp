@@ -492,6 +492,8 @@ public:
     // shows no bed model.
     double bed_model_margin_right() const;
     double bed_model_margin_back() const;
+    // The depth of the gap between this plate's back edge and the plate behind it, less that plate's bed border.
+    double room_behind() const;
 
     void set_timelapse_warning_code(int code) { m_timelapse_warning_code = code; }
     int  timelapse_warning_code() { return m_timelapse_warning_code; }
@@ -885,6 +887,7 @@ class PartPlateList : public ObjectBase
     bool m_icon_textures_dark = false;
     double m_bed_model_margin_right = 0.;
     double m_bed_model_margin_back  = 0.;
+    double m_bed_model_margin_front = 0.;
 
     int m_filament_count = 1;
 
@@ -1147,10 +1150,12 @@ public:
     void clear_plate_size_overrides();
     void apply_plate_size_overrides();
     // KermitSlicer: how far the selected printer's bed model reaches past its printable area on the right and at
-    // the back. Returns whether it changed, and so the icons beside the plates must be laid out again.
-    bool   set_bed_model_margins(double right, double back);
+    // the back, and how far it reaches past the front. Returns whether it changed; apply_plate_size_overrides()
+    // then lays the icons beside the plates out again.
+    bool   set_bed_model_margins(double right, double back, double front);
     double bed_model_margin_right() const { return m_bed_model_margin_right; }
     double bed_model_margin_back() const { return m_bed_model_margin_back; }
+    double bed_model_margin_front() const { return m_bed_model_margin_front; }
     void               update_logo_texture_filename(const std::string &texture_filename);
     /*slice related functions*/
     //update current slice context into backgroud slicing process
