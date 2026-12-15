@@ -64,7 +64,7 @@
 		"0.96"
 	],
 	"filament_notes": [
-		"PrintaLot PLA Flex, 1.75 mm. Physically tested from OrcaSlicer on P1P and A1 with standard 0.4 mm nozzles; other models, diameters and hotend variants are extrapolated starting profiles. 235 C nozzle, textured PEI 45 C, flow 0.96, volumetric limit 14 mm3/s (1.6 mm3/s for 0.2 mm nozzles). Orca PA 0.010 is extrapolated outside the tested setup. A localized bow defect remains on Benchy; rotating the A1 model improved it partially. Keep enclosed printers ventilated according to manufacturer guidance to reduce heat-creep clogging. Generic inherited material-property fields are not measured PLA Flex specifications. Automatic-feeder compatibility is not established by these presets."
+		"PrintaLot PLA Flex, 1.75 mm. Physically tested on P1P and A1 with standard 0.4 mm nozzles; other models, diameters and hotend variants are extrapolated starting profiles. 235 C nozzle, textured PEI 45 C, flow 0.96, volumetric limit 14 mm3/s (1.6 mm3/s for 0.2 mm nozzles). KermitSlicer PA 0.010 is extrapolated outside the tested setup. A localized bow defect remains on Benchy; rotating the A1 model improved it partially. Keep enclosed printers ventilated according to manufacturer guidance to reduce heat-creep clogging. Generic inherited material-property fields are not measured PLA Flex specifications. Automatic-feeder compatibility is not established by these presets."
 	],
 	"filament_start_gcode": [
 		"; filament start gcode\n"

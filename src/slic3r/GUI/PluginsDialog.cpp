@@ -742,8 +742,8 @@ nlohmann::json PluginsDialog::localized_strings() const
         {"permissions_process_placeholder", _u8L("Executable or command name")},
         {"permissions_threading_help_short", _u8L("Allow this plugin to create threads.")},
         // TRN The name of a plugin permission: calling OrcaSlicer's tools, the commands AI agents call (MCP tools).
-        {"permissions_tools", _u8L("OrcaSlicer tools")},
-        {"permissions_tools_help_short", _u8L("Allow this plugin to call OrcaSlicer's tools, as AI agents do: change your project, presets and files, run post-processing scripts, and answer dialogs, permission requests included.")},
+        {"permissions_tools", _u8L("KermitSlicer tools")},
+        {"permissions_tools_help_short", _u8L("Allow this plugin to call KermitSlicer's tools, as AI agents do: change your project, presets and files, run post-processing scripts, and answer dialogs, permission requests included.")},
         {"permissions_events_help", _u8L("Enter a category and event separated by a colon, such as Socket:socket.__new__.")},
         {"permissions_events_placeholder", _u8L("Socket:socket.__new__")},
         {"permissions_full_access_label", _u8L("Full access")},
@@ -758,7 +758,7 @@ nlohmann::json PluginsDialog::localized_strings() const
         {"permissions_readwrite_unavailable", _u8L("Read and write permissions are unavailable.")},
         {"permissions_filesystem_read_name", _u8L("File system: Read")},
         {"permissions_filesystem_readwrite_name", _u8L("File system: Read and write")},
-        {"permissions_full_access_help", _u8L("Full access bypasses permission checks. The plugin can read and write most files you can access; modifying startup or application files can let code run outside these checks. Direct Python access to OrcaSlicer's configuration, secret, certificate and install-state paths stays blocked, but subprocesses are not restricted.")},
+        {"permissions_full_access_help", _u8L("Full access bypasses permission checks. The plugin can read and write most files you can access; modifying startup or application files can let code run outside these checks. Direct Python access to KermitSlicer's configuration, secret, certificate and install-state paths stays blocked, but subprocesses are not restricted.")},
         {"permissions_full_access_editor_disabled", _u8L("Permission list editing is disabled while full access is on.")},
         {"permissions_full_access_unavailable", _u8L("Full access status is unavailable.")},
         {"permissions_values_empty", _u8L("No values added.")},
@@ -787,7 +787,7 @@ nlohmann::json PluginsDialog::localized_strings() const
         {"config_no_capabilities", _u8L("This plugin exposes no capabilities")},
         {"config_activate", _u8L("Activate this plugin to configure its capabilities")},
         {"invalid_json", _u8L("Invalid JSON")},
-        {"view_on_cloud", _u8L("View on OrcaCloud <a>here</a>")},
+        {"view_on_cloud", _u8L("View in the cloud <a>here</a>")},
         {"status_activated", _u8L("Activated")},
         {"status_loading", _u8L("Loading")},
         {"status_error", _u8L("Error")},
@@ -799,7 +799,7 @@ nlohmann::json PluginsDialog::localized_strings() const
         {"status_runtime_error_desc", _u8L("This plugin is loaded but a capability reported an error.")},
         {"status_inactive_desc", _u8L("This plugin is inactive. Activate it to install or load it.")},
         {"select_plugin", _u8L("Select a plugin to view its status and details.")},
-        {"orphaned_note", _u8L("Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used.")},
+        {"orphaned_note", _u8L("Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used.")},
         {"newer_version_note", _u8L("A newer plugin version is available.")},
         {"unauthorized_note", _u8L("Cloud updates are unavailable because this plugin is unauthorized for updates.")},
     };
@@ -981,7 +981,7 @@ void PluginsDialog::prompt_for_missing_plugins()
     }
 
     const int result = wxMessageBox(
-        wxString::Format(_L("The following installed plugins were not found on disk:\n%s\n\nRemove them from OrcaSlicer?"), names),
+        wxString::Format(_L("The following installed plugins were not found on disk:\n%s\n\nRemove them from KermitSlicer?"), names),
         _L("Missing Plugins"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this);
     restore_z_order();
 
@@ -1004,10 +1004,10 @@ bool PluginsDialog::prompt_enable_full_access(const std::string& plugin_key)
         wxString::Format(
             _L("Enable full access for \"%s\"?\n\n"
                "Full access turns off permission auditing for this plugin: its file system, network, "
-               "process, thread, event and OrcaSlicer tools permissions are no longer checked. The plugin "
+               "process, thread, event and KermitSlicer tools permissions are no longer checked. The plugin "
                "can read and write most files your user account can access, including startup scripts, SSH keys "
-               "and a writable OrcaSlicer installation. Modifying startup or application files can "
-               "let code run outside these checks. Direct Python access to OrcaSlicer's "
+               "and a writable KermitSlicer installation. Modifying startup or application files can "
+               "let code run outside these checks. Direct Python access to KermitSlicer's "
                "configuration, secret, certificate and install-state paths stays blocked, but "
                "subprocesses are not restricted. Full access is not a sandbox.\n\n"
                "Only enable this for a plugin you trust."),

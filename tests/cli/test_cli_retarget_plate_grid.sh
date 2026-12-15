@@ -2,14 +2,14 @@
 # End-to-end check that slicing one plate of a project on a bed of another size keeps every object on that
 # plate, including one near the plate's edge.
 #
-# usage: test_cli_retarget_plate_grid.sh <orca-slicer binary> <python3> <resources/profiles/BBL>
+# usage: test_cli_retarget_plate_grid.sh <kermit-slicer binary> <python3> <resources/profiles/BBL>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-retarget-plate-grid.XXXXXX")"
@@ -38,7 +38,7 @@ run() {
     mkdir -p "$out"
     timeout 300 "$BIN" --datadir "$out/datadir" "$@" --outputdir "$out" > "$out/log" 2>&1
     rc=$?
-    [ "$rc" = 0 ] || { echo "FAIL: $(basename "$out"): orca-slicer exited $rc"; tail -n 40 "$out/log"; exit 1; }
+    [ "$rc" = 0 ] || { echo "FAIL: $(basename "$out"): kermit-slicer exited $rc"; tail -n 40 "$out/log"; exit 1; }
 }
 
 X1C=(--load-settings "$PROFILES/machine/Bambu Lab X1 Carbon 0.4 nozzle.json;$PROFILES/process/0.20mm Standard @BBL X1C.json"

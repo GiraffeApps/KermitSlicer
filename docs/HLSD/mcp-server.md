@@ -33,7 +33,7 @@ its manual. The Design tab, whose commands run on the same server, is in [design
 ## Architecture
 
 ```
- MCP client ──HTTP──▶ McpEndpoint ◀──HTTP── orca-slicer --mcp-stdio ◀── stdio client
+ MCP client ──HTTP──▶ McpEndpoint ◀──HTTP── kermit-slicer --mcp-stdio ◀── stdio client
                       (HTTP server, protocol, token, discovery file)
                            │
                            ▼
@@ -488,12 +488,12 @@ It masks what captions mask, and fails closed where masking can't be complete. T
 
 ## stdio bridge
 
-`orca-slicer --mcp-stdio [--datadir DIR] [--mcp-port N]` serves clients that speak only stdio. It forwards each
+`kermit-slicer --mcp-stdio [--datadir DIR] [--mcp-port N]` serves clients that speak only stdio. It forwards each
 message to the instance the discovery file names, and starts OrcaSlicer only for a tool call, so a session
 registered user-wide that never calls a tool never opens the app. Until an instance answers, it answers the handshake,
 `tools/list` and the rest itself from the same command catalog, with the server's exact replies, which needs a
 catalog built without the runtime, so registering a command never reads app state. A tool call with nothing
-answering starts `orca-slicer --mcp` and waits for it to be ready. If a running instance without MCP takes that
+answering starts `kermit-slicer --mcp` and waits for it to be ready. If a running instance without MCP takes that
 launch over, each tool call says to turn the server on in Preferences, and a failed start is not tried again, so a
 stuck start never makes every call another launch. A request that could not be sent, or was refused because the
 token changed, is sent once more; one that lost its reply is never sent again, since it may have run. Every request

@@ -1427,7 +1427,7 @@ void PreferencesDialog::update_mcp_status(const std::string &note)
         if (!shown_note.empty())
             text += "\n" + from_u8(shown_note);
     } else if (held)
-        text = _L("Another OrcaSlicer window is serving agents. This window takes over when it closes.");
+        text = _L("Another KermitSlicer window is serving agents. This window takes over when it closes.");
     else if (!shown_note.empty())
         text = from_u8(shown_note);
     else
@@ -1522,10 +1522,10 @@ wxBoxSizer *PreferencesDialog::create_item_mcp_transport(wxString title, wxStrin
     m_mcp_transport_hint = new ::Label(m_parent, ::Label::Body_13, wxEmptyString);
     auto show_transport  = [this]() {
         m_mcp_transport_hint->SetLabel(Mcp::Transport(m_mcp_transport->GetSelection()) == Mcp::Transport::Http ?
-                                           _L("The agent connects to the open OrcaSlicer while the MCP server is on. The setup holds "
+                                           _L("The agent connects to the open KermitSlicer while the MCP server is on. The setup holds "
                                               "the access token, so don't share it.") :
-                                           _L("The agent starts this copy of OrcaSlicer when it isn't open, so set the agent up again "
-                                              "after OrcaSlicer moves."));
+                                           _L("The agent starts this copy of KermitSlicer when it isn't open, so set the agent up again "
+                                              "after KermitSlicer moves."));
         m_mcp_transport_hint->Wrap(FromDIP(MCP_HINT_WIDTH));
         m_parent->Layout();
         m_parent->FitInside();
@@ -1813,7 +1813,7 @@ wxBoxSizer* PreferencesDialog::create_item_link_association( wxString url_prefix
     // TRN %s is a URL scheme, for example "prusaslicer".
     wxString title = wxString::Format(_L("Associate %s://"), url_prefix);
     // TRN The first %s is a URL scheme, for example "prusaslicer"; the second is a website name.
-    wxString tooltip = wxString::Format(_L("Associate %s:// with OrcaSlicer so that Orca can open models from %s"), url_prefix, website_name);
+    wxString tooltip = wxString::Format(_L("Associate %s:// with KermitSlicer so that KermitSlicer can open models from %s"), url_prefix, website_name);
 
     std::wstring registered_bin; // not used, just here to provide a ref to check fn
     bool reg_to_current_instance = wxGetApp().check_url_association(url_prefix.ToStdWstring(), registered_bin);
@@ -2251,7 +2251,7 @@ wxBoxSizer* PreferencesDialog::create_own_row(wxFlexGridSizer* g_sizer, const Op
         // agents can do and who can connect.
         m_mcp_intro = new ::Label(m_parent, ::Label::Body_13,
             _L("Let AI agents such as Claude Code and Codex open and slice models, change settings and take screenshots "
-               "while OrcaSlicer is open. Only programs on this computer can connect."));
+               "while KermitSlicer is open. Only programs on this computer can connect."));
         m_mcp_intro->SetForegroundColour(wxColour("#6B6B6B"));
         m_mcp_intro->Wrap(FromDIP(MCP_INTRO_WIDTH));
         auto item_mcp_intro = new wxBoxSizer(wxHORIZONTAL);
@@ -2306,11 +2306,11 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
         g_sizer->Add(item_mcp_address);
 
         auto item_mcp_transport = create_item_mcp_transport(_L("Connection type"),
-            _L("How the agent you set up below connects to OrcaSlicer."));
+            _L("How the agent you set up below connects to KermitSlicer."));
         g_sizer->Add(item_mcp_transport);
 
         auto item_mcp_connect = create_item_mcp_connect(_L("Add to an agent"),
-            _L("Copy the setup that connects the chosen agent to OrcaSlicer."));
+            _L("Copy the setup that connects the chosen agent to KermitSlicer."));
         g_sizer->Add(item_mcp_connect);
 
         auto item_mcp_python = create_item_mcp_python(_L("Python scripts"),
@@ -2323,7 +2323,7 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
         // managed by Windows Settings; the runtime registry toggles cannot work.
         // Show a minimal page that sends the user to Windows' Default Apps settings instead.
         if (is_running_in_msix()) {
-            g_sizer->Add(create_item_title(_L("Associate files to OrcaSlicer")), 1, wxEXPAND);
+            g_sizer->Add(create_item_title(_L("Associate files to KermitSlicer")), 1, wxEXPAND);
 
             auto item_open_default_apps = create_item_button(
                 _L("File associations for the Microsoft Store version are managed by Windows Settings."),
@@ -2335,7 +2335,7 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
     } else if (p.key == "associate_step") {
 #ifdef _WIN32
         //// FILES > WebLinks
-        g_sizer->Add(create_item_title(_L("Associate web links to OrcaSlicer")), 1, wxEXPAND);
+        g_sizer->Add(create_item_title(_L("Associate web links to KermitSlicer")), 1, wxEXPAND);
 
         auto associate_url_prusa   = create_item_link_association(L"prusaslicer", "Printables.com");
         g_sizer->Add(associate_url_prusa);
@@ -2385,7 +2385,7 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
     } else if (p.key == SETTING_OPENGL_SHOW_RENDER_TIMINGS) {
         if (wxGetApp().is_editor()) {
             auto item_benchmark = create_item_button(_L("3D scene benchmark"), _L("Run") + " " + dots, "",
-                _L("Replaces the current project with the OrcaSliced Combo, then measures the frame rate and render timings while the "
+                _L("Replaces the current project with the KermitSliced Combo, then measures the frame rate and render timings while the "
                    "camera turns around it in Prepare and Preview, and while the layer slider moves through the sliced layers."),
                 [this]() {
                     EndModal(wxID_OK);
@@ -2404,7 +2404,7 @@ void PreferencesDialog::add_rows_after(wxFlexGridSizer* g_sizer, const Ops::Pref
         g_sizer->Add(create_item_title(_L("Cloud Providers")), 1, wxEXPAND);
 
         auto item_bambu_cloud     = create_item_bambu_cloud(_L("Enable Bambu Cloud"),
-            _L("Allow logging into Bambu Cloud alongside Orca Cloud. When enabled, a Bambu login section appears on the homepage."));
+            _L("Allow logging into Bambu Cloud. When enabled, a Bambu login section appears on the homepage."));
         g_sizer->Add(item_bambu_cloud);
     } else if (p.key == "sync_user_preset") {
         if (app_config->get_stealth_mode()) {

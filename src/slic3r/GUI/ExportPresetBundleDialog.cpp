@@ -72,7 +72,7 @@ nlohmann::json ExportPresetBundleDialog::localized_strings() const
         {"process", _u8L("Process")},
         {"all", _u8L("All")},
         {"no_items", _u8L("No items")},
-        {"export_cloud", _u8L("Export to OrcaCloud")},
+        {"export_cloud", _u8L("Export to the cloud")},
         {"export_folder", _u8L("Export to folder")},
         {"close", _u8L("Close")},
     };
@@ -88,8 +88,8 @@ void ExportPresetBundleDialog::on_script_message(const nlohmann::json& j)
         InitExportData();
         OnRequestPresets();
     } else if (strCmd == "export_local") {
-        wxFileDialog dlg(this, _L("Save preset bundle"), "", "export.orca_bundle",
-                         _L("Orca Preset Bundle (*.orca_bundle)|*.orca_bundle"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
+        wxFileDialog dlg(this, _L("Save preset bundle"), "", "export.kermit_bundle",
+                         _L("KermitSlicer Preset Bundle (*.kermit_bundle)|*.kermit_bundle"), wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
         wxString path;
         wxString name;
         if (dlg.ShowModal() == wxID_OK) {
@@ -97,7 +97,7 @@ void ExportPresetBundleDialog::on_script_message(const nlohmann::json& j)
             wxFileName file_name(path);
             name = file_name.GetName();
             if (file_name.GetExt().empty()) {
-                file_name.SetExt("orca_bundle");
+                file_name.SetExt("kermit_bundle");
                 path = file_name.GetFullPath();
             }
         }
@@ -355,7 +355,7 @@ void ExportPresetBundleDialog::OnExportData(const wxString& path, const wxString
 
     boost::filesystem::path export_file_path = boost::filesystem::path(export_path).make_preferred();
     if (export_file_path.extension().empty())
-        export_file_path += ".orca_bundle";
+        export_file_path += ".kermit_bundle";
 
     const boost::filesystem::path export_dir = export_file_path.parent_path();
     if (!export_dir.empty() && !boost::filesystem::exists(export_dir)) {

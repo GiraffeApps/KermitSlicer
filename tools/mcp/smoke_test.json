@@ -3,14 +3,14 @@
 // the dialog, the preview and the main window. Run against a running instance with
 //   tools/mcp/orca_mcp.py run-replay tools/mcp/smoke_test.json --out /tmp/smoke
 // or headless with
-//   orca-slicer --run tools/mcp/smoke_test.json --outputdir /tmp/smoke
+//   kermit-slicer --run tools/mcp/smoke_test.json --outputdir /tmp/smoke
 {
   "orca_replay_version": "0.2.0",
   "name": "smoke",
   "vars": {"model": "${replay_dir}/../../resources/handy_models/3DBenchy.drc"},
   "steps": [
     {"tool": "app_wait", "args": {"for": "ready"}},
-    // Started by orca-slicer --run, the app may ask at startup to restore a project an earlier app on the
+    // Started by kermit-slicer --run, the app may ask at startup to restore a project an earlier app on the
     // data folder left unsaved (orca_mcp.py launch answers that prompt itself), and project_new asks about
     // unsaved changes. The rules end with the replay, so they never answer a prompt after the run.
     {"tool": "dialog_auto_answer", "args": {"rules": [{"match": "unsaved changes", "button": "no"},

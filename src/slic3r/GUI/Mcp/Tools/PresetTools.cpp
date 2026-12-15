@@ -2604,7 +2604,7 @@ void register_preset_tools(CommandCatalog& catalog)
 
     // ---- The presets and settings commands made from menu items ----
     using NativeCommands::action;
-    const std::string preset_file = "a preset .json, a .zip of them, an .orca_printer, .orca_filament or .orca_bundle, or a .gcode";
+    const std::string preset_file = "a preset .json, a .zip of them, a .kermit_printer, .kermit_filament or .kermit_bundle, or a .gcode";
     const std::string imported    = "and the message names the presets imported, replaced and kept; a .gcode loads the settings it was "
                                     "sliced with.";
     NativeCommand import_configs = reaching(

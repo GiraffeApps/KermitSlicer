@@ -4815,7 +4815,7 @@ void GLGizmoTextureDisplacement::render_texture_library_popup(const ImVec2 &pane
         if (ImGui::Button(download_label.c_str(), ImVec2(grid_w, frame_h)))
             download_clicked = true;
         if (ImGui::IsItemHovered())
-            panel_tooltip(_u8L("Opens OrcaCloud in the Home page to browse for plugins."));
+            panel_tooltip(_u8L("Opens the cloud in the Home page to browse for plugins."));
     }
 
     const Section &user = sections.back();
@@ -4828,7 +4828,7 @@ void GLGizmoTextureDisplacement::render_texture_library_popup(const ImVec2 &pane
         if (ImGui::IsItemHovered())
             panel_tooltip(_u8L("Import your own image as a height map. It is converted to the format the slicer "
                                "bakes from and saved to your personal texture folder, kept separate from the "
-                               "textures shipped with OrcaSlicer."));
+                               "textures shipped with KermitSlicer."));
         end_grid(origin, count + 1);
         // Belongs to this section: it describes the import tile and the remove-on-hover tiles, both of
         // which live here, so it is hidden with them rather than left describing controls off-screen.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end checks that malformed CLI input fails cleanly, or loads, instead of crashing the
-# orca-slicer binary. Each case lives inline in CLI::run(), so only the binary can reach it.
+# kermit-slicer binary. Each case lives inline in CLI::run(), so only the binary can reach it.
 #
 # - A project whose inherits_group does not have one entry per filament plus the process and
 #   printer entries still loads.
@@ -13,13 +13,13 @@
 # - A filament that omits a long-retraction key next to one that sets it follows the first filament
 #   in the flush volumes, as the slice reads it, not a read past the end of its values.
 #
-# usage: test_cli_malformed_input.sh <orca-slicer binary> <python3>
+# usage: test_cli_malformed_input.sh <kermit-slicer binary> <python3>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 
 # From src/libslic3r/Utils.hpp. main() returns them, so the shell sees them modulo 256.
 CLI_SUCCESS=0

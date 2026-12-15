@@ -83,8 +83,8 @@ that a check that a listing changed nothing comes after anything the call set of
 Modifier>Cylinder`, `Add Support Blocker>Cube`, `Add Support Enforcer>Cube`, `Delete`, `Printable` and `Auto Drop`.
 `DEFAULT` is the empty space's whole menu, in order: `Add Primitive>Cube`, `Add Primitive>Cylinder`, `Add
 Primitive>Sphere`, `Add Primitive>Cone`, `Add Primitive>Disc`, `Add Primitive>Torus`, `Add Primitive>Text`, `Add
-Primitive>SVG`, the ten handy models `Add Handy models>Orca Cube`, `>OrcaSliced Combo`, `>Orca Badge`, `>Orca
-Tolerance Test`, `>3DBenchy`, `>Cali Cat`, `>Autodesk FDM Test`, `>Voron Cube`, `>Stanford Bunny`, `>Orca String
+Primitive>SVG`, the ten handy models `Add Handy models>KermitSlicer Cube`, `>KermitSliced Combo`, `>KermitSlicer Badge`, `>KermitSlicer
+Tolerance Test`, `>3DBenchy`, `>Cali Cat`, `>Autodesk FDM Test`, `>Voron Cube`, `>Stanford Bunny`, `>KermitSlicer String
 Hell`, then `Add Models`, `Paste` and `Show Labels`.
 
 | # | Step | Objects after | Also checked |

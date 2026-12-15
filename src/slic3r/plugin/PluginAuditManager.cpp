@@ -2839,9 +2839,9 @@ wxString audit_message(AuditEventCategory category, const wxString& plugin_name,
         return wxString::Format(_L("Plugin \"%s\" is requesting permission to create a thread."), plugin_name);
     case AuditEventCategory::Tools:
         // TRN %s is the plugin's name. "OrcaSlicer's tools" are the commands AI agents call (MCP tools).
-        return wxString::Format(_L("Plugin \"%s\" asks to call OrcaSlicer's tools, as AI agents do. With them it can change your "
+        return wxString::Format(_L("Plugin \"%s\" asks to call KermitSlicer's tools, as AI agents do. With them it can change your "
                                    "project, presets and files, run post-processing scripts and other programs, work in "
-                                   "OrcaSlicer's window while you use it, and answer dialogs, permission requests included, "
+                                   "KermitSlicer's window while you use it, and answer dialogs, permission requests included, "
                                    "so it can also give itself any other permission.\n\n"
                                    "Allow it only for a plugin you trust."),
                                 plugin_name);

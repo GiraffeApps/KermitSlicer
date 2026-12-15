@@ -3,14 +3,14 @@
 # does: the command-line value, else the project's own types, else the printer's defaults. Reopening an
 # export whose types are unchanged keeps the flush matrix it carries instead of recomputing it.
 #
-# usage: test_cli_nozzle_volume_type.sh <orca-slicer binary> <python3> <resources/profiles>
+# usage: test_cli_nozzle_volume_type.sh <kermit-slicer binary> <python3> <resources/profiles>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-nozzle-volume-type.XXXXXX")"
@@ -81,7 +81,7 @@ slice() {
     local out="$WORK/$1" input="$2"; shift 2
     mkdir -p "$out"
     timeout 300 "$BIN" --datadir "$out/datadir" "$@" --slice 0 --outputdir "$out" --export-3mf out.3mf "$input" \
-        > "$out/log" 2>&1 || { echo "FAIL: $1: orca-slicer exited $?"; tail -n 40 "$out/log"; exit 1; }
+        > "$out/log" 2>&1 || { echo "FAIL: $1: kermit-slicer exited $?"; tail -n 40 "$out/log"; exit 1; }
 }
 
 failed=0

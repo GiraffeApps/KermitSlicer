@@ -1137,7 +1137,7 @@ function RenderPermissions(plugin) {
     ["network_socket", "permissions_network_socket", "Network sockets"],
     ["process", "permissions_process", "Processes"],
     ["threading", "permissions_threading", "Threading"],
-    ["tools", "permissions_tools", "OrcaSlicer tools"],
+    ["tools", "permissions_tools", "KermitSlicer tools"],
     ["events", "permissions_events", "Events"]
   ];
   const categoryGuidance = {
@@ -1147,7 +1147,7 @@ function RenderPermissions(plugin) {
     network_socket: [null, "https://example.com"],
     process: [T("permissions_process_help", "Executable grants cover all arguments. CommandLine: entries cover only the exact command line."), T("permissions_process_placeholder", "Executable or command name")],
     threading: [T("permissions_threading_help_short", "Allow this plugin to create threads."), ""],
-    tools: [T("permissions_tools_help_short", "Allow this plugin to call OrcaSlicer's tools, as AI agents do: change your project, presets and files, run post-processing scripts, and answer dialogs, permission requests included."), ""],
+    tools: [T("permissions_tools_help_short", "Allow this plugin to call KermitSlicer's tools, as AI agents do: change your project, presets and files, run post-processing scripts, and answer dialogs, permission requests included."), ""],
     events: [T("permissions_events_help", "Enter a category and event separated by a colon, such as Socket:socket.__new__."), T("permissions_events_placeholder", "Socket:socket.__new__")]
   };
   const placeholder = document.createElement("label");
@@ -1187,7 +1187,7 @@ function RenderPermissions(plugin) {
   const fullAccessHelp = document.createElement("p");
   fullAccessHelp.id = "permissionFullAccessHelp";
   fullAccessHelp.className = "permission-full-access-help";
-  fullAccessHelp.textContent = T("permissions_full_access_help", "Full access bypasses permission checks. The plugin can read and write most files you can access; modifying startup or application files can let code run outside these checks. Direct Python access to OrcaSlicer's configuration, secret, certificate and install-state paths stays blocked, but subprocesses are not restricted.");
+  fullAccessHelp.textContent = T("permissions_full_access_help", "Full access bypasses permission checks. The plugin can read and write most files you can access; modifying startup or application files can let code run outside these checks. Direct Python access to KermitSlicer's configuration, secret, certificate and install-state paths stays blocked, but subprocesses are not restricted.");
   accessCard.appendChild(fullAccessHelp);
   checkbox.setAttribute("aria-describedby", fullAccessHelp.id);
   if (!fullAccessAvailable) {
@@ -1976,7 +1976,7 @@ function RenderDescription(plugin) {
       event.preventDefault();
       sendOpenPluginOnCloud(String(plugin.plugin_key || ""));
     });
-    AppendTemplate(node, T("view_on_cloud", "View on OrcaCloud <a>here</a>"), link);
+    AppendTemplate(node, T("view_on_cloud", "View in the cloud <a>here</a>"), link);
     return;
   }
 
@@ -2126,7 +2126,7 @@ function RenderDetailSummary(container, plugin) {
   if (plugin.orphaned === true) {
     const warning = document.createElement("div");
     warning.className = "detail-description warning-text";
-    warning.textContent = T("orphaned_note", "Orphaned: This plugin is no longer subscribed or available in OrcaCloud. The local copy remains installed and can still be used.");
+    warning.textContent = T("orphaned_note", "Orphaned: This plugin is no longer subscribed or available in the cloud. The local copy remains installed and can still be used.");
     container.appendChild(warning);
   }
 

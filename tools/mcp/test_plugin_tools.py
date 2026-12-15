@@ -8,7 +8,7 @@ fails after declaring an operation: over MCP, then once without MCP,
 running a replay with --run, so the plugins' calls go to the runtime started without its endpoint. The first launch
 also checks that the plugin is sent the NewProject event when project_new or its Speed Dial action starts a project,
 answers the Plugin permission request prompt a call without the tools permission opens, No and then Yes, answers the
-declaring plugin's load prompt, No and then Yes, turns the fixture's OrcaSlicer tools switch off and on again in the
+declaring plugin's load prompt, No and then Yes, turns the fixture's KermitSlicer tools switch off and on again in the
 Plugins dialog, with its Full access switch turned on and off between them, and ends by unticking the fixture there, as a person unloads it. Without MCP, the replay's own
 auto-answer rule says Yes to the prompt the ungranted plugin's call opens.
 Run it as python tools/mcp/test_plugin_tools.py [--bin PATH].
@@ -38,12 +38,12 @@ DECLARING_CAPABILITY = "MCP tools declaring call"
 SIDE_LOADED = {PLUGIN: ("MCP Tools Fixture", CAPABILITIES), UNGRANTED: ("MCP Tools Ungranted", [UNGRANTED_CAPABILITY]),
                DECLARING: ("MCP Tools Declaring", [DECLARING_CAPABILITY]),
                BROKEN: ("MCP Tools Broken Fixture", ["MCP tools broken fixture"])}
-REFUSED = "not allowed to call OrcaSlicer's tools"  # the start of the refusal a plugin without the tools gets
+REFUSED = "not allowed to call KermitSlicer's tools"  # the start of the refusal a plugin without the tools gets
 # The titles of the prompt a call without the tools permission opens, and of the one a load's declaration opens.
 RUNTIME_PROMPT = "Plugin permission request"
 LOAD_PROMPT = "Plugin permissions"
-TOOLS_NAMED = "OrcaSlicer's tools"  # what both prompts' message says the plugin asks to call
-# The fixture's OrcaSlicer tools switch on the Plugins dialog's Permissions tab, and the label a click lands on, which
+TOOLS_NAMED = "KermitSlicer's tools"  # what both prompts' message says the plugin asks to call
+# The fixture's KermitSlicer tools switch on the Plugins dialog's Permissions tab, and the label a click lands on, which
 # has the class of every yes/no permission's switch.
 TOOLS_SWITCH = "permission-tools-toggle"
 TOOLS_SWITCH_LABEL = f"label.permission-thread-toggle:has(#{TOOLS_SWITCH})"
@@ -144,7 +144,7 @@ def run_plugin_script(orca, plugin_dir, name, capability, plugin=PLUGIN):
 
 
 def tools_switch(orca, view):
-    """The OrcaSlicer tools switch on the Permissions tab of `view`, the Plugins dialog's page: {checked, disabled},
+    """The KermitSlicer tools switch on the Permissions tab of `view`, the Plugins dialog's page: {checked, disabled},
     or None."""
     if view is None:
         return None
@@ -179,7 +179,7 @@ def await_prompt(orca, title):
 
 
 def asks_once(messages):
-    """Whether `messages`, await_prompt()'s, are one prompt's, and it names OrcaSlicer's tools."""
+    """Whether `messages`, await_prompt()'s, are one prompt's, and it names KermitSlicer's tools."""
     return len(messages) == 1 and TOOLS_NAMED in messages[0]
 
 
@@ -307,7 +307,7 @@ def main():
         ungranted, asked = run_and_prompt(orca, ungranted_dir, "ungranted", UNGRANTED_CAPABILITY, UNGRANTED)
         check("a plugin without the tools permission reads the catalog but is refused a call, as a ToolError",
               refused_ungranted(ungranted), ungranted)
-        check("and is asked in the Plugin permission request prompt, which names OrcaSlicer's tools", asks_once(asked),
+        check("and is asked in the Plugin permission request prompt, which names KermitSlicer's tools", asks_once(asked),
               dialogs(orca))
         check("a No closes the prompt and stores no grant",
               answer(orca, RUNTIME_PROMPT, "no") and reached(lambda: not prompts_open(orca), "the prompt closes") and
@@ -421,7 +421,7 @@ def main():
         grab = orca.await_job(orca.call("script_run", code=GRAB_HANDLE))
         check("a script that finds a plugin's handle can use its methods", grab.get("result") is True, grab)
 
-        # --- The fixture's OrcaSlicer tools switch, turned off and on again on the Plugins dialog's Permissions tab. ---
+        # --- The fixture's KermitSlicer tools switch, turned off and on again on the Plugins dialog's Permissions tab. ---
         rules = lambda: json.dumps(orca.call("app_state").get("auto_answer_rules"))
         check("the fixture's auto-answer rule is in force while it holds the tools", RULE in rules(), rules())
         orca.call("action_run", id="orca_command:open_plugins:orca")
@@ -436,7 +436,7 @@ def main():
         page = web_view(orca, "PluginsDialog/index.html")
         on = {"checked": True, "disabled": False}
         off = {"checked": False, "disabled": False}
-        check("the OrcaSlicer tools switch starts on, as the install state does",
+        check("the KermitSlicer tools switch starts on, as the install state does",
               reached(lambda: tools_switch(orca, page) == on, "the tools switch reads on") and tools_grant(datadir) is True,
               (tools_switch(orca, page), tools_grant(datadir)))
         clicked = click_in_plugins(orca, TOOLS_SWITCH_LABEL)
@@ -458,7 +458,7 @@ def main():
         confirmation = await_prompt(orca, FULL_ACCESS_PROMPT)
         check("turning full access on asks in its confirmation, which names the tools",
               not clicked.get("isError") and len(confirmation) == 1 and
-              "OrcaSlicer tools" in " ".join(confirmation[0].split()),  # the dialog wraps its message at any space
+              "KermitSlicer tools" in " ".join(confirmation[0].split()),  # the dialog wraps its message at any space
               (clicked, confirmation))
         check("whose Yes stores full access, the tools grant still false",
               answer(orca, FULL_ACCESS_PROMPT, "yes") and reached(lambda: not confirming(), "the confirmation closes") and

@@ -434,7 +434,7 @@ void MediaPlayCtrl::Play()
                                     << " shown=" << IsShownOnScreen();
             auto channel = agent ? agent->create_camera_signaling_channel(m_machine, wxGetApp().get_printer_cloud_provider()) : nullptr;
             if (!channel) {
-                Stop(_L("Sign in to OrcaCloud to view the camera."));
+                Stop(_L("Sign in to the cloud to view the camera."));
                 return;
             }
             webrtc_ctrl->set_signalling_channel(std::move(channel));
@@ -813,7 +813,7 @@ void MediaPlayCtrl::ToggleStream()
         }
     }
     if (!url.empty() && wxGetApp().app_config->get("not_show_vcamera_stop_prev") != "1") {
-        MessageDialog dlg(this->GetParent(), _L("Another virtual camera is running.\nOrca Slicer supports only a single virtual camera.\nDo you want to stop this virtual camera?"), _L("Warning"),
+        MessageDialog dlg(this->GetParent(), _L("Another virtual camera is running.\nKermitSlicer supports only a single virtual camera.\nDo you want to stop this virtual camera?"), _L("Warning"),
                                  wxYES | wxCANCEL | wxICON_INFORMATION);
         dlg.show_dsa_button();
         auto          res = dlg.ShowModal();

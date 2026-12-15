@@ -829,8 +829,8 @@ REM worked out the same way in either run.
 :summary
     for %%p in ("!DEP_TREE!") do set "dep_full=%%~fp"
     REM The binary only leaves the build tree when it is installed.
-    set "slicer_exe=%build_dir%\src\%build_type%\orca-slicer.exe"
-    if "%install_slicer%" == "ON" set "slicer_exe=%build_dir%\OrcaSlicer\orca-slicer.exe"
+    set "slicer_exe=%build_dir%\src\%build_type%\kermit-slicer.exe"
+    if "%install_slicer%" == "ON" set "slicer_exe=%build_dir%\KermitSlicer\kermit-slicer.exe"
     for %%p in ("!slicer_exe!") do set "slicer_full=%%~fp"
     REM The 2026 generator writes OrcaSlicer.slnx, the releases before it
     REM OrcaSlicer.sln. A file already there wins, in case an older CMake
@@ -863,10 +863,10 @@ REM worked out the same way in either run.
         REM The file name carries the version, which only CMake knows, so name
         REM the newest match, or the pattern when there is none yet.
         set "installer="
-        for /f "delims=" %%f in ('dir /b /o-d "!build_full!\OrcaSlicer_Windows_Installer_*.exe" 2^>nul') do (
+        for /f "delims=" %%f in ('dir /b /o-d "!build_full!\KermitSlicer_Windows_Installer_*.exe" 2^>nul') do (
             if not defined installer set "installer=!build_full!\%%f"
         )
-        if not defined installer set "installer=!build_full!\OrcaSlicer_Windows_Installer_*.exe"
+        if not defined installer set "installer=!build_full!\KermitSlicer_Windows_Installer_*.exe"
         echo   Installer     !installer!
     )
 

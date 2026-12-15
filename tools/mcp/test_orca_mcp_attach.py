@@ -73,7 +73,7 @@ def binary_in(folder):
     """Where the OrcaSlicer binary of an install in `folder` lives."""
     if sys.platform == "darwin":
         return os.path.join(folder, "OrcaSlicer.app", "Contents", "MacOS", "OrcaSlicer")
-    return os.path.join(folder, "orca-slicer.exe" if os.name == "nt" else "orca-slicer")
+    return os.path.join(folder, "kermit-slicer.exe" if os.name == "nt" else "kermit-slicer")
 
 
 def check_default_datadir():
@@ -85,13 +85,13 @@ def check_default_datadir():
     home = scratch("orca-attach-home-")
     no_portable = binary_in(scratch("orca-attach-installed-"))
     if sys.platform == "win32":
-        cases = [({"APPDATA": home}, os.path.join(home, "OrcaSlicer"))]
+        cases = [({"APPDATA": home}, os.path.join(home, "KermitSlicer"))]
     elif sys.platform == "darwin":
-        cases = [({"HOME": home}, os.path.join(home, "Library", "Application Support", "OrcaSlicer"))]
+        cases = [({"HOME": home}, os.path.join(home, "Library", "Application Support", "KermitSlicer"))]
     else:
         xdg = os.path.join(home, "xdg")
-        cases = [({"XDG_CONFIG_HOME": xdg, "HOME": home}, os.path.join(xdg, "OrcaSlicer")),
-                 ({"XDG_CONFIG_HOME": "", "HOME": home}, os.path.join(home, ".config", "OrcaSlicer"))]
+        cases = [({"XDG_CONFIG_HOME": xdg, "HOME": home}, os.path.join(xdg, "KermitSlicer")),
+                 ({"XDG_CONFIG_HOME": "", "HOME": home}, os.path.join(home, ".config", "KermitSlicer"))]
     for env, expected in cases:
         with mock.patch.dict(os.environ, env):
             for exe in (None, no_portable):
@@ -101,7 +101,7 @@ def check_default_datadir():
 
 
 def check_symlinked_binary():
-    # /usr/local/bin/orca-slicer -> /opt/orca/orca-slicer, each folder with a data_dir of its own.
+    # /usr/local/bin/kermit-slicer -> /opt/orca/kermit-slicer, each folder with a data_dir of its own.
     real, linked = scratch("orca-attach-real-"), scratch("orca-attach-link-")
     real_exe, link = binary_in(real), binary_in(linked)
     for exe in (real_exe, link):
@@ -303,7 +303,7 @@ def check_seed_datadir():
     ok("seed_datadir() seeds the default printer")
 
     reused = scratch("orca-seed-reused-")
-    orca_mcp.write_conf(os.path.join(reused, "OrcaSlicer.conf"), {"app": {"use_encrypted_token_file": False}})
+    orca_mcp.write_conf(os.path.join(reused, "KermitSlicer.conf"), {"app": {"use_encrypted_token_file": False}})
     kept = orca_mcp.seed_datadir(reused, orca_mcp.DEFAULT_PRINTER)
     conf = read_conf(reused)
     assert conf == {"app": {"use_encrypted_token_file": False}}, conf
@@ -330,7 +330,7 @@ def check_launch_baseline():
                                   headless=None, xvfb=False, width=1600, height=1000)
         session = os.path.join(scratch("orca-launch-session-"), "session.json")
         with mock.patch.object(orca_mcp, "SESSION_FILE", session), \
-                mock.patch.object(orca_mcp, "find_binary", lambda explicit: "orca-slicer"), \
+                mock.patch.object(orca_mcp, "find_binary", lambda explicit: "kermit-slicer"), \
                 mock.patch.object(orca_mcp, "start_display", lambda args, datadir: (None, None, None)), \
                 mock.patch.object(orca_mcp.subprocess, "Popen", lambda *a, **k: types.SimpleNamespace(pid=4242)), \
                 mock.patch.object(orca_mcp, "wait_ready", lambda client, timeout: True), \
@@ -348,7 +348,7 @@ def check_launch_baseline():
 
     calls.clear()
     reused = scratch("orca-launch-reused-")
-    orca_mcp.write_conf(os.path.join(reused, "OrcaSlicer.conf"), {"app": {}})
+    orca_mcp.write_conf(os.path.join(reused, "KermitSlicer.conf"), {"app": {}})
     baseline = launched(reused)
     assert not os.path.exists(baseline), os.listdir(reused)
     assert "preferences_get" not in calls, calls

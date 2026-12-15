@@ -102,7 +102,7 @@ def default_datadir(exe=None):
         base = os.path.join(os.path.expanduser("~"), "Library", "Application Support")
     else:
         base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-    return os.path.join(base, "OrcaSlicer")
+    return os.path.join(base, "KermitSlicer")
 
 
 class OrcaMcp:
@@ -278,13 +278,13 @@ def find_binary(explicit):
             for bundle in (os.path.join("src", "Release", "OrcaSlicer.app"), os.path.join("OrcaSlicer", "OrcaSlicer.app")):
                 candidates.append(os.path.join(repo, tree, bundle, "Contents", "MacOS", "OrcaSlicer"))
     # build_win.bat names a clang-cl tree build-clang.
-    candidates += [os.path.join(repo, tree, "src", "Release", "orca-slicer" + exe) for tree in ("build", "build-clang")]
-    candidates += [os.path.join(repo, "build", "package", "bin", "orca-slicer"),
-                   shutil.which("orca-slicer") or ""]
+    candidates += [os.path.join(repo, tree, "src", "Release", "kermit-slicer" + exe) for tree in ("build", "build-clang")]
+    candidates += [os.path.join(repo, "build", "package", "bin", "kermit-slicer"),
+                   shutil.which("kermit-slicer") or ""]
     for c in candidates:
         if c and os.path.exists(c):
             return os.path.abspath(c)
-    sys.exit("orca-slicer not found; pass --bin")
+    sys.exit("kermit-slicer not found; pass --bin")
 
 
 def write_conf(conf, data):
@@ -341,7 +341,7 @@ def vendor_printer(vendor, model, nozzle, filament=None, profiles=PROFILES):
 
 
 def seed_datadir(datadir, printer):
-    """Seed a fresh datadir's OrcaSlicer.conf, and return True; a datadir that has one keeps it, and gets False.
+    """Seed a fresh datadir's KermitSlicer.conf, and return True; a datadir that has one keeps it, and gets False.
 
     A fresh datadir keeps the Orca Cloud login in its own token file (use_encrypted_token_file), not in the
     system's secret store, so the instance starts signed out and never reads the person's login: on macOS
@@ -349,7 +349,7 @@ def seed_datadir(datadir, printer):
     opens WINDOW_SIZE at the top left of the work area: the app trims a saved window to the work area, so one
     placed over the macOS menu bar would open that much shorter."""
     os.makedirs(datadir, exist_ok=True)
-    conf = os.path.join(datadir, "OrcaSlicer.conf")
+    conf = os.path.join(datadir, "KermitSlicer.conf")
     if os.path.exists(conf):
         return False
     x, y = work_area_origin()
@@ -779,8 +779,8 @@ def launch(args):
     url = f"http://127.0.0.1:{args.port}/mcp"
     print(json.dumps({**session, "url": url}, indent=2))
     if args.print_config:
-        print(f"\nclaude mcp add --transport http orcaslicer {url} --header \"Authorization: Bearer {token}\"")
-        print(f"codex mcp add orcaslicer --url {url} --bearer-token-env-var ORCA_MCP_TOKEN   # export ORCA_MCP_TOKEN={token}")
+        print(f"\nclaude mcp add --transport http kermitslicer {url} --header \"Authorization: Bearer {token}\"")
+        print(f"codex mcp add kermitslicer --url {url} --bearer-token-env-var ORCA_MCP_TOKEN   # export ORCA_MCP_TOKEN={token}")
 
 
 def session_client():
@@ -842,7 +842,7 @@ def main():
                    help="start the app with --unrestricted-scripts: Python scripts (script_run) unrestricted for this run")
     p.add_argument("--timeout", type=int, default=120)
     p.add_argument("--print-config", action="store_true", help="print client setup commands")
-    p.add_argument("extra", nargs="*", help="extra orca-slicer arguments after --")
+    p.add_argument("extra", nargs="*", help="extra kermit-slicer arguments after --")
 
     sub.add_parser("stop", help="stop the launched instance")
 

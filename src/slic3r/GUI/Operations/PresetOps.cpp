@@ -712,7 +712,7 @@ std::optional<Refusal> ams_sync_refusal(const AmsSyncState& state, std::optional
                            {state.printer_name}};
         return Refusal{RefusalKind::Precondition, "not_connected",
                        // TRN %s is the printer's name.
-                       L("OrcaSlicer can't connect to %s. Please check if the printer is powered on and connected to the network."),
+                       L("KermitSlicer can't connect to %s. Please check if the printer is powered on and connected to the network."),
                        {state.selected_printer}};
     }
     if (!state.filament_loaded) {

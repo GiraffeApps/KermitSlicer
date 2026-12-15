@@ -545,6 +545,8 @@ void WebViewPanel::cloud_signed_out(const wxString& signout_url)
 
 void WebViewPanel::set_cloud_mode(bool on, const wxString& url, const wxString& page_url)
 {
+    if (on && !kOrcaCloudEnabled)
+        return;
     if (on) {
         // load_cloud_url records the origin from whatever it loads, including the plain cloud
         // fallback used when `url` is empty.
@@ -1017,6 +1019,9 @@ void WebViewPanel::OnDocumentLoaded(wxWebViewEvent& evt)
     // A reloaded homepage loses its cloud-mode class; restore it if the pane is open.
     if (m_cloud_browser && m_cloud_browser->IsShown())
         RunScript("SetCloudMode(true)");
+    // With OrcaCloud off, its account row on the homepage leads nowhere, so hide it.
+    if (!kOrcaCloudEnabled)
+        RunScript("$('#OrcaAccount').hide()");
     UpdateState();
     SendCloudProvidersInfo();
 }

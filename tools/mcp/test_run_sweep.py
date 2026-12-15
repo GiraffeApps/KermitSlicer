@@ -297,7 +297,7 @@ ROOT = os.path.join(tempfile.gettempdir(), "orca-sweep-check")
 
 
 def context(platform, headless=False, xvfb=False, wayland=False, test="run", job="job-1"):
-    return RunContext(mcp_dir=MCP_DIR, binary=os.path.join(ROOT, "bin", "orca-slicer"),
+    return RunContext(mcp_dir=MCP_DIR, binary=os.path.join(ROOT, "bin", "kermit-slicer"),
                       run_dir=os.path.join(ROOT, test), job_dir=os.path.join(ROOT, job), port=14101, python="python3",
                       platform=platform, headless=headless, xvfb=xvfb, wayland=wayland)
 
@@ -391,7 +391,7 @@ def check_run_error():
     with tempfile.TemporaryDirectory(prefix="orca-sweep-check-") as root:
         blocker = os.path.join(root, "file")
         open(blocker, "w").close()
-        ctx = RunContext(mcp_dir=MCP_DIR, binary="orca-slicer", run_dir=os.path.join(blocker, "run"),
+        ctx = RunContext(mcp_dir=MCP_DIR, binary="kermit-slicer", run_dir=os.path.join(blocker, "run"),
                          job_dir=os.path.join(root, "job"), port=14101, python=sys.executable, platform=sys.platform)
         rec = run_sweep.guarded_run_test("t", entry({"path": "t.py"}), ctx, JobApp())
     assert rec["name"] == "t" and rec["exit"] == "error" and rec.get("error"), rec
@@ -423,7 +423,7 @@ def check_own_display():
         with open(os.path.join(root, "test_env.py"), "w") as f:
             f.write(ENV_WRITER)
         seen_file = os.path.join(root, "seen.json")
-        ctx = RunContext(mcp_dir=root, binary="orca-slicer", run_dir=os.path.join(root, "run"),
+        ctx = RunContext(mcp_dir=root, binary="kermit-slicer", run_dir=os.path.join(root, "run"),
                          job_dir=os.path.join(root, "job"), port=14101, python=sys.executable, platform="linux",
                          xvfb=True)
         e = entry({"path": "test_env.py", "launch": "own", "args": [seen_file]})

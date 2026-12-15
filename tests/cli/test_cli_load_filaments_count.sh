@@ -14,14 +14,14 @@
 # with an empty slot beyond the project's filament has nothing to keep in that slot: the run must fail
 # with CLI_INVALID_PARAMS, unless --load-defaultfila fills the slot with the first loaded preset.
 #
-# usage: test_cli_load_filaments_count.sh <orca-slicer binary> <python3> <resources/profiles/BBL>
+# usage: test_cli_load_filaments_count.sh <kermit-slicer binary> <python3> <resources/profiles/BBL>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 PROFILES="${3:-}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 [ -d "$PROFILES" ] || { echo "FAIL: profiles directory not found: $PROFILES"; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/orca-cli-load-filaments-count.XXXXXX")"
@@ -53,13 +53,13 @@ run() {
 # slice <tag> <input> [option...]: the run must succeed.
 slice() {
     local rc; rc="$(run "$@")"
-    [ "$rc" = 0 ] || { echo "FAIL: $1: orca-slicer exited $rc"; tail -n 40 "$WORK/$1/log"; exit 1; }
+    [ "$rc" = 0 ] || { echo "FAIL: $1: kermit-slicer exited $rc"; tail -n 40 "$WORK/$1/log"; exit 1; }
 }
 
 # reject <tag> <input> [option...]: the run must fail with CLI_INVALID_PARAMS (-2) and record it in result.json.
 reject() {
     local rc; rc="$(run "$@")"
-    [ "$rc" = 254 ] || { echo "FAIL: $1: orca-slicer exited $rc, want 254 (CLI_INVALID_PARAMS)"; tail -n 40 "$WORK/$1/log"; exit 1; }
+    [ "$rc" = 254 ] || { echo "FAIL: $1: kermit-slicer exited $rc, want 254 (CLI_INVALID_PARAMS)"; tail -n 40 "$WORK/$1/log"; exit 1; }
     "$PY" - "$WORK/$1/result.json" <<'EOF' || { echo "FAIL: $1: result.json"; exit 1; }
 import json, sys
 

@@ -6,11 +6,11 @@
 // is part of the library libslic3r_automation, which is built without wx.
 namespace Slic3r { namespace GUI {
 
-// Stable identity/display name of the built-in ("OrcaSlicer") action source. Shared by the native
+// Stable identity/display name of the built-in ("KermitSlicer") action source. Shared by the native
 // command catalog and the dynamically materialised setting/plate/recent actions so every built-in
 // action re-keys together.
 inline constexpr const char* kOrcaSourceKey  = "orca";
-inline constexpr const char* kOrcaSourceName = "OrcaSlicer";
+inline constexpr const char* kOrcaSourceName = "KermitSlicer";
 // The prefix of the id of a catalog command's action, "orca_command:<key>:orca" (NativeCommands::make_action()).
 inline constexpr const char* kCommandPrefix = "orca_command";
 

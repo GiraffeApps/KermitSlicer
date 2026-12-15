@@ -1508,7 +1508,7 @@ class PresetsTest:
 
         label = f"{s} 6"
         self.generate(label, {"test": "flow_ratio"}, {"method": "yolo", "top_surface_pattern": "archimedeanchords"},
-                      project="Orca YOLO Flow Calibration",
+                      project="Kermit YOLO Flow Calibration",
                       names=["flowrate_0", "flowrate_0.01", "flowrate_0.02", "flowrate_0.03", "flowrate_0.04",
                              "flowrate_0.05", "flowrate_m0.01", "flowrate_m0.02", "flowrate_m0.03", "flowrate_m0.04",
                              "flowrate_m0.05"],
@@ -1519,7 +1519,7 @@ class PresetsTest:
         label = f"{s} 7"
         self.generate(label, {"test": "flow_ratio", "method": "yolo_perfectionist"},
                       {"method": "yolo_perfectionist", "top_surface_pattern": "archimedeanchords"},
-                      project="Orca YOLO Flow Calibration - Perfectionist version",
+                      project="Kermit YOLO Flow Calibration - Perfectionist version",
                       names=["flowrate_0", "flowrate_0.005", "flowrate_0.01", "flowrate_0.015", "flowrate_0.02",
                              "flowrate_0.025", "flowrate_0.03", "flowrate_0.035", "flowrate_m0.005", "flowrate_m0.01",
                              "flowrate_m0.015", "flowrate_m0.02", "flowrate_m0.025", "flowrate_m0.03", "flowrate_m0.035",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end check of the CLI --strict option against the real orca-slicer binary.
+# End-to-end check of the CLI --strict option against the real kermit-slicer binary.
 #
 # A model with a large unsupported overhang, sliced with support off, raises the NON_CRITICAL
 # "support needed" slicing warning. The CLI lists it in result.json's "warnings" array, and with
@@ -9,13 +9,13 @@
 # A preset value the config parser cannot accept is replaced with the option's default and
 # reported as a "config_value_substituted" warning. --strict does not escalate that one.
 #
-# usage: test_cli_strict.sh <orca-slicer binary> <python3>
+# usage: test_cli_strict.sh <kermit-slicer binary> <python3>
 set -u
 
 BIN="${1:-}"
 PY="${2:-python3}"
 # 77 is the test's SKIP_RETURN_CODE.
-[ -x "$BIN" ] || { echo "SKIP: orca-slicer binary not found: $BIN"; exit 77; }
+[ -x "$BIN" ] || { echo "SKIP: kermit-slicer binary not found: $BIN"; exit 77; }
 
 # From src/libslic3r/Utils.hpp. main() returns them, so the shell sees them modulo 256.
 CLI_SUCCESS=0

@@ -22,7 +22,7 @@
     The profiles directories to prune. Each already holds the caches.
 
 .EXAMPLE
-    powershell -File scripts\prune_cached_presets.ps1 -Profiles resources\profiles build\OrcaSlicer\resources\profiles
+    powershell -File scripts\prune_cached_presets.ps1 -Profiles resources\profiles build\KermitSlicer\resources\profiles
 #>
 [CmdletBinding()]
 param(
