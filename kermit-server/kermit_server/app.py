@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 from contextlib import asynccontextmanager
 from typing import Literal, Optional
 from urllib.parse import parse_qs
@@ -18,7 +19,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, printsphere, sso, updates
+from . import __version__, filaments, printsphere, sso, updates
 from .auth import (MIN_PASSWORD, LoginLimiter, check_password, hash_password, make_token, token_user_id,
                    valid_username)
 from .config import Settings
@@ -139,6 +140,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Counts PrintSphere sign-in starts per client address (every start counts, not only failures).
     start_limiter = LoginLimiter(settings.printsphere_start_max, settings.login_window_seconds)
     pending_logins = printsphere.PendingLogins()
+    web_sessions: dict[str, tuple[float, int]] = {}  # SSO cookie -> (expiry, user id)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -160,14 +162,45 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(status_code=422, content={"detail": "; ".join(parts) or "invalid request"})
 
     # -- helpers -----------------------------------------------------------
-    def current_user(request: Request) -> dict:
+    async def current_user(request: Request) -> dict:
         header = request.headers.get("authorization", "")
         token = header[7:].strip() if header.lower().startswith("bearer ") else None
         uid = token_user_id(token, settings.jwt_secret)
         user = db.get_user(uid) if uid is not None else None
+        if user is None and token is None:
+            user = await web_user(request)
         if user is None:
             raise HTTPException(401, "not authenticated", headers={"WWW-Authenticate": "Bearer"})
         return user
+
+    async def web_user(request: Request) -> dict | None:
+        """The user of a page on this server (the phone site) signed in to the office SSO. Only requests
+        that carry X-Kermit-Web count: a page elsewhere cannot add that header to a cross-site request
+        without a CORS preflight, which this server never allows, so the cookie can't be used to forge one."""
+        config = sso.SsoConfig.from_env()
+        if config is None or request.headers.get("x-kermit-web") != "1":
+            return None
+        token = request.cookies.get(config.cookie, "")
+        if not token:
+            return None
+        cached = web_sessions.get(token)
+        if cached is not None and cached[0] > time.monotonic():
+            return db.get_user(cached[1])
+        try:
+            sso_user = await sso.verify(config, token, transport=app.state.sso_transport)
+        except sso.SsoError as e:
+            raise _bad(502, str(e))
+        if sso_user is None or not config.allows(sso_user.email):
+            return None
+        user = link_sso_user(sso_user)
+        if len(web_sessions) > 1000:
+            web_sessions.clear()
+        web_sessions[token] = (time.monotonic() + 60, user["id"])
+        return user
+
+    def public_url(request: Request) -> str:
+        configured = os.environ.get("KERMIT_PUBLIC_URL", "").strip().rstrip("/")
+        return configured or str(request.base_url).rstrip("/")
 
     def require(project_id: int, user: dict, roles: tuple[str, ...]) -> str:
         if db.get_project(project_id) is None:
@@ -462,6 +495,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/api/auth/sso/poll")
     async def sso_poll(body: PollIn):
         return poll_result(body)
+
+    @app.get("/api/auth/sso/web")
+    async def sso_web(request: Request, return_to: str = ""):
+        """Sends a browser through the SSO dashboard's sign-in and back to a page of this server."""
+        config = sso_config()
+        base = public_url(request)
+        if not return_to.startswith(base + "/"):
+            return_to = f"{base}/m/"
+        return RedirectResponse(config.login_redirect(return_to), status_code=302)
 
     @app.get("/api/me")
     async def me(user: dict = Depends(current_user)):
@@ -765,6 +807,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise _bad(404, "preset not found")
         changed(project_id, "presets", db.list_presets(project_id))
         return {"ok": True}
+
+    # -- filament inventory and its phone site ------------------------------
+    filaments.add_routes(app, db, current_user, public_url)
+    web_dir = os.path.join(filaments.STATIC_DIR, "web")
+
+    @app.get("/m")
+    async def phone_site_root():
+        return RedirectResponse("m/", status_code=302)
+
+    @app.get("/m/")
+    async def phone_site():
+        return FileResponse(os.path.join(web_dir, "index.html"), headers={"Cache-Control": "no-cache"})
+
+    @app.get("/m/r/{code}")
+    async def phone_site_roll(code: str):
+        """A roll label's QR code points here; the phone's camera app opens it."""
+        if not re.fullmatch(r"[A-Za-z0-9]{1,16}", code):
+            raise _bad(404, "not a roll label")
+        return RedirectResponse(f"../?r={code.upper()}", status_code=302)
+
+    @app.get("/m/static/{name}")
+    async def phone_site_file(name: str):
+        path = os.path.join(web_dir, name) if re.fullmatch(r"[A-Za-z0-9_.-]+", name) else ""
+        if name.startswith("zxing"):
+            path = os.path.join(filaments.STATIC_DIR, "vendor", name)
+        if not path or not os.path.isfile(path):
+            raise _bad(404, "no such file")
+        return FileResponse(path, headers={"Cache-Control": "no-cache"})
 
     # -- realtime ----------------------------------------------------------
     @app.websocket("/ws/projects/{project_id}")
