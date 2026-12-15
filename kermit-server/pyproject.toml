@@ -9,6 +9,7 @@ dependencies = [
     "bcrypt>=4.1",
     "PyJWT>=2.8",
     "httpx>=0.27",
+    "segno>=1.6",
 ]
 
 [project.optional-dependencies]
@@ -26,3 +27,6 @@ packages = ["kermit_server"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+kermit_server = ["static/*.json", "static/web/*", "static/vendor/*"]

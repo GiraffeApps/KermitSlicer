@@ -1,4 +1,5 @@
 #include "KermitSession.hpp"
+#include "KermitFilaments.hpp"
 #include "PlatePrinters.hpp"
 
 #include "libslic3r/AppConfig.hpp"
@@ -220,6 +221,7 @@ void Session::publish_account() const
     if (signed_in())
         message["data"] = {{"name", m_me.label()}, {"account", m_me.username}, {"server", m_api.server()}};
     wxGetApp().run_script(wxString::Format("window.postMessage(%s)", wxString::FromUTF8(message.dump())));
+    on_account_changed();
 }
 
 void Session::persist_login()
@@ -352,6 +354,7 @@ void Session::shutdown()
     m_tick.Stop();
     m_reconnect.Stop();
     m_socket->close();
+    FilamentSync::get().stop();
 }
 
 void Session::sign_out()

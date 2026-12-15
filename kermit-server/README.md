@@ -157,6 +157,20 @@ to reach the container's port, which the `127.0.0.1` port binding ensures.
   `nack`. Unknown frame types are ignored. Idle sockets close with 4408; a client whose outgoing queue overflows is
   dropped with 1013.
 
+## Filament inventory and its phone site
+
+`/m/` is a phone-friendly page for the office's filament rolls; the slicer's Filaments tab shows the
+same page. Rolls are tracked by printed QR labels whose code links to `<KERMIT_PUBLIC_URL>/m/r/<code>`,
+so a phone's own camera app opens a roll's page, which also works over plain http where browsers
+refuse live camera access. Bambu spool barcodes are read from a photo. See `kermit_server/filaments.py`
+for the model and the AMS weight sync the slicer feeds.
+
+- Sign-in: the SSO cookie on requests carrying `X-Kermit-Web: 1` (the page adds it), or a bearer token.
+- Live updates: `GET /api/filaments/stream` is a server-sent event stream; behind nginx it relies on
+  the `X-Accel-Buffering: no` header the server sends.
+- `scripts/make_bambu_catalog.py` regenerates `kermit_server/static/bambu_catalog.json` from the
+  slicer's Bambu colour list when that list changes.
+
 ## Slicer updates
 
 KermitSlicer checks the server it signs in to for a newer version shortly after it starts and every
