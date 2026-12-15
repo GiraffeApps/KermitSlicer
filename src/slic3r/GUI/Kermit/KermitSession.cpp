@@ -1,4 +1,5 @@
 #include "KermitSession.hpp"
+#include "PlatePrinters.hpp"
 
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/BoundingBox.hpp"
@@ -26,6 +27,7 @@
 #include "slic3r/GUI/Plater.hpp"
 #include "slic3r/GUI/Selection.hpp"
 #include "slic3r/GUI/Tab.hpp"
+#include "slic3r/GUI/format.hpp"
 
 #include <imgui/imgui.h>
 
@@ -142,53 +144,16 @@ User User::from_json(const Json& j)
     return u;
 }
 
-ProjectPrinter ProjectPrinter::from_json(const Json& j)
-{
-    ProjectPrinter p;
-    p.id             = json_opt_int(j, "id").value_or(0);
-    p.name           = json_str(j, "name");
-    p.target_kind    = json_str(j, "target_kind");
-    p.printer_preset = json_str(j, "printer_preset");
-    p.printer_model  = json_str(j, "printer_model");
-    p.printer_type   = json_str(j, "printer_type");
-    p.bed_width      = json_num(j, "bed_width");
-    p.bed_depth      = json_num(j, "bed_depth");
-    p.bed_height     = json_num(j, "bed_height");
-    p.print_host     = json_str(j, "print_host");
-    return p;
-}
-
 PlateRecord PlateRecord::from_json(const Json& j)
 {
     PlateRecord p;
     p.id           = json_opt_int(j, "id").value_or(0);
     p.position     = json_opt_int(j, "position").value_or(0);
     p.name         = json_str(j, "name");
-    p.target_kind  = json_str(j, "target_kind");
-    p.target_value = json_str(j, "target_value");
-    p.printer_id   = json_opt_int(j, "printer_id");
-    p.bed_width    = json_num(j, "bed_width");
-    p.bed_depth    = json_num(j, "bed_depth");
-    p.bed_height   = json_num(j, "bed_height");
     p.printed      = j.value("printed", false);
     p.printed_by   = json_opt_int(j, "printed_by");
     p.printed_at   = json_str(j, "printed_at");
     return p;
-}
-
-std::string PlateRecord::target_label(const std::vector<ProjectPrinter>& printers) const
-{
-    if (target_kind == "printer") {
-        for (const ProjectPrinter& p : printers)
-            if (printer_id && p.id == *printer_id)
-                return (boost::format(_u8L("Printer: %1%")) % p.name).str();
-        return (boost::format(_u8L("Printer: %1%")) % target_value).str();
-    }
-    if (target_kind == "model")
-        return (boost::format(_u8L("Printer model: %1%")) % (target_value.empty() ? _u8L("Any") : target_value)).str();
-    if (target_kind == "type")
-        return (boost::format(_u8L("Printer type: %1%")) % target_value).str();
-    return {};
 }
 
 // -- lifetime -------------------------------------------------------------------------------------
@@ -418,7 +383,6 @@ void Session::fetch_project_details(std::function<void()> then)
         m_project.file_version = json_opt_int(p, "file_version").value_or(0);
         m_project.role         = json_str(r.body, "role");
         apply_meta("members", r.body["members"]);
-        apply_meta("printers", r.body["printers"]);
         apply_plate_records(r.body["plates"]);
         if (then)
             then();
@@ -430,7 +394,8 @@ void Session::open_project(int project_id)
     leave_project();
     m_project.id = project_id;
     fetch_project_details([this] {
-        wxGetApp().mainframe->SetTitle(wxString::FromUTF8(m_project.name) + " - KermitSlicer");
+        // TRN Window title of a shared project. %1% is the project's name.
+        wxGetApp().mainframe->SetTitle(format_wxstr(_L("%1% (shared) - KermitSlicer"), m_project.name));
         if (m_project.file_version > 0)
             download_and_load(m_project.file_version, [this] { connect_socket(); });
         else {
@@ -463,15 +428,12 @@ void Session::leave_project()
     m_connected = false;
     m_project   = ProjectInfo();
     m_peers.clear();
-    m_printers.clear();
     m_plates.clear();
     m_members.clear();
     m_structure_dirty = false;
-    if (Plater* p = plater()) {
-        p->get_partplate_list().clear_plate_size_overrides();
+    if (Plater* p = plater())
         if (GLCanvas3D* canvas = p->get_view3D_canvas3D())
             canvas->set_as_dirty();
-    }
 }
 
 const PlateRecord* Session::record_of(const PartPlate& plate) const
@@ -497,38 +459,6 @@ void Session::set_plate_printed(int plate_index, bool printed)
         return;
     m_api.patch("/api/projects/" + std::to_string(m_project.id) + "/plates/" + std::to_string(plate->kermit_plate_id()),
                 {{"printed", printed}}, [this](const Reply& r) { if (!r.ok) notify(r.error, true); });
-}
-
-void Session::set_plate_target(int plate_index, const std::string& kind, const std::string& value, std::optional<int> printer_id,
-                               double bed_width, double bed_depth, double bed_height)
-{
-    PartPlate* plate = plater()->get_partplate_list().get_plate(plate_index);
-    if (!plate || !plate->kermit_plate_id())
-        return;
-    Json body = {{"target_kind", kind.empty() ? Json(nullptr) : Json(kind)}, {"target_value", value},
-                 {"printer_id", printer_id ? Json(*printer_id) : Json(nullptr)}};
-    body["bed_width"]  = bed_width > 0 ? Json(bed_width) : Json(nullptr);
-    body["bed_depth"]  = bed_depth > 0 ? Json(bed_depth) : Json(nullptr);
-    body["bed_height"] = bed_height > 0 ? Json(bed_height) : Json(nullptr);
-    m_api.patch("/api/projects/" + std::to_string(m_project.id) + "/plates/" + std::to_string(plate->kermit_plate_id()), body,
-                [this](const Reply& r) { if (!r.ok) notify(r.error, true); });
-}
-
-void Session::add_printer(const ProjectPrinter& p, std::function<void(const std::string&)> done)
-{
-    Json body = {{"name", p.name}, {"target_kind", p.target_kind}, {"printer_preset", p.printer_preset},
-                 {"printer_model", p.printer_model}, {"printer_type", p.printer_type}, {"print_host", p.print_host}};
-    if (p.bed_width > 0) body["bed_width"] = p.bed_width;
-    if (p.bed_depth > 0) body["bed_depth"] = p.bed_depth;
-    if (p.bed_height > 0) body["bed_height"] = p.bed_height;
-    m_api.post("/api/projects/" + std::to_string(m_project.id) + "/printers", body,
-               [done](const Reply& r) { done(r.ok ? std::string() : r.error); });
-}
-
-void Session::remove_printer(int printer_id)
-{
-    m_api.del("/api/projects/" + std::to_string(m_project.id) + "/printers/" + std::to_string(printer_id),
-              [this](const Reply& r) { if (!r.ok) notify(r.error, true); });
 }
 
 // -- realtime -------------------------------------------------------------------------------------
@@ -722,6 +652,8 @@ void Session::apply_op(const Json& op)
         for (const auto& [type, name] : CONFIG_SCOPES) {
             if (scope != name)
                 continue;
+            if (type == Preset::TYPE_PRINTER && op.contains("printer") && json_str(op, "printer") != plate_printers().selected().preset)
+                return; // settings of a printer this person isn't using now
             Tab* tab = wxGetApp().get_tab(type);
             if (!tab)
                 return;
@@ -796,10 +728,6 @@ void Session::apply_meta(const std::string& kind, const Json& data)
         for (const Json& m : data)
             if (json_opt_int(m, "user_id").value_or(0) == m_me.id)
                 m_project.role = json_str(m, "role");
-    } else if (kind == "printers") {
-        m_printers.clear();
-        for (const Json& p : data)
-            m_printers.push_back(ProjectPrinter::from_json(p));
     } else if (kind == "plates") {
         apply_plate_records(data);
     } else if (kind == "project") {
@@ -821,15 +749,6 @@ void Session::apply_plate_records(const Json& list)
         PlateRecord r = PlateRecord::from_json(j);
         m_plates[r.id] = r;
     }
-    // Each plate takes the bed size of the printer it is aimed at.
-    PartPlateList& plates  = plater()->get_partplate_list();
-    bool           changed = false;
-    for (int i = 0; i < plates.get_plate_count(); ++i) {
-        const PlateRecord* r = record_of(*plates.get_plate(i));
-        changed |= plates.set_plate_size_override(i, r ? r->bed_width : 0., r ? r->bed_depth : 0.);
-    }
-    if (changed)
-        plates.apply_plate_size_overrides();
     if (GLCanvas3D* canvas = plater()->get_view3D_canvas3D())
         canvas->set_as_dirty();
 }
@@ -869,6 +788,8 @@ void Session::download_and_load(int version, std::function<void()> then)
         // load leaves the project's name alone, so it is named after the file here.
         p->load_project(from_path(path), "<silence>");
         p->set_project_filename(from_path(path));
+        // The download is a temporary copy, deleted below: it is not a project to open again from Recent.
+        wxGetApp().mainframe->remove_recent_project(size_t(-1), from_path(path));
         --m_applying_remote;
         m_project.file_version = version;
         apply_plate_records(Json::array()); // positions are re-read below
@@ -984,8 +905,31 @@ std::string Session::structure_signature() const
     PartPlateList& plates = plater()->get_partplate_list();
     s << "|plates:" << plates.get_plate_count() << ';';
     for (int i = 0; i < plates.get_plate_count(); ++i)
-        s << plates.get_plate(i)->get_plate_name() << ';';
+        s << plates.get_plate(i)->get_plate_name() << ':' << plates.get_plate(i)->printer_preset() << ':'
+          << plates.get_plate(i)->physical_printer() << ';';
+    // While every plate uses the selected printer, picking another one changes the project's printer for everyone.
+    // With a printer per plate, selecting a plate's printer is not a change of the project.
+    if (!plate_printers().mixed())
+        s << "|printer:" << plate_printers().selected().preset;
     return s.str();
+}
+
+void Session::rebase_presets()
+{
+    for (const auto& [type, name] : CONFIG_SCOPES)
+        m_base_presets[int(type)] = edited_config(type);
+}
+
+void Session::publish_now()
+{
+    if (!in_project())
+        return;
+    if (!can_edit()) {
+        notify(_u8L("Viewers cannot change the shared project."), true);
+        return;
+    }
+    publish_file();
+    notify(_u8L("Saved to the shared project."));
 }
 
 void Session::take_baseline()
@@ -1061,8 +1005,9 @@ void Session::detect_local_changes()
             if (now.has(key))
                 values[key] = now.opt_serialize(key);
         base = now;
+        // Printer settings apply only to the same printer: the plates of a project can use different ones.
         if (!values.empty())
-            send_op({{"kind", "config"}, {"scope", scope}, {"values", std::move(values)}});
+            send_op({{"kind", "config"}, {"scope", scope}, {"printer", plate_printers().selected().preset}, {"values", std::move(values)}});
     }
 }
 
@@ -1231,7 +1176,7 @@ void Session::render_presence(GLCanvas3D& canvas)
         label(at(14, 18), peer.user.label(), color);
     }
 
-    // Plate status: who printed a plate and which printer it is meant for.
+    // Plate status: who printed a plate.
     PartPlateList& plates = plater()->get_partplate_list();
     for (int i = 0; i < plates.get_plate_count(); ++i) {
         PartPlate*         plate = plates.get_plate(i);
@@ -1243,11 +1188,6 @@ void Session::render_presence(GLCanvas3D& canvas)
         if (!on_screen(at))
             continue;
         at.y += 8 * scale;
-        const std::string target = r->target_label(m_printers);
-        if (!target.empty()) {
-            label(at, target, IM_COL32(60, 60, 70, 220));
-            at.y += 26 * scale;
-        }
         if (r->printed) {
             const User* by = r->printed_by ? user_by_id(*r->printed_by) : nullptr;
             label(at, by ? (boost::format(_u8L("Printed by %1%")) % by->label()).str() : _u8L("Printed"), IM_COL32(40, 160, 90, 235));

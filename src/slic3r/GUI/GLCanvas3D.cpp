@@ -70,6 +70,7 @@
 #include "slic3r/GUI/Selection.hpp"
 #include "GLCanvas3D.hpp"
 #include "Kermit/KermitSession.hpp"
+#include "Kermit/PlatePrinters.hpp"
 #include "SequentialPrintClearance.hpp"
 #ifdef SLIC3R_CAD
 #include "slic3r/GUI/CAD/DesignSketchTool.hpp"   // Design tab: interactive 2D sketch tool
@@ -11300,7 +11301,8 @@ void GLCanvas3D::_render_overlays()
 
     _render_canvas_toolbar();
 
-    // KermitSlicer: the pointers and selections of others in the project.
+    // KermitSlicer: the printer button under each plate, then the pointers and selections of others in the project.
+    Kermit::plate_printers().render(*this);
     Kermit::session().render_presence(*this);
 
     // Recorded by the scene pass, which a reused frame skips.

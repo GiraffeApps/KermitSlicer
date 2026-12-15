@@ -3850,7 +3850,7 @@ void MainFrame::init_menubar_as_editor()
         m_topbar->AddDropDownSubMenu(editMenu, _L_CONTEXT("Edit", "Menu"));
     if (viewMenu)
         m_topbar->AddDropDownSubMenu(viewMenu, _L("View"));
-    m_topbar->AddDropDownSubMenu(Kermit::create_projects_menu(this), _L("Projects"));
+    m_topbar->AddDropDownSubMenu(Kermit::create_projects_menu(this), _L("Shared Projects"));
     //BBS add Preference
 
     append_shortcut_item(
@@ -4013,7 +4013,7 @@ void MainFrame::init_menubar_as_editor()
         m_menubar->Append(editMenu, wxString::Format("&%s", _L_CONTEXT("Edit", "Menu")));
     if (viewMenu)
         m_menubar->Append(viewMenu, wxString::Format("&%s", _L("View")));
-    m_menubar->Append(Kermit::create_projects_menu(this), wxString::Format("&%s", _L("Projects")));
+    m_menubar->Append(Kermit::create_projects_menu(this), wxString::Format("&%s", _L("Shared Projects")));
     /*if (publishMenu)
         m_menubar->Append(publishMenu, wxString::Format("&%s", _L("3D Models")));*/
 

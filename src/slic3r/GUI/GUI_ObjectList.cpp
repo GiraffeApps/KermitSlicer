@@ -4,6 +4,7 @@
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/LifecycleEvents.hpp"
 #include "GUI_ObjectList.hpp"
+#include "Kermit/PlatePrinters.hpp"
 #include "GUI_Factories.hpp"
 //#include "GUI_ObjectLayers.hpp"
 #include "GUI_App.hpp"
@@ -799,6 +800,9 @@ void ObjectList::update_filament_values_for_items(const size_t filaments_count)
 
         auto object = (*m_objects)[i];
         wxString extruder;
+        // KermitSlicer: an object on another printer's plate reads that printer's filament slots.
+        if (Kermit::plate_printers().keeps_filaments(*object))
+            continue;
         if (!object->config.has("extruder") || size_t(object->config.extruder()) > filaments_count) {
             extruder = "1";
             object->config.set_key_value("extruder", new ConfigOptionInt(1));
@@ -865,6 +869,9 @@ void ObjectList::update_filament_values_for_items_when_delete_filament(const siz
 
         auto     object = (*m_objects)[i];
         wxString extruder;
+        // KermitSlicer: an object on another printer's plate reads that printer's filament slots.
+        if (Kermit::plate_printers().keeps_filaments(*object))
+            continue;
         if (!object->config.has("extruder")) {
             extruder = std::to_string(1);
             object->config.set_key_value("extruder", new ConfigOptionInt(1));

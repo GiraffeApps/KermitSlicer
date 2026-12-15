@@ -255,3 +255,14 @@ def test_preview_is_relayed_but_not_stored(client, team):
     with connect(client, pid, alice) as wa:
         wel = recv(wa, "welcome")
         assert wel["seq"] == 0 and wel["state"] == []
+
+
+def test_config_op_keeps_the_printer_it_belongs_to():
+    from kermit_server.realtime import validate_op
+
+    values = {"nozzle_diameter": "0.6"}
+    op = validate_op({"kind": "config", "scope": "printer", "printer": "Voron 2.4 350", "values": values})
+    assert op == {"kind": "config", "scope": "printer", "printer": "Voron 2.4 350", "values": values}
+    # Older clients send no printer; a printer that isn't a string is dropped, not refused.
+    assert "printer" not in validate_op({"kind": "config", "scope": "print", "values": values})
+    assert "printer" not in validate_op({"kind": "config", "scope": "printer", "printer": 7, "values": values})

@@ -81,7 +81,12 @@ def validate_op(op) -> dict | None:
             return {"kind": kind, "object": op["object"], "instances": op["instances"]}
     elif kind == "config":
         if op.get("scope") in CONFIG_SCOPES and _is_values(op.get("values")):
-            return {"kind": kind, "scope": op["scope"], "values": op["values"]}
+            out = {"kind": kind, "scope": op["scope"], "values": op["values"]}
+            # The printer preset the values belong to: a project's plates can use different printers.
+            printer = op.get("printer")
+            if isinstance(printer, str) and len(printer) <= MAX_NAME:
+                out["printer"] = printer
+            return out
     elif kind == "object_config":
         if _is_object_index(op.get("object")) and _is_values(op.get("values")):
             return {"kind": kind, "object": op["object"], "values": op["values"]}

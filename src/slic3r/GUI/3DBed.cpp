@@ -14,6 +14,7 @@
 #include "GLCanvas3D.hpp"
 #include "Plater.hpp"
 #include "Camera.hpp"
+#include "PartPlate.hpp"
 
 #include <boost/version.hpp>
 #include <cstddef>
@@ -346,6 +347,9 @@ bool Bed3D::set_shape(const Pointfs& printable_area, const double printable_heig
     }
     //BBS: add part plate logic, always update model offset
     update_model_offset();//include m_extended_bounding_box = this->calc_extended_bounding_box();
+    // A bed without a model leaves no border to keep the plate icons clear of; a model's is known once it loads.
+    if (m_model_filename.empty())
+        update_plate_margins();
 
     // Set the origin and size for rendering the coordinate system axes.
     m_axes.set_origin({ 0.0, 0.0, static_cast<double>(GROUND_Z) });
@@ -700,6 +704,23 @@ void Bed3D::update_bed_triangles()
     const_cast<BoundingBoxf3 &>(m_extended_bounding_box)  = calc_extended_bounding_box();
 }
 
+void Bed3D::update_plate_margins() const
+{
+    // KermitSlicer: the icons, number and name beside the plates go clear of the bed model's border. They are laid
+    // out again after this frame, as the plates can't change while they are drawn.
+    double right = 0., back = 0., front = 0.;
+    if (!m_model_filename.empty() && m_extended_bounding_box.defined && m_printable_bounding_box.defined) {
+        right = m_extended_bounding_box.max.x() - m_printable_bounding_box.max.x();
+        back  = m_extended_bounding_box.max.y() - m_printable_bounding_box.max.y();
+        front = m_printable_bounding_box.min.y() - m_extended_bounding_box.min.y();
+    }
+    wxGetApp().CallAfter([right, back, front] {
+        Plater* plater = wxGetApp().plater();
+        if (plater != nullptr && plater->get_partplate_list().set_bed_model_margins(right, back, front))
+            plater->get_partplate_list().apply_plate_size_overrides();
+    });
+}
+
 void Bed3D::render_model(const Transform3d& view_matrix, const Transform3d& projection_matrix)
 {
     if (m_model_filename.empty())
@@ -709,6 +730,7 @@ void Bed3D::render_model(const Transform3d& view_matrix, const Transform3d& proj
         m_model.set_color(m_is_dark ? DEFAULT_MODEL_COLOR_DARK : DEFAULT_MODEL_COLOR);
 
         update_model_offset();
+        update_plate_margins();
 
         // BBS: remove the bed picking logic
         //register_raycasters_for_picking(m_model.model.get_geometry(), Geometry::assemble_transform(m_model_offset));

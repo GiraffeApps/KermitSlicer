@@ -35,38 +35,17 @@ struct User
     std::string label() const { return display_name.empty() ? username : display_name; }
 };
 
-// A printer the project prints on: a specific machine, any printer of a model, or any printer of a type.
-struct ProjectPrinter
-{
-    int         id = 0;
-    std::string name;
-    std::string target_kind; // printer | model | type
-    std::string printer_preset;
-    std::string printer_model;
-    std::string printer_type;
-    double      bed_width = 0, bed_depth = 0, bed_height = 0;
-    std::string print_host;
-
-    static ProjectPrinter from_json(const Json& j);
-};
-
 // The server's record of one plate, matched to a local plate by the id stored in the project file.
 struct PlateRecord
 {
     int                       id       = 0;
     int                       position = 0;
     std::string               name;
-    std::string               target_kind; // printer | model | type, empty when unassigned
-    std::string               target_value;
-    std::optional<int>        printer_id;
-    double                    bed_width = 0, bed_depth = 0, bed_height = 0;
     bool                      printed = false;
     std::optional<int>        printed_by;
     std::string               printed_at;
 
     static PlateRecord from_json(const Json& j);
-    // A short description of the target, such as "Printer: Bambu X1C #2" or "Model: Bambu Lab P1S".
-    std::string target_label(const std::vector<ProjectPrinter>& printers) const;
 };
 
 struct ProjectInfo
@@ -130,7 +109,6 @@ public:
     void               create_project(const std::string& name, const std::string& description);
     void               leave_project();
 
-    const std::vector<ProjectPrinter>& printers() const { return m_printers; }
     const std::map<int, PlateRecord>&  plate_records() const { return m_plates; }
     const std::map<std::string, Peer>& peers() const { return m_peers; }
     // The server record of a local plate, or nullptr.
@@ -139,10 +117,11 @@ public:
 
     // Plate actions.
     void set_plate_printed(int plate_index, bool printed);
-    void set_plate_target(int plate_index, const std::string& kind, const std::string& value, std::optional<int> printer_id,
-                          double bed_width, double bed_depth, double bed_height);
-    void add_printer(const ProjectPrinter& printer, std::function<void(const std::string& error)> done);
-    void remove_printer(int printer_id);
+    // Save on a shared project publishes it at once.
+    void publish_now();
+    // Takes the current presets as what everyone has, after a plate's printer was selected: selecting a printer
+    // is not an edit of its settings, so it is not sent to the others.
+    void rebase_presets();
 
     // Hooks called by the canvas and the plater.
     void on_canvas_mouse(GLCanvas3D& canvas, const Point& mouse_pos, bool inside);
@@ -185,7 +164,6 @@ private:
     std::unique_ptr<Socket>     m_socket;
     User                        m_me;
     ProjectInfo                 m_project;
-    std::vector<ProjectPrinter> m_printers;
     std::map<int, PlateRecord>  m_plates; // by server plate id
     std::vector<User>           m_members;
     std::map<std::string, Peer> m_peers;

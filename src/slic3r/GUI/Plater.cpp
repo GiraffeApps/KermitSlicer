@@ -1,6 +1,7 @@
 #include "Plater.hpp"
 #include "Kermit/KermitDialogs.hpp"
 #include "Kermit/KermitSession.hpp"
+#include "Kermit/PlatePrinters.hpp"
 #include "LazyPage.hpp"
 #include "../Utils/NetworkAgent.hpp"
 #include "IPrinterAgent.hpp"
@@ -4193,6 +4194,10 @@ void Sidebar::update_presets(Preset::Type preset_type)
 
     default: break;
     }
+
+    // KermitSlicer: a printer picked anywhere becomes the current plate's printer (or every plate's).
+    if (preset_type == Preset::TYPE_PRINTER && wxGetApp().plater())
+        Kermit::plate_printers().on_printer_selected();
 
     // Synchronize config.ini with the current selections.
     wxGetApp().preset_bundle->export_selections(*wxGetApp().app_config);
@@ -13647,6 +13652,12 @@ void Plater::priv::on_select_preset(wxCommandEvent &evt)
 
     std::string preset_name = preset_name_of_item(*combo, selection);
 
+    // KermitSlicer: a project's plates can use different printers, so ask which plates this one is for.
+    if (preset_type == Preset::TYPE_PRINTER && !Kermit::plate_printers().confirm_sidebar_change(into_u8(combo->GetString(selection)))) {
+        sidebar->update_presets(Preset::TYPE_PRINTER);
+        return;
+    }
+
     bool select_preset = !combo->selection_is_changed_according_to_physical_printers();
     if (select_preset) {
         if (preset_type == Preset::TYPE_PRINTER) {
@@ -16771,6 +16782,11 @@ int Plater::new_project(Ops::Prompts prompts, bool silent, const wxString& proje
     if (prompts == Ops::Prompts::Ask && (result = close_with_confirm(check)) == wxID_CANCEL)
         return wxID_CANCEL;
 
+    // KermitSlicer: a new project is not the shared one, so stop sharing before the plater is cleared.
+    if (!Kermit::session().applying_remote())
+        Kermit::session().leave_project();
+    Kermit::plate_printers().clear_filaments();
+
     // Only once the question has let the current project go: Cancel keeps them, and Save writes them to its file.
     model().calib_pa_pattern.reset(nullptr);
     model().plates_custom_gcodes.clear();
@@ -16837,6 +16853,7 @@ int Plater::new_project(Ops::Prompts prompts, bool silent, const wxString& proje
     up_to_date(true, true);
     // clear_all() above also removed the missing-plugin notices; show them again for the current presets.
     refresh_missing_plugin_notifications();
+    Kermit::plate_printers().refresh();
     return wxID_YES;
 }
 
@@ -16935,6 +16952,10 @@ void Plater::load_project(wxString const& filename2,
     // The import was cancelled or failed before the project was replaced.
     if (!snapshot)
         return;
+    // KermitSlicer: another project replaced the shared one on the plater, so stop sharing before it is published
+    // over the shared project. The shared project's own downloads load while applying_remote().
+    if (!Kermit::session().applying_remote())
+        Kermit::session().leave_project();
 
     reset_project_dirty_initial_presets();
     update_project_dirty_from_presets();
@@ -17009,6 +17030,11 @@ void Plater::load_project(wxString const& filename2,
     auto       has_modify = is_flush_config_modified();
     sidebar().set_flushing_volume_warning(has_modify);
 
+    // KermitSlicer: the project's plates may each use their own printer; select the current plate's.
+    m_loading_project = false;
+    Kermit::plate_printers().refresh();
+    Kermit::plate_printers().activate_current_plate();
+
     BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << __LINE__ << " load project done";
 }
 
@@ -17017,6 +17043,16 @@ int Plater::save_project(bool saveAs, const wxString& path)
 {
     //if (up_to_date(false, false)) // should we always save
     //    return;
+    // KermitSlicer: a shared project lives on the server; Save publishes it there, Save As keeps a copy on disk.
+    if (!saveAs && path.empty() && Kermit::session().in_project()) {
+        Kermit::session().publish_now();
+        up_to_date(true, false);
+        up_to_date(true, true);
+        wxGetApp().update_saved_preset_from_current_preset();
+        reset_project_dirty_after_save();
+        update_title_dirty_status();
+        return wxID_YES;
+    }
     auto filename = get_project_filename(".3mf");
     if (!path.empty())
         filename = path;
@@ -22428,6 +22464,9 @@ void Plater::on_filament_count_change(size_t num_filaments)
     }
 
     for (ModelObject* mo : wxGetApp().model().objects) {
+        // KermitSlicer: an object on another printer's plate reads that printer's filament slots.
+        if (Kermit::plate_printers().keeps_filaments(*mo))
+            continue;
         for (ModelVolume* mv : mo->volumes) {
             mv->update_extruder_count(num_filaments);
         }
@@ -22455,6 +22494,9 @@ void Plater::on_filaments_delete(size_t num_filaments, size_t filament_id, int r
         ? wxGetApp().preset_bundle->project_config.option<ConfigOptionBools>("filament_is_mixed")->values
         : is_mixed_before_delete;
     for (ModelObject *mo : wxGetApp().model().objects) {
+        // KermitSlicer: an object on another printer's plate reads that printer's filament slots.
+        if (Kermit::plate_printers().keeps_filaments(*mo))
+            continue;
         for (ModelVolume *mv : mo->volumes) {
             mv->update_extruder_count_when_delete_filament(num_filaments, filament_id + 1, replace_filament_id + 1, is_mixed);  // this function is 1 base
         }
@@ -23732,6 +23774,8 @@ int Plater::select_plate(int plate_index, bool need_slice)
     {
         //select successfully
         p->partplate_list.update_slice_context_to_current_plate(p->background_process);
+        // KermitSlicer: slice and show the plate with its own printer.
+        Kermit::plate_printers().activate_current_plate();
         p->preview->update_gcode_result(p->partplate_list.get_current_slice_result());
         p->update_print_volume_state();
 
@@ -24387,6 +24431,8 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
         {
             //select successfully
             p->partplate_list.update_slice_context_to_current_plate(p->background_process);
+            // KermitSlicer: slice and show the plate with its own printer.
+            Kermit::plate_printers().activate_current_plate();
             p->preview->update_gcode_result(p->partplate_list.get_current_slice_result());
             p->update_print_volume_state();
 
@@ -24571,17 +24617,9 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
     }
     else if (action == (int)PartPlate::PLATE_SEND_ID && !right_click)
     {
-        // KermitSlicer: slice this plate for the printer it is aimed at and send it there.
+        // KermitSlicer: slice this plate for its printer and send it there. Selecting the plate selects its printer.
         ret = select_plate(plate_index);
         if (!ret) {
-            const PartPlate*           plate  = p->partplate_list.get_plate(plate_index);
-            const Kermit::PlateRecord* record = plate ? Kermit::session().record_of(*plate) : nullptr;
-            if (record && record->target_kind == "printer" && record->printer_id) {
-                for (const Kermit::ProjectPrinter& printer : Kermit::session().printers())
-                    if (printer.id == *record->printer_id && !printer.printer_preset.empty() &&
-                        printer.printer_preset != wxGetApp().preset_bundle->printers.get_selected_preset_name())
-                        wxGetApp().get_tab(Preset::TYPE_PRINTER)->select_preset(printer.printer_preset);
-            }
             // The printer's upload needs the sliced plate, so a plate that isn't sliced yet is sliced first.
             if (p->partplate_list.get_curr_plate()->is_slice_result_valid())
                 wxPostEvent(this, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
@@ -24596,19 +24634,16 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
     }
     else if (action == (int)PartPlate::PLATE_PROJECT_ID && Kermit::session().in_project())
     {
-        // KermitSlicer: the plate's shared status.
+        // KermitSlicer: the plate's shared status. Its printer is chosen with the button under the plate.
         const PartPlate*           plate   = p->partplate_list.get_plate(plate_index);
         const Kermit::PlateRecord* record  = plate ? Kermit::session().record_of(*plate) : nullptr;
         const bool                 editable = record && Kermit::session().can_edit();
         wxMenu menu;
-        const int printed_id = wxNewId(), target_id = wxNewId();
+        const int printed_id = wxNewId();
         menu.Append(printed_id, record && record->printed ? _L("Mark as not printed") : _L("Mark as printed"))->Enable(editable);
-        menu.Append(target_id, _L("Choose target printer..."))->Enable(editable);
-        menu.Bind(wxEVT_MENU, [this, plate_index, printed_id, target_id, printed = record && record->printed](wxCommandEvent& e) {
+        menu.Bind(wxEVT_MENU, [plate_index, printed_id, printed = record && record->printed](wxCommandEvent& e) {
             if (e.GetId() == printed_id)
                 Kermit::session().set_plate_printed(plate_index, !printed);
-            else if (e.GetId() == target_id)
-                Kermit::show_plate_target_dialog(this, plate_index);
         });
         popup_menu(*p->view3D->get_canvas3d()->get_wxglcanvas(), menu);
         ret = 1;

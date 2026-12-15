@@ -117,85 +117,6 @@ wxString format_time(const std::string& iso)
     return time.FromTimezone(wxDateTime::UTC).Format("%Y-%m-%d %H:%M");
 }
 
-wxString format_mm(double v) { return v > 0 ? wxString::Format("%g", v) : wxString(); }
-
-// A millimetre value typed by the user: empty is 0, anything that is not a positive number is nullopt.
-std::optional<double> parse_mm(const wxString& text)
-{
-    wxString t = text;
-    t.Trim(true).Trim(false);
-    if (t.empty())
-        return 0.;
-    t.Replace(",", ".");
-    double v = 0;
-    if (!t.ToCDouble(&v) || v <= 0)
-        return std::nullopt;
-    return v;
-}
-
-struct BedSize
-{
-    double width = 0, depth = 0, height = 0;
-};
-
-BedSize bed_of(const Preset& preset)
-{
-    BedSize bed;
-    if (const auto* shape = preset.config.option<ConfigOptionPoints>("printable_area"); shape && !shape->values.empty()) {
-        const BoundingBoxf box(shape->values);
-        bed.width = box.size().x();
-        bed.depth = box.size().y();
-    }
-    if (const auto* height = preset.config.option<ConfigOptionFloat>("printable_height"))
-        bed.height = height->value;
-    return bed;
-}
-
-std::string config_string(const DynamicPrintConfig& config, const char* key)
-{
-    const auto* opt = config.option<ConfigOptionString>(key);
-    return opt ? opt->value : std::string();
-}
-
-// A printer type for grouping printers, from the preset's kinematics and bed, such as "CoreXY 256" or "I3 250x210".
-std::string printer_type_of(const Preset& preset)
-{
-    const BedSize bed = bed_of(preset);
-    if (bed.width <= 0 || bed.depth <= 0)
-        return {};
-    const std::string size = into_u8(bed.width == bed.depth ? format_mm(bed.width) : format_mm(bed.width) + "x" + format_mm(bed.depth));
-    const auto* structure = preset.config.option<ConfigOptionEnum<PrinterStructure>>("printer_structure");
-    switch (structure ? structure->value : psUndefine) {
-    case psCoreXY: return "CoreXY " + size;
-    case psI3: return "I3 " + size;
-    case psHbot: return "Hbot " + size;
-    case psDelta: return "Delta " + size;
-    default: return size;
-    }
-}
-
-std::vector<const Preset*> visible_printer_presets()
-{
-    std::vector<const Preset*> out;
-    for (const Preset& preset : wxGetApp().preset_bundle->printers)
-        if (preset.is_visible)
-            out.push_back(&preset);
-    return out;
-}
-
-// The print host of a printer preset, or of a physical printer that uses it.
-std::string print_host_of(const Preset& preset)
-{
-    std::string host = config_string(preset.config, "print_host");
-    if (!host.empty())
-        return host;
-    for (const PhysicalPrinter& printer : wxGetApp().preset_bundle->physical_printers)
-        if (printer.preset_names.count(preset.name) != 0)
-            if (host = config_string(printer.config, "print_host"); !host.empty())
-                return host;
-    return {};
-}
-
 // -- widget helpers -------------------------------------------------------------------------------
 
 Label* make_label(wxWindow* parent, const wxString& text, const wxFont& font = Label::Body_14)
@@ -598,18 +519,24 @@ private:
 class NewProjectDialog : public KermitDialog
 {
 public:
-    explicit NewProjectDialog(wxWindow* parent) : KermitDialog(parent, _L("New Project"))
+    // `share_current` shares the project on the plater; otherwise the person chooses what the new project starts from.
+    NewProjectDialog(wxWindow* parent, bool share_current)
+        : KermitDialog(parent, share_current ? _L("Share Project") : _L("New Shared Project"))
     {
         const int width = FromDIP(380);
         m_name          = make_input(this, width);
+        if (share_current && !wxGetApp().plater()->get_project_name().IsEmpty() &&
+            wxGetApp().plater()->get_project_name() != _L("Untitled"))
+            m_name->GetTextCtrl()->ChangeValue(wxGetApp().plater()->get_project_name());
         m_description   = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize(width, FromDIP(70)),
                                          wxTE_MULTILINE | wxBORDER_SIMPLE);
         m_start         = new RadioGroup(this, {_L("Start from what is on the plater now"), _L("Start with an empty plater")}, wxVERTICAL);
         m_start->SetSelection(0);
+        m_start->Show(!share_current);
         auto* note = make_label(this,
                                 // TRN Shown when creating a shared project from the current plater.
-                                _L("The objects, plates and presets on the plater become the project's first version, and everyone "
-                                   "you add to the project will see them."),
+                                _L("The objects, plates, their printers and the presets on the plater become the shared project's "
+                                   "first version, and everyone you add to the project will see them."),
                                 Label::Body_13);
         note->Wrap(width);
 
@@ -622,7 +549,7 @@ public:
         content->Add(note, 0, wxEXPAND);
         content->Add(m_error, 0, wxEXPAND | wxTOP, FromDIP(6));
 
-        auto* buttons = new DialogButtons(this, {L("Create"), "Cancel"}, _L("Create"));
+        auto* buttons = new DialogButtons(this, {L("Share"), "Cancel"}, _L("Share"));
         buttons->GetFIRST()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
             if (name().empty()) {
                 set_error(_L("Enter a name for the project."));
@@ -654,7 +581,7 @@ private:
 class ProjectsDialog : public KermitDialog
 {
 public:
-    explicit ProjectsDialog(wxWindow* parent) : KermitDialog(parent, _L("Projects"))
+    explicit ProjectsDialog(wxWindow* parent) : KermitDialog(parent, _L("Shared Projects"))
     {
         // TRN %1% is the name of the signed-in user.
         auto* who      = make_label(this, format_wxstr(_L("Signed in as %1%"), session().me().label()), Label::Head_14);
@@ -666,15 +593,13 @@ public:
         m_list = make_list(this, wxSize(FromDIP(600), FromDIP(300)),
                            {{_L("Name"), FromDIP(300)}, {_L("Your role"), FromDIP(110)}, {_L("Last updated"), FromDIP(160)}});
 
-        m_new     = make_button(this, _L("New Project") + dots);
+        m_new     = make_button(this, _L("New Shared Project") + dots);
         m_members = make_button(this, _L("Members") + dots);
-        m_printers = make_button(this, _L("Printers") + dots);
         m_delete  = make_button(this, _L("Delete"));
         m_delete->SetStyle(ButtonStyle::Alert, ButtonType::Choice);
         auto* actions = new wxBoxSizer(wxHORIZONTAL);
         actions->Add(m_new, 0, wxRIGHT, FromDIP(8));
         actions->Add(m_members, 0, wxRIGHT, FromDIP(8));
-        actions->Add(m_printers, 0, wxRIGHT, FromDIP(8));
         actions->AddStretchSpacer();
         actions->Add(m_delete, 0);
 
@@ -703,10 +628,6 @@ public:
         m_members->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
             if (const Row* row = selected())
                 show_members_dialog(this, row->id);
-        });
-        m_printers->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-            if (const Row* row = selected())
-                show_printers_dialog(this, row->id);
         });
         m_delete->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { delete_selected(); });
         m_list->Bind(wxEVT_LIST_ITEM_SELECTED, [this](wxListEvent& e) { update_buttons(); e.Skip(); });
@@ -740,7 +661,6 @@ private:
         const Row* row = selected();
         m_open->Enable(row != nullptr);
         m_members->Enable(row != nullptr);
-        m_printers->Enable(row != nullptr);
         m_delete->Enable(row != nullptr && row->role == "owner");
     }
 
@@ -785,7 +705,7 @@ private:
 
     void new_project()
     {
-        NewProjectDialog dlg(this);
+        NewProjectDialog dlg(this, false);
         if (dlg.ShowModal() != wxID_OK)
             return;
         if (!dlg.from_current_plater()) {
@@ -806,7 +726,7 @@ private:
         const int id = row->id;
         MessageDialog confirm(this,
                               // TRN %1% is a project name.
-                              format_wxstr(_L("Delete the project \"%1%\" for everyone? Its file, plates and printers are removed "
+                              format_wxstr(_L("Delete the project \"%1%\" for everyone? Its file and plates are removed "
                                               "from the server, and this cannot be undone."),
                                            row->name),
                               _L("Delete Project"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING);
@@ -827,7 +747,6 @@ private:
     Button*          m_open     = nullptr;
     Button*          m_new      = nullptr;
     Button*          m_members  = nullptr;
-    Button*          m_printers = nullptr;
     Button*          m_delete   = nullptr;
     std::vector<Row> m_rows;
 };
@@ -1037,531 +956,6 @@ private:
     Button*             m_remove      = nullptr;
 };
 
-// -- printers -------------------------------------------------------------------------------------
-
-const char* const TARGET_KINDS[] = {"printer", "model", "type"};
-
-class AddPrinterDialog : public KermitDialog
-{
-public:
-    AddPrinterDialog(wxWindow* parent, int project_id) : KermitDialog(parent, _L("Add Printer")), m_project_id(project_id)
-    {
-        const int wide   = FromDIP(300);
-        const int narrow = FromDIP(90);
-
-        m_name = make_input(this, wide);
-        m_kind = make_choice(this, wide, {_L("A specific printer"), _L("Any printer of a model"), _L("Any printer of a type")});
-        m_kind->SetSelection(0);
-        m_preset = make_choice(this, wide, {_L("None")});
-        m_presets.push_back(nullptr);
-        for (const Preset* preset : visible_printer_presets()) {
-            m_preset->Append(from_u8(preset->name));
-            m_presets.push_back(preset);
-        }
-        m_preset->SetSelection(0);
-        const std::string current = wxGetApp().preset_bundle->printers.get_selected_preset_name();
-        for (size_t i = 1; i < m_presets.size(); ++i)
-            if (m_presets[i]->name == current)
-                m_preset->SetSelection(int(i));
-        m_model  = make_input(this, wide, {}, _L("Such as Bambu Lab X1 Carbon"));
-        m_type   = make_input(this, wide, {}, _L("Such as CoreXY 256"));
-        m_width  = make_input(this, narrow);
-        m_depth  = make_input(this, narrow);
-        m_height = make_input(this, narrow);
-        m_host   = make_input(this, wide, {}, _L("Optional, for reference"));
-
-        auto* bed = new wxBoxSizer(wxHORIZONTAL);
-        for (TextInput* input : {m_width, m_depth, m_height})
-            bed->Add(input, 0, wxRIGHT, FromDIP(6));
-
-        auto* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(12));
-        grid->AddGrowableCol(1);
-        auto add_row = [this, grid](const wxString& label, wxWindow* control) {
-            grid->Add(make_label(this, label), 0, wxALIGN_CENTER_VERTICAL);
-            grid->Add(control, 0, wxEXPAND);
-        };
-        add_row(_L("Name"), m_name);
-        add_row(_L("Prints on"), m_kind);
-        add_row(_L("Printer preset"), m_preset);
-        add_row(_L("Printer model"), m_model);
-        add_row(_L("Printer type"), m_type);
-        grid->Add(make_label(this, _L("Bed width, depth and height (mm)")), 0, wxALIGN_CENTER_VERTICAL);
-        grid->Add(bed, 0);
-        add_row(_L("Print host"), m_host);
-
-        auto* content = new wxBoxSizer(wxVERTICAL);
-        content->Add(grid, 0, wxEXPAND);
-        content->Add(m_error, 0, wxEXPAND | wxTOP, FromDIP(8));
-
-        m_buttons = new DialogButtons(this, {"Add", "Cancel"}, _L("Add"));
-        m_buttons->GetFIRST()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { submit(); });
-        m_buttons->GetCANCEL()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
-        m_preset->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& e) {
-            fill_from_preset();
-            e.Skip();
-        });
-
-        auto* sizer = new wxBoxSizer(wxVERTICAL);
-        sizer->Add(content, 1, wxEXPAND | wxALL, FromDIP(16));
-        sizer->Add(m_buttons, 0, wxEXPAND);
-        fill_from_preset();
-        finish(sizer);
-        m_name->GetTextCtrl()->SetFocus();
-    }
-
-private:
-    // A printer preset already knows the model, the bed and the kinematics: fill them in and lock what the
-    // preset fully determines, so only a printer without a preset is typed in by hand.
-    void fill_from_preset()
-    {
-        const int     sel    = m_preset->GetSelection();
-        const Preset* preset = sel > 0 && size_t(sel) < m_presets.size() ? m_presets[size_t(sel)] : nullptr;
-        const bool    from_preset_model = preset && !config_string(preset->config, "printer_model").empty();
-        const BedSize bed               = preset ? bed_of(*preset) : BedSize{};
-        const bool    from_preset_bed   = bed.width > 0 && bed.depth > 0 && bed.height > 0;
-        m_model->Enable(!from_preset_model);
-        for (TextInput* input : {m_width, m_depth, m_height})
-            input->Enable(!from_preset_bed);
-        if (!preset)
-            return;
-
-        // A name typed by the user is kept; one filled from the previous preset follows the new preset.
-        if (input_text(m_name).empty() || input_text(m_name) == m_filled_name)
-            m_name->GetTextCtrl()->ChangeValue(from_u8(preset->name));
-        m_filled_name = from_u8(preset->name);
-        m_model->GetTextCtrl()->ChangeValue(from_u8(config_string(preset->config, "printer_model")));
-        m_type->GetTextCtrl()->ChangeValue(from_u8(printer_type_of(*preset)));
-        m_width->GetTextCtrl()->ChangeValue(format_mm(bed.width));
-        m_depth->GetTextCtrl()->ChangeValue(format_mm(bed.depth));
-        m_height->GetTextCtrl()->ChangeValue(format_mm(bed.height));
-        if (const std::string host = print_host_of(*preset); !host.empty())
-            m_host->GetTextCtrl()->ChangeValue(from_u8(host));
-    }
-
-    void submit()
-    {
-        const std::string name  = into_u8(input_text(m_name));
-        const std::string kind  = TARGET_KINDS[std::clamp(m_kind->GetSelection(), 0, 2)];
-        const std::string model = into_u8(input_text(m_model));
-        const std::string type  = into_u8(input_text(m_type));
-        if (name.empty())
-            return set_error(_L("Enter a name for the printer."));
-        if (kind == "model" && model.empty())
-            return set_error(_L("Enter the printer model."));
-        if (kind == "type" && type.empty())
-            return set_error(_L("Enter the printer type."));
-        const std::optional<double> w = parse_mm(m_width->GetTextCtrl()->GetValue());
-        const std::optional<double> d = parse_mm(m_depth->GetTextCtrl()->GetValue());
-        const std::optional<double> h = parse_mm(m_height->GetTextCtrl()->GetValue());
-        if (!w || !d || !h)
-            return set_error(_L("The bed sizes must be positive numbers of millimetres."));
-
-        const int sel  = m_preset->GetSelection();
-        Json      body = {{"name", name},
-                          {"target_kind", kind},
-                          {"printer_preset", sel > 0 ? m_presets[size_t(sel)]->name : std::string()},
-                          {"printer_model", model},
-                          {"printer_type", type},
-                          {"print_host", into_u8(input_text(m_host))}};
-        if (*w > 0) body["bed_width"] = *w;
-        if (*d > 0) body["bed_depth"] = *d;
-        if (*h > 0) body["bed_height"] = *h;
-
-        set_error({});
-        m_buttons->GetFIRST()->Enable(false);
-        session().api().post(project_path(m_project_id) + "/printers", body, guarded([this](const Reply& r) {
-            m_buttons->GetFIRST()->Enable(true);
-            if (!r.ok)
-                return set_error(from_u8(r.error));
-            EndModal(wxID_OK);
-        }));
-    }
-
-    int                        m_project_id;
-    TextInput*                 m_name    = nullptr;
-    ::ComboBox*                m_kind    = nullptr;
-    ::ComboBox*                m_preset  = nullptr;
-    TextInput*                 m_model   = nullptr;
-    TextInput*                 m_type    = nullptr;
-    TextInput*                 m_width   = nullptr;
-    TextInput*                 m_depth   = nullptr;
-    TextInput*                 m_height  = nullptr;
-    TextInput*                 m_host    = nullptr;
-    DialogButtons*             m_buttons = nullptr;
-    wxString                   m_filled_name; // the name last filled in from a preset
-    std::vector<const Preset*> m_presets; // by m_preset item; [0] is "None"
-};
-
-wxString printer_target_text(const ProjectPrinter& p)
-{
-    if (p.target_kind == "model")
-        // TRN %1% is a printer model, such as "Bambu Lab X1 Carbon".
-        return format_wxstr(_L("Any printer of model %1%"), p.printer_model);
-    if (p.target_kind == "type")
-        // TRN %1% is a printer type typed by the user, such as "CoreXY 256".
-        return format_wxstr(_L("Any printer of type %1%"), p.printer_type);
-    if (!p.printer_preset.empty())
-        // TRN %1% is the name of a printer preset.
-        return format_wxstr(_L("A specific printer (%1%)"), p.printer_preset);
-    return _L("A specific printer");
-}
-
-wxString bed_text(double w, double d, double h)
-{
-    if (w <= 0 || d <= 0)
-        return {};
-    return h > 0 ? wxString::Format(wxString::FromUTF8("%g × %g × %g mm"), w, d, h) : wxString::Format(wxString::FromUTF8("%g × %g mm"), w, d);
-}
-
-class PrintersDialog : public KermitDialog
-{
-public:
-    PrintersDialog(wxWindow* parent, int project_id) : KermitDialog(parent, _L("Project Printers")), m_project_id(project_id)
-    {
-        m_title = make_label(this, wxEmptyString, Label::Head_14);
-        m_list  = make_list(this, wxSize(FromDIP(680), FromDIP(240)),
-                            {{_L("Name"), FromDIP(160)}, {_L("Prints on"), FromDIP(240)}, {_L("Bed size"), FromDIP(140)},
-                             {_L("Print host"), FromDIP(130)}});
-
-        m_add    = make_button(this, _L("Add Printer") + dots, ButtonStyle::Confirm);
-        m_remove = make_button(this, _L("Remove"));
-        m_remove->SetStyle(ButtonStyle::Alert, ButtonType::Choice);
-        m_actions = new wxBoxSizer(wxHORIZONTAL);
-        m_actions->Add(m_add, 0);
-        m_actions->AddStretchSpacer();
-        m_actions->Add(m_remove, 0);
-        m_read_only = make_label(this, _L("Only the owner and editors of the project can change its printers."), Label::Body_13);
-
-        auto* content = new wxBoxSizer(wxVERTICAL);
-        content->Add(m_title, 0, wxBOTTOM, FromDIP(8));
-        content->Add(m_list, 1, wxEXPAND);
-        content->Add(m_error, 0, wxEXPAND | wxTOP, FromDIP(6));
-        content->Add(m_actions, 0, wxEXPAND | wxTOP, FromDIP(10));
-        content->Add(m_read_only, 0, wxEXPAND | wxTOP, FromDIP(10));
-
-        auto* buttons = new DialogButtons(this, {L("Close")});
-        buttons->GetFIRST()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
-        m_add->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
-            AddPrinterDialog dlg(this, m_project_id);
-            if (dlg.ShowModal() == wxID_OK)
-                reload();
-        });
-        m_remove->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { remove_selected(); });
-        m_list->Bind(wxEVT_LIST_ITEM_SELECTED, [this](wxListEvent& e) { update_buttons(); e.Skip(); });
-        m_list->Bind(wxEVT_LIST_ITEM_DESELECTED, [this](wxListEvent& e) { update_buttons(); e.Skip(); });
-
-        m_sizer = new wxBoxSizer(wxVERTICAL);
-        m_sizer->Add(content, 1, wxEXPAND | wxALL, FromDIP(16));
-        m_sizer->Add(buttons, 0, wxEXPAND);
-        m_sizer->Show(m_actions, false, true);
-        m_read_only->Hide();
-        finish(m_sizer);
-        update_buttons();
-        reload();
-    }
-
-private:
-    const ProjectPrinter* selected() const
-    {
-        const long row = selected_row(m_list);
-        return row >= 0 && size_t(row) < m_printers.size() ? &m_printers[size_t(row)] : nullptr;
-    }
-
-    void update_buttons() { m_remove->Enable(m_can_edit && selected() != nullptr); }
-
-    void reload()
-    {
-        session().api().get(project_path(m_project_id), guarded([this](const Reply& r) {
-            if (!r.ok)
-                return set_error(from_u8(r.error));
-            const std::string role = jstr(r.body, "role");
-            m_can_edit             = role == "owner" || role == "editor";
-            m_title->SetLabel(from_u8(jstr(jobj(r.body, "project"), "name")));
-            m_list->DeleteAllItems();
-            m_printers.clear();
-            for (const Json& p : jarr(r.body, "printers")) {
-                m_printers.push_back(ProjectPrinter::from_json(p));
-                const ProjectPrinter& printer = m_printers.back();
-                const long            row     = m_list->InsertItem(m_list->GetItemCount(), from_u8(printer.name));
-                m_list->SetItem(row, 1, printer_target_text(printer));
-                m_list->SetItem(row, 2, bed_text(printer.bed_width, printer.bed_depth, printer.bed_height));
-                m_list->SetItem(row, 3, from_u8(printer.print_host));
-            }
-            m_sizer->Show(m_actions, m_can_edit, true);
-            m_read_only->Show(!m_can_edit);
-            update_buttons();
-            relayout();
-        }));
-    }
-
-    void remove_selected()
-    {
-        const ProjectPrinter* p = selected();
-        if (!p || !m_can_edit)
-            return;
-        const int id = p->id;
-        MessageDialog confirm(this,
-                              // TRN %1% is the name of a printer of the project.
-                              format_wxstr(_L("Remove the printer \"%1%\" from the project? Plates aimed at it are no longer "
-                                              "assigned to a printer."),
-                                           p->name),
-                              _L("Remove Printer"), wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION);
-        if (confirm.ShowModal() != wxID_YES)
-            return;
-        set_error({});
-        session().api().del(project_path(m_project_id) + "/printers/" + std::to_string(id), guarded([this](const Reply& r) {
-            if (!r.ok)
-                set_error(from_u8(r.error));
-            reload();
-        }));
-    }
-
-    int                         m_project_id;
-    bool                        m_can_edit = false;
-    std::vector<ProjectPrinter> m_printers;
-    Label*                      m_title     = nullptr;
-    wxListCtrl*                 m_list      = nullptr;
-    wxBoxSizer*                 m_sizer     = nullptr;
-    wxBoxSizer*                 m_actions   = nullptr;
-    Label*                      m_read_only = nullptr;
-    Button*                     m_add       = nullptr;
-    Button*                     m_remove    = nullptr;
-};
-
-// -- plate target ---------------------------------------------------------------------------------
-
-class PlateTargetDialog : public KermitDialog
-{
-public:
-    PlateTargetDialog(wxWindow* parent, int plate_index)
-        // TRN %1% is the number of a plate.
-        : KermitDialog(parent, format_wxstr(_L("Printer for Plate %1%"), plate_index + 1))
-        , m_plate_index(plate_index)
-        , m_printers(session().printers())
-    {
-        const int wide   = FromDIP(300);
-        const int narrow = FromDIP(90);
-
-        m_kind = make_choice(this, wide,
-                             {_L("Not assigned"), _L("A project printer"), _L("Any printer of a model"), _L("Any printer of a type")});
-        m_printer = make_choice(this, wide);
-        for (const ProjectPrinter& p : m_printers)
-            m_printer->Append(from_u8(p.name));
-        m_model = make_choice(this, wide, {_L("Any model")});
-        for (const std::string& model : models())
-            m_model->Append(from_u8(model));
-        m_type   = make_input(this, wide, {}, _L("Such as CoreXY 256"));
-        m_width  = make_input(this, narrow);
-        m_depth  = make_input(this, narrow);
-        m_height = make_input(this, narrow);
-
-        m_printer_label = make_label(this, _L("Printer"));
-        m_model_label   = make_label(this, _L("Printer model"));
-        m_type_label    = make_label(this, _L("Printer type"));
-
-        auto* bed = new wxBoxSizer(wxHORIZONTAL);
-        for (TextInput* input : {m_width, m_depth, m_height})
-            bed->Add(input, 0, wxRIGHT, FromDIP(6));
-
-        auto* grid = new wxFlexGridSizer(2, FromDIP(8), FromDIP(12));
-        grid->AddGrowableCol(1);
-        grid->Add(make_label(this, _L("Aim this plate at")), 0, wxALIGN_CENTER_VERTICAL);
-        grid->Add(m_kind, 0, wxEXPAND);
-        grid->Add(m_printer_label, 0, wxALIGN_CENTER_VERTICAL);
-        grid->Add(m_printer, 0, wxEXPAND);
-        grid->Add(m_model_label, 0, wxALIGN_CENTER_VERTICAL);
-        grid->Add(m_model, 0, wxEXPAND);
-        grid->Add(m_type_label, 0, wxALIGN_CENTER_VERTICAL);
-        grid->Add(m_type, 0, wxEXPAND);
-        grid->Add(make_label(this, _L("Bed width, depth and height (mm)")), 0, wxALIGN_CENTER_VERTICAL);
-        grid->Add(bed, 0);
-
-        auto* content = new wxBoxSizer(wxVERTICAL);
-        content->Add(grid, 0, wxEXPAND);
-        content->Add(m_error, 0, wxEXPAND | wxTOP, FromDIP(8));
-
-        m_buttons = new DialogButtons(this, {"OK", "Cancel"});
-        m_buttons->GetOK()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { submit(); });
-        m_buttons->GetCANCEL()->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { EndModal(wxID_CANCEL); });
-
-        m_kind->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& e) {
-            show_kind_rows();
-            fill_bed();
-            e.Skip();
-        });
-        m_printer->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& e) {
-            fill_bed();
-            e.Skip();
-        });
-        m_model->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent& e) {
-            fill_bed();
-            e.Skip();
-        });
-
-        auto* sizer = new wxBoxSizer(wxVERTICAL);
-        sizer->Add(content, 1, wxEXPAND | wxALL, FromDIP(16));
-        sizer->Add(m_buttons, 0, wxEXPAND);
-
-        load_record();
-        show_kind_rows();
-        finish(sizer);
-
-        const PartPlate* plate = wxGetApp().plater()->get_partplate_list().get_plate(m_plate_index);
-        if (!session().in_project())
-            disable(_L("Open a shared project to choose printers for its plates."));
-        else if (!session().can_edit())
-            disable(_L("Viewers cannot change the printer of a plate."));
-        else if (!plate || !plate->kermit_plate_id())
-            disable(_L("This plate is not shared with the project yet. Try again in a moment."));
-    }
-
-private:
-    enum Kind { None, Printer, Model, Type };
-
-    // Distinct printer models of the installed printer presets and of the project's printers.
-    std::vector<std::string> models() const
-    {
-        std::set<std::string> out;
-        for (const Preset* preset : visible_printer_presets())
-            if (std::string model = config_string(preset->config, "printer_model"); !model.empty())
-                out.insert(model);
-        for (const ProjectPrinter& p : m_printers)
-            if (!p.printer_model.empty())
-                out.insert(p.printer_model);
-        return {out.begin(), out.end()};
-    }
-
-    void load_record()
-    {
-        m_kind->SetSelection(None);
-        if (!m_printers.empty())
-            m_printer->SetSelection(0);
-        m_model->SetSelection(0);
-
-        PartPlate* plate = wxGetApp().plater()->get_partplate_list().get_plate(m_plate_index);
-        const PlateRecord* record = plate ? session().record_of(*plate) : nullptr;
-        if (!record)
-            return;
-        if (record->target_kind == "printer") {
-            m_kind->SetSelection(Printer);
-            for (size_t i = 0; i < m_printers.size(); ++i)
-                if (record->printer_id && m_printers[i].id == *record->printer_id)
-                    m_printer->SetSelection(int(i));
-        } else if (record->target_kind == "model") {
-            m_kind->SetSelection(Model);
-            if (!record->target_value.empty()) {
-                const wxString value = from_u8(record->target_value);
-                int            index = m_model->FindString(value, true);
-                if (index == wxNOT_FOUND)
-                    index = m_model->Append(value);
-                m_model->SetSelection(index);
-            }
-        } else if (record->target_kind == "type") {
-            m_kind->SetSelection(Type);
-            m_type->GetTextCtrl()->ChangeValue(from_u8(record->target_value));
-        }
-        m_width->GetTextCtrl()->ChangeValue(format_mm(record->bed_width));
-        m_depth->GetTextCtrl()->ChangeValue(format_mm(record->bed_depth));
-        m_height->GetTextCtrl()->ChangeValue(format_mm(record->bed_height));
-    }
-
-    void show_kind_rows()
-    {
-        const int kind = m_kind->GetSelection();
-        m_printer_label->Show(kind == Printer);
-        m_printer->Show(kind == Printer);
-        m_model_label->Show(kind == Model);
-        m_model->Show(kind == Model);
-        m_type_label->Show(kind == Type);
-        m_type->Show(kind == Type);
-        if (GetSizer())
-            relayout();
-    }
-
-    void set_bed(double w, double d, double h)
-    {
-        m_width->GetTextCtrl()->ChangeValue(format_mm(w));
-        m_depth->GetTextCtrl()->ChangeValue(format_mm(d));
-        m_height->GetTextCtrl()->ChangeValue(format_mm(h));
-    }
-
-    void fill_bed()
-    {
-        const int kind = m_kind->GetSelection();
-        if (kind == Printer) {
-            const int sel = m_printer->GetSelection();
-            if (sel >= 0 && size_t(sel) < m_printers.size()) {
-                const ProjectPrinter& p = m_printers[size_t(sel)];
-                set_bed(p.bed_width, p.bed_depth, p.bed_height);
-            }
-        } else if (kind == Model && m_model->GetSelection() > 0) {
-            const std::string model = into_u8(m_model->GetString(unsigned(m_model->GetSelection())));
-            for (const Preset* preset : visible_printer_presets())
-                if (config_string(preset->config, "printer_model") == model) {
-                    const BedSize bed = bed_of(*preset);
-                    set_bed(bed.width, bed.depth, bed.height);
-                    return;
-                }
-            for (const ProjectPrinter& p : m_printers)
-                if (p.printer_model == model && p.bed_width > 0) {
-                    set_bed(p.bed_width, p.bed_depth, p.bed_height);
-                    return;
-                }
-        }
-    }
-
-    void disable(const wxString& reason)
-    {
-        set_error(reason);
-        m_buttons->GetOK()->Enable(false);
-    }
-
-    void submit()
-    {
-        const int          kind = m_kind->GetSelection();
-        std::string        kind_name, value;
-        std::optional<int> printer_id;
-        if (kind == Printer) {
-            const int sel = m_printer->GetSelection();
-            if (sel < 0 || size_t(sel) >= m_printers.size())
-                return set_error(_L("This project has no printers yet. Add them in Projects > Printers."));
-            kind_name  = "printer";
-            value      = m_printers[size_t(sel)].name;
-            printer_id = m_printers[size_t(sel)].id;
-        } else if (kind == Model) {
-            kind_name = "model";
-            if (m_model->GetSelection() > 0)
-                value = into_u8(m_model->GetString(unsigned(m_model->GetSelection())));
-        } else if (kind == Type) {
-            kind_name = "type";
-            value     = into_u8(input_text(m_type));
-            if (value.empty())
-                return set_error(_L("Enter the printer type."));
-        }
-        const std::optional<double> w = parse_mm(m_width->GetTextCtrl()->GetValue());
-        const std::optional<double> d = parse_mm(m_depth->GetTextCtrl()->GetValue());
-        const std::optional<double> h = parse_mm(m_height->GetTextCtrl()->GetValue());
-        if (!w || !d || !h)
-            return set_error(_L("The bed sizes must be positive numbers of millimetres."));
-        session().set_plate_target(m_plate_index, kind_name, value, printer_id, *w, *d, *h);
-        EndModal(wxID_OK);
-    }
-
-    int                         m_plate_index;
-    std::vector<ProjectPrinter> m_printers;
-    ::ComboBox*                 m_kind          = nullptr;
-    ::ComboBox*                 m_printer       = nullptr;
-    ::ComboBox*                 m_model         = nullptr;
-    TextInput*                  m_type          = nullptr;
-    TextInput*                  m_width         = nullptr;
-    TextInput*                  m_depth         = nullptr;
-    TextInput*                  m_height        = nullptr;
-    Label*                      m_printer_label = nullptr;
-    Label*                      m_model_label   = nullptr;
-    Label*                      m_type_label    = nullptr;
-    DialogButtons*              m_buttons       = nullptr;
-};
-
 } // namespace
 
 // -- entry points ---------------------------------------------------------------------------------
@@ -1580,21 +974,18 @@ void show_projects_dialog(wxWindow* parent)
     dlg.ShowModal();
 }
 
+void show_share_project_dialog(wxWindow* parent)
+{
+    if (!session().signed_in() && !show_sign_in_dialog(parent))
+        return;
+    NewProjectDialog dlg(parent, true);
+    if (dlg.ShowModal() == wxID_OK)
+        session().create_project(dlg.name(), dlg.description());
+}
+
 void show_members_dialog(wxWindow* parent, int project_id)
 {
     MembersDialog dlg(parent, project_id);
-    dlg.ShowModal();
-}
-
-void show_printers_dialog(wxWindow* parent, int project_id)
-{
-    PrintersDialog dlg(parent, project_id);
-    dlg.ShowModal();
-}
-
-void show_plate_target_dialog(wxWindow* parent, int plate_index)
-{
-    PlateTargetDialog dlg(parent, plate_index);
     dlg.ShowModal();
 }
 
@@ -1602,7 +993,10 @@ wxMenu* create_projects_menu(wxWindow* frame)
 {
     auto* menu = new wxMenu();
     append_menu_item(
-        menu, wxID_ANY, _L("Projects") + dots, _L("Open, create and share collaborative projects"),
+        menu, wxID_ANY, _L("Share This Project") + dots, _L("Share the project on the plater so others can work on it with you"),
+        [frame](wxCommandEvent&) { show_share_project_dialog(frame); }, "", frame, [] { return !session().in_project(); }, frame);
+    append_menu_item(
+        menu, wxID_ANY, _L("Open Shared Project") + dots, _L("Open a project shared with you, or manage its members"),
         [frame](wxCommandEvent&) { show_projects_dialog(frame); }, "", frame, [] { return true; }, frame);
     menu->AppendSeparator();
     append_menu_item(
@@ -1613,7 +1007,7 @@ wxMenu* create_projects_menu(wxWindow* frame)
         frame, [] { return session().signed_in(); }, frame);
     menu->AppendSeparator();
     append_menu_item(
-        menu, wxID_ANY, _L("Leave Project"), _L("Stop working in the shared project and keep a local copy on the plater"),
+        menu, wxID_ANY, _L("Leave Shared Project"), _L("Stop working in the shared project and keep a local copy on the plater"),
         [](wxCommandEvent&) { session().leave_project(); }, "", frame, [] { return session().in_project(); }, frame);
     return menu;
 }

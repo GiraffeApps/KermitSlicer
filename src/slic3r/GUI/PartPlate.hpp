@@ -213,7 +213,7 @@ private:
     PickingModel m_move_front_icon;
     PickingModel m_imex_mode_icon;
     PickingModel m_send_icon;     // KermitSlicer: send this plate to its printer
-    PickingModel m_project_icon;  // KermitSlicer: the plate's project menu (printed, target printer)
+    PickingModel m_project_icon;  // KermitSlicer: the plate's shared status (printed)
     GLModel      m_imex_warn_icon;   // warning badge: IMEX parallel mode + multi-material conflict
     GLModel m_plate_idx_icon;
     GLTexture m_texture;
@@ -234,6 +234,10 @@ private:
     // it is aimed at when that differs from the selected printer's (0 = the selected printer's).
     int   m_kermit_plate_id{0};
     Vec2d m_size_override{0., 0.};
+    // KermitSlicer: the printer this plate is sliced for and sent to, when the plates of the project don't all
+    // use the same one (see Kermit/PlatePrinters.hpp). Empty means the printer selected in the sidebar.
+    std::string m_printer_preset;
+    std::string m_physical_printer; // full name, such as "Voron #1 * Voron 2.4 350 0.4 nozzle"
     GLModel m_plate_name_icon;
     GLTexture m_name_texture;
     wxCoord m_name_texture_width;
@@ -264,7 +268,6 @@ private:
     void ensure_imex_ghosts();          // cached rebuild on key change
     void render_imex_zones(bool force_default_color);
     void refresh_imex_icon();
-    float icon_scale_factor() const;
     void calc_vertex_for_number(int index, bool one_number, GLModel &buffer);
     void calc_vertex_for_plate_name_edit_icon(GLTexture *texture, int index, PickingModel &model);
     void calc_vertex_for_icons(int index, PickingModel &model);
@@ -307,6 +310,8 @@ private:
     Polygons wipe_tower_obstacles(const DynamicPrintConfig &config) const;
 
 public:
+    // Scale of the plate's icons and name, in mm per icon unit.
+    float icon_scale_factor() const;
     static constexpr unsigned int PLATE_NAME_HOVER_ID = 6;
     static constexpr unsigned int PLATE_FILAMENT_MAP_ID = 8;
     static constexpr unsigned int PLATE_IMEX_MODE_ID = 9;
@@ -478,7 +483,17 @@ public:
     int  kermit_plate_id() const { return m_kermit_plate_id; }
     void set_kermit_plate_id(int id) { m_kermit_plate_id = id; }
     const Vec2d& size_override() const { return m_size_override; }
+    const std::string& printer_preset() const { return m_printer_preset; }
+    const std::string& physical_printer() const { return m_physical_printer; }
+    void set_printer(const std::string& preset, const std::string& physical) { m_printer_preset = preset; m_physical_printer = physical; }
     bool has_size_override() const { return m_size_override.x() > 0. && m_size_override.y() > 0.; }
+    // How far the bed model drawn on this plate reaches past its printable area on the right and at the back, so
+    // the icons, number and name beside the plate stay clear of it. Zero for a plate with a size of its own, which
+    // shows no bed model.
+    double bed_model_margin_right() const;
+    double bed_model_margin_back() const;
+    // The depth of the gap between this plate's back edge and the plate behind it, less that plate's bed border.
+    double room_behind() const;
 
     void set_timelapse_warning_code(int code) { m_timelapse_warning_code = code; }
     int  timelapse_warning_code() { return m_timelapse_warning_code; }
@@ -870,6 +885,9 @@ class PartPlateList : public ObjectBase
 
     bool m_is_dark = false;
     bool m_icon_textures_dark = false;
+    double m_bed_model_margin_right = 0.;
+    double m_bed_model_margin_back  = 0.;
+    double m_bed_model_margin_front = 0.;
 
     int m_filament_count = 1;
 
@@ -1131,6 +1149,13 @@ public:
     bool set_plate_size_override(int index, double width, double depth);
     void clear_plate_size_overrides();
     void apply_plate_size_overrides();
+    // KermitSlicer: how far the selected printer's bed model reaches past its printable area on the right and at
+    // the back, and how far it reaches past the front. Returns whether it changed; apply_plate_size_overrides()
+    // then lays the icons beside the plates out again.
+    bool   set_bed_model_margins(double right, double back, double front);
+    double bed_model_margin_right() const { return m_bed_model_margin_right; }
+    double bed_model_margin_back() const { return m_bed_model_margin_back; }
+    double bed_model_margin_front() const { return m_bed_model_margin_front; }
     void               update_logo_texture_filename(const std::string &texture_filename);
     /*slice related functions*/
     //update current slice context into backgroud slicing process

@@ -488,6 +488,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/Kermit/KermitSession.hpp
     GUI/Kermit/KermitUpdater.cpp
     GUI/Kermit/KermitUpdater.hpp
+    GUI/Kermit/PlatePrinters.cpp
+    GUI/Kermit/PlatePrinters.hpp
     GUI/MainFrame.cpp
     GUI/MainFrame.hpp
     GUI/MarkdownTip.cpp
