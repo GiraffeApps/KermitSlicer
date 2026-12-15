@@ -484,6 +484,8 @@ set(SLIC3R_GUI_SOURCES
     GUI/Kermit/KermitApi.hpp
     GUI/Kermit/KermitDialogs.cpp
     GUI/Kermit/KermitDialogs.hpp
+    GUI/Kermit/KermitFilaments.cpp
+    GUI/Kermit/KermitFilaments.hpp
     GUI/Kermit/KermitSession.cpp
     GUI/Kermit/KermitSession.hpp
     GUI/Kermit/KermitUpdater.cpp

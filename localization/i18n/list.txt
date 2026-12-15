@@ -155,6 +155,7 @@ src/slic3r/GUI/ConnectPrinter.cpp
 src/slic3r/GUI/HMSPanel.cpp
 src/slic3r/GUI/Kermit/KermitApi.cpp
 src/slic3r/GUI/Kermit/KermitDialogs.cpp
+src/slic3r/GUI/Kermit/KermitFilaments.cpp
 src/slic3r/GUI/Kermit/KermitSession.cpp
 src/slic3r/GUI/Kermit/KermitUpdater.cpp
 src/slic3r/GUI/Kermit/PlatePrinters.cpp

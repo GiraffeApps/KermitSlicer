@@ -129,7 +129,8 @@ struct TabWord
 inline constexpr TabWord kTabWords[] = {{"home", "home"},       {"design", "design"},
                                         {"prepare", "prepare"}, {"preview", "preview"},
                                         {"device", "monitor"},  {"multi_device", "multi_device"},
-                                        {"project", "project"}, {"calibration", "calibration"}};
+                                        {"project", "project"}, {"calibration", "calibration"},
+                                        {"filaments", "filaments"}};
 
 // The first of `command`'s actions that collect no value (no input) whose args are `args`, compared as JSON values, a
 // null `args` as {}; nullptr when none is.

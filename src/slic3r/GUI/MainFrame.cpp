@@ -29,6 +29,7 @@
 #include "slic3r/GUI/PrinterWebView.hpp"
 #include "slic3r/GUI/MultiMachinePage.hpp"
 #include "slic3r/GUI/CalibrationPanel.hpp"
+#include "slic3r/GUI/Kermit/KermitFilaments.hpp"
 #include "slic3r/GUI/ReleaseNote.hpp"
 #include "slic3r/GUI/GUI.hpp"
 #include <vector>
@@ -1739,6 +1740,11 @@ void MainFrame::init_tabpanel() {
     m_calibration_page = new LazyPage<CalibrationPanel>(m_tabpanel, TAB_ID_CALIBRATION, 30);
     m_lazy_pages.push_back(m_calibration_page);
     m_tabpanel->AddPage(TAB_ID_CALIBRATION, m_calibration_page, _L("Calibration"), "tab_calibration_active");
+
+    // Built when first opened: it is a web page, and it subscribes every printer while shown.
+    m_filaments_page = new LazyPage<Kermit::FilamentsPanel>(m_tabpanel, TAB_ID_FILAMENTS, -1);
+    m_lazy_pages.push_back(m_filaments_page);
+    m_tabpanel->AddPage(TAB_ID_FILAMENTS, m_filaments_page, _L("Filaments"), "tab_filaments_active");
 
     // Plugin pages are appended after the built-in tabs; their ids are namespaced
     // (plugin.<plugin_key>.<name>) so they can't collide with the built-in TAB_ID_* constants.
