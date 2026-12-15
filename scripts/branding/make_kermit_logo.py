@@ -119,12 +119,11 @@ def main():
     write("OrcaSlicer_gradient_circle.svg",
           svg(1280, 1280, [g], ['<circle cx="640" cy="640" r="640" fill="#F7F7F7"/>', b]))
 
-    # Splash (480x480): mark on top, two-line wordmark below, centred.
-    for name, grey_fill in (("splash_logo.svg", GREY_TEXT_LIGHT), ("splash_logo_dark.svg", GREY_TEXT_DARK)):
-        g, b = mark(169, 79, 142, "kg")
-        _, w = two_line_wordmark(0, 0, 40, 18, grey_fill)
-        words, _ = two_line_wordmark(240 - w / 2, 262, 40, 18, grey_fill)
-        write(name, svg(480, 480, [g], [b] + words))
+    # Splash (480x480): the mark alone, large and centred above the version and loading text,
+    # which GUI_App's SplashScreen draws from 72% of the height down.
+    for name in ("splash_logo.svg", "splash_logo_dark.svg"):
+        g, b = mark(125, 60, 230, "kg")
+        write(name, svg(480, 480, [g], [b]))
 
     # Horizontal lockups.
     for name, grey_fill in (("OrcaSlicer_horizontal_light.svg", GREY_TEXT_LIGHT),
